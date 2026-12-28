@@ -78,7 +78,7 @@ internal abstract class WalkerActor : Actor
     {
         if (!HasProjectile) return;
 
-        if (ObjType.IsBlueWalker() || ShootTimer != 0 || Random.Shared.Next(0xFF) >= 0xF8)
+        if (ObjType.IsBlueWalker() || ShootTimer != 0 || Dice.Now.Next(0xFF) >= 0xF8)
         {
             if (InvincibilityTimer > 0)
             {
@@ -287,7 +287,7 @@ internal abstract class WandererWalkerActor : WalkerActor
 
         TileOffset &= 0x0F;
 
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
 
         // ORIGINAL: If (r > turnRate) or (player.state = $FF), then ...
         //           But, I don't see how the player can get in that state.
@@ -336,14 +336,14 @@ internal abstract class WandererWalkerActor : WalkerActor
     private void TurnX()
     {
         Facing = GetXDirToPlayer(X);
-        _turnTimer = Random.Shared.GetByte();
+        _turnTimer = Dice.Now.GetByte();
         WantToShoot = true;
     }
 
     private void TurnY()
     {
         Facing = GetYDirToPlayer(Y);
-        _turnTimer = Random.Shared.GetByte();
+        _turnTimer = Dice.Now.GetByte();
         WantToShoot = true;
     }
 }
@@ -1379,7 +1379,7 @@ internal sealed class GelActor : WandererWalkerActor
 
             if (ObjTimer == 0 && TileOffset == 0)
             {
-                var index = Random.Shared.Next(4);
+                var index = Dice.Now.Next(4);
                 ObjTimer = _gelWaitTimes[index];
             }
         }
@@ -1428,7 +1428,7 @@ internal sealed class ZolActor : WandererWalkerActor
 
             if (ObjTimer == 0 && TileOffset == 0)
             {
-                var index = Random.Shared.Next(4);
+                var index = Dice.Now.Next(4);
                 ObjTimer = _zolWaitTimes[index];
             }
         }
@@ -2030,7 +2030,7 @@ internal sealed class RedLeeverActor : Actor
 
         Facing = player.Facing;
 
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
         if (r >= 0xC0)
         {
             Facing = Facing.GetOppositeDirection();
@@ -2212,7 +2212,7 @@ internal abstract class FlyingActor : Actor
         {
             CurSpeed = 0;
             State = FlyingActorState.Still;
-            ObjTimer = (byte)(Random.Shared.Next(64) + 64);
+            ObjTimer = (byte)(Dice.Now.Next(64) + 64);
         }
     }
 
@@ -2223,7 +2223,7 @@ internal abstract class FlyingActor : Actor
 
     protected virtual void UpdateFullSpeedImpl()
     {
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
 
         State = r switch {
             >= 0xB0 => FlyingActorState.Chase,
@@ -2385,7 +2385,7 @@ internal sealed class FlyingGhiniActor : FlyingActor
 
     protected override void UpdateFullSpeedImpl()
     {
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
         var newState = r switch
         {
             >= 0xA0 => FlyingActorState.Chase,
@@ -2419,7 +2419,7 @@ internal sealed class KeeseActor : FlyingActor
         : base(game, type, spec, x, y)
     {
         CurSpeed = startSpeed;
-        Facing = Random.Shared.GetDirection8();
+        Facing = Dice.Now.GetDirection8();
     }
 
     public static KeeseActor Make(Game game, ActorColor color, int x, int y)
@@ -2448,7 +2448,7 @@ internal sealed class KeeseActor : FlyingActor
 
     protected override void UpdateFullSpeedImpl()
     {
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
         var newstate = r switch {
             >= 0xA0 => FlyingActorState.Chase,
             >= 0x20 => FlyingActorState.Turn,
@@ -2506,10 +2506,10 @@ internal sealed class MoldormActor : FlyingActor
         var head1 = game.World.GetObject<MoldormActor>((ObjectSlot)4) ?? throw new Exception();
         var head2 = game.World.GetObject<MoldormActor>((ObjectSlot)9) ?? throw new Exception();
 
-        head1.Facing = Random.Shared.GetDirection8();
+        head1.Facing = Dice.Now.GetDirection8();
         head1._oldFacing = head1.Facing;
 
-        head2.Facing = Random.Shared.GetDirection8();
+        head2.Facing = Dice.Now.GetDirection8();
         head2._oldFacing = head2.Facing;
 
         game.World.RoomObjCount = 8;
@@ -2589,7 +2589,7 @@ internal sealed class MoldormActor : FlyingActor
     {
         if (ObjTimer == 0)
         {
-            var r = Random.Shared.GetByte();
+            var r = Dice.Now.GetByte();
             GoToState(r < 0x40 ? FlyingActorState.Turn : FlyingActorState.Chase, 8);
 
             ObjTimer = 0x10;
@@ -2748,7 +2748,7 @@ internal sealed class PatraActor : FlyingActor
 
     protected override void UpdateFullSpeedImpl()
     {
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
         GoToState(r >= 0x40 ? FlyingActorState.Chase : FlyingActorState.Turn, 8);
     }
 }
@@ -3122,7 +3122,7 @@ internal abstract class JumperActor : Actor
 
     private int GetRandomStillTime()
     {
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
         var t = (byte)(r + 0x10);
 
         if (t < 0x20)
@@ -3230,7 +3230,7 @@ internal sealed class BouldersActor : Actor
         {
             var playerPos = Game.World.GetObservedPlayerPos();
             const int y = World.WorldLimitTop;
-            var x = Random.Shared.GetByte();
+            var x = Dice.Now.GetByte();
 
             // Make sure the new boulder is in the same half of the screen.
             if (playerPos.X < World.WorldMidX)
@@ -3248,13 +3248,13 @@ internal sealed class BouldersActor : Actor
                 var obj = FromType(ObjType.Boulder, Game, x, y);
                 Game.World.SetObject(slot, obj);
 
-                ObjTimer = (byte)Random.Shared.Next(32);
+                ObjTimer = (byte)Dice.Now.Next(32);
             }
 
             return;
         }
 
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
         ObjTimer = (byte)((ObjTimer + r) % 256);
     }
 
@@ -3459,7 +3459,7 @@ internal sealed class RopeActor : Actor
 
             if (_speed != RopeFastSpeed && ObjTimer == 0)
             {
-                ObjTimer = (byte)Random.Shared.Next(0x40);
+                ObjTimer = (byte)Dice.Now.Next(0x40);
                 TurnToUnblockedDir();
             }
         }
@@ -3622,7 +3622,7 @@ internal sealed class PolsVoiceActor : Actor
             _state = 0;
             _curSpeed = 0;
             _accelStep = 0;
-            var r = Random.Shared.GetByte();
+            var r = Dice.Now.GetByte();
             Facing = (r & 3).GetOrdDirection();
             _stateTimer = (r & 0x40) + 0x30;
             X = (X + 8) & 0xF0;
@@ -3817,7 +3817,7 @@ internal sealed class RedWizzrobeActor : WizzrobeBase
         {
             var player = Game.Link;
 
-            var r = Random.Shared.Next(16);
+            var r = Dice.Now.Next(16);
             var dirOrd = r % 4;
             Facing = _wizzrobeDirs[dirOrd];
 
@@ -3966,7 +3966,7 @@ internal sealed class LamnolaActor : Actor
     {
         var oppositeDir = Facing.GetOppositeDirection();
         var dirMask = ~oppositeDir;
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
         Direction dir;
 
         if (r < 128)
@@ -3979,7 +3979,7 @@ internal sealed class LamnolaActor : Actor
         else
         {
             dir = Facing;
-            r = Random.Shared.GetByte();
+            r = Dice.Now.GetByte();
 
             if (r < 128)
             {
@@ -4315,7 +4315,7 @@ internal sealed class AquamentusActor : Actor
     {
         if (_distance == 0)
         {
-            var r = Random.Shared.Next(16);
+            var r = Dice.Now.Next(16);
             _distance = r | 7;
             Facing = (Direction)((r & 1) + 1);
             return;
@@ -4345,7 +4345,7 @@ internal sealed class AquamentusActor : Actor
     {
         if (ObjTimer == 0)
         {
-            var r = Random.Shared.GetByte();
+            var r = Dice.Now.GetByte();
             ObjTimer = (byte)(r | 0x70);
 
             for (var i = 0; i < 3; i++)
@@ -4436,7 +4436,7 @@ internal sealed class DodongoActor : WandererWalkerActor
         ];
 
         Game.Sound.PlayEffect(SoundEffect.BossRoar2, true, Sound.AmbientInstance);
-        var r = Random.Shared.Next(2);
+        var r = Dice.Now.Next(2);
         Facing = r == 1 ? Direction.Left : Direction.Right;
 
         Animator.DurationFrames = 16;
@@ -4757,7 +4757,7 @@ internal sealed class ManhandlaActor : Actor
 
     public static ManhandlaActor Make(Game game, int x, int y)
     {
-        var dir = Random.Shared.GetDirection8();
+        var dir = Dice.Now.GetDirection8();
 
         game.Sound.PlayEffect(SoundEffect.BossRoar3, true, Sound.AmbientInstance);
 
@@ -4863,7 +4863,7 @@ internal sealed class ManhandlaActor : Actor
         {
             ObjTimer = 0x10;
 
-            var r = Random.Shared.Next(2);
+            var r = Dice.Now.Next(2);
             Facing = r == 0 ? TurnRandomly8(Facing) : TurnTowardsPlayer8(X, Y, Facing);
 
             // The original game set sBounceDir = Facing here, instead of to Direction.None above.
@@ -4879,7 +4879,7 @@ internal sealed class ManhandlaActor : Actor
 
         MoveSimple8(Facing, speed);
 
-        _frameAccum += (ushort)(Random.Shared.Next(4) + speed);
+        _frameAccum += (ushort)(Dice.Now.Next(4) + speed);
 
         if (Direction.None == CheckWorldMargin(Facing))
         {
@@ -4894,7 +4894,7 @@ internal sealed class ManhandlaActor : Actor
             _oldFrame = _frame;
 
             if (_frame == 0
-                && Random.Shared.GetByte() >= 0xE0
+                && Dice.Now.GetByte() >= 0xE0
                 && Game.World.GetObject((ObjectSlot)6) == null)
             {
                 ShootFireball(ObjType.Fireball2, X, Y);
@@ -4973,7 +4973,7 @@ internal abstract class DigdoggerActorBase : Actor
     protected DigdoggerActorBase(Game game, ObjType type, int x, int y)
         : base(game, type, x, y)
     {
-        Facing = Random.Shared.GetDirection8();
+        Facing = Dice.Now.GetDirection8();
         IsChild = this is DigdoggerChildActor;
 
         Game.Sound.PlayEffect(SoundEffect.BossRoar3, true, Sound.AmbientInstance);
@@ -4985,7 +4985,7 @@ internal abstract class DigdoggerActorBase : Actor
         {
             ObjTimer = 0x10;
 
-            var r = Random.Shared.Next(2);
+            var r = Dice.Now.Next(2);
             Facing = r == 0 ? TurnRandomly8(Facing) : TurnTowardsPlayer8(X, Y, Facing);
         }
 
@@ -5312,7 +5312,7 @@ internal sealed class GohmaActor : Actor
     private void ChangeFacing()
     {
         var dir = 1;
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
 
         if (r < 0xB0)
         {
@@ -5356,7 +5356,7 @@ internal sealed class GohmaActor : Actor
         if (_startOpenEyeTimer == 0)
         {
             _eyeOpenTimer = 0x80;
-            _startOpenEyeTimer = 0xC0 | Random.Shared.GetByte();
+            _startOpenEyeTimer = 0xC0 | Dice.Now.GetByte();
         }
 
         if ((Game.FrameCounter & 1) == 1)
@@ -5436,7 +5436,7 @@ internal sealed class ArmosActor : ChaseWalkerActor
         // Set this to make up for the fact that this armos begins completely aligned with tile.
         TileOffset = 3;
 
-        CurrentSpeed = Random.Shared.GetRandom(0x20, 0x60);
+        CurrentSpeed = Dice.Now.GetRandom(0x20, 0x60);
     }
 
     public override void Update()
@@ -5525,7 +5525,7 @@ internal sealed class GoriyaActor : ChaseWalkerActor, IThrower
     {
         _shotRef = null;
 
-        var r = Random.Shared.GetByte();
+        var r = Dice.Now.GetByte();
         var t = r switch {
             < 0x30 => 0x30,
             < 0x70 => 0x50,
@@ -5553,7 +5553,7 @@ internal sealed class GoriyaActor : ChaseWalkerActor, IThrower
 
         if (ObjType == ObjType.RedGoriya)
         {
-            var r = Random.Shared.GetByte();
+            var r = Dice.Now.GetByte();
             if (r != 0x23 && r != 0x77)
             {
                 return;
@@ -5567,7 +5567,7 @@ internal sealed class GoriyaActor : ChaseWalkerActor, IThrower
         {
             WantToShoot = false;
             _shotRef = Game.World.GetObject(shot);
-            ObjTimer = (byte)Random.Shared.Next(0x40);
+            ObjTimer = (byte)Dice.Now.Next(0x40);
         }
     }
 }
@@ -5583,7 +5583,8 @@ internal static class Statues
     private static readonly ImmutableArray<byte> _xs = [0x24, 0xC8, 0x24, 0xC8, 0x64, 0x88, 0x48, 0xA8];
     private static readonly ImmutableArray<byte> _ys = [0xC0, 0xBC, 0x64, 0x5C, 0x94, 0x8C, 0x82, 0x86];
 
-    private static readonly byte[] _timers = new byte[MaxStatues];
+    [Triforge.Classic.Unkept] private static readonly byte[] _timers = new byte[MaxStatues];
+    internal static object Held => _timers;
 
     public static void Init()
     {
@@ -5610,7 +5611,7 @@ internal static class Statues
 
             if (timer != 0) continue;
 
-            var r = Random.Shared.GetByte();
+            var r = Dice.Now.GetByte();
             if (r >= 0xF0) continue;
 
             var j = r & 3;

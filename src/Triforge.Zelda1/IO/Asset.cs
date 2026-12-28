@@ -6,7 +6,7 @@ namespace Triforge.Zelda1.IO;
 [DebuggerDisplay("{Filename}")]
 internal readonly struct Asset
 {
-    private static Dictionary<string, byte[]> s_all = new();
+    [Triforge.Classic.Unkept] private static Dictionary<string, byte[]> s_all = new();
 
     private readonly byte[] _data;
 

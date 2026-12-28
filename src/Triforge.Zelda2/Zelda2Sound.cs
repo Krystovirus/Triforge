@@ -17,14 +17,29 @@ public sealed class Zelda2Sound : NesSound
         Array.Copy(prg, 0x1C000, _m, 0xC000, 0x4000);   // (the samples are in the bank that is always in)
     }
 
-    internal void Write(int where, byte what)
+    /// <summary>Nothing is heard: what is played was played before.</summary>
+    internal bool Quiet
     {
-        if (_heard) _now.Add(((byte)where, what));
+        get => _quiet;
+        set
+        {
+            if (_quiet == value) return;
+            _quiet = value;
+            lock (_frames) _frames.Clear();
+            if (value) Silence();
+        }
+    }
+    private bool _quiet;
+
+    /// <summary>The game writes to the chip: <paramref name="where"/> from $4000.</summary>
+    internal void Ask(int where, byte what)
+    {
+        if (_heard && !_quiet) _now.Add(((byte)where, what));
     }
 
     internal void EndFrame()
     {
-        if (!_heard) return;
+        if (!_heard || _quiet) return;
         lock (_frames) _frames.Enqueue(_now.ToArray());
         _now.Clear();
     }

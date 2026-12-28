@@ -166,6 +166,29 @@ public sealed partial class Zelda2Game : IClassicGame
         System.IO.File.Move(_file + ".new", _file, true);
     }
 
+    // ---- Its states
+
+    public byte[]? TakeState()
+    {
+        if (!Playing) return null;
+        var held = new Zelda2Code.Held(null);
+        _code.State(held);
+        return [(byte)'2', .. held.Made];
+    }
+
+    private int _stateSize;
+
+    public bool GiveState(byte[] state, bool back)
+    {
+        if (_stateSize == 0) { var one = new Zelda2Code.Held(null); _code.State(one); _stateSize = one.Made.Length + 1; }
+        if (state.Length != _stateSize || state[0] != '2') return false;
+        _code.State(new Zelda2Code.Held(state[1..]));
+        (_besideNow, _besideNext) = (false, false);
+        return true;
+    }
+
+    public bool Again { get => _code.Sound.Quiet; set => _code.Sound.Quiet = value; }
+
     public void Reset()
     {
         if (_code.KeptChanged) WriteFile();

@@ -445,9 +445,9 @@ internal sealed class PersonActor : Actor
             GamblingIndexes[i] = (byte)i;
         }
 
-        GamblingAmounts[0] = (byte)(Random.Shared.Next(2) == 0 ? 10 : 40);
+        GamblingAmounts[0] = (byte)(Dice.Now.Next(2) == 0 ? 10 : 40);
         GamblingAmounts[1] = 10;
-        GamblingAmounts[2] = (byte)(Random.Shared.Next(2) == 0 ? 20 : 50);
+        GamblingAmounts[2] = (byte)(Dice.Now.Next(2) == 0 ? 20 : 50);
 
         GamblingIndexes.Shuffle();
     }

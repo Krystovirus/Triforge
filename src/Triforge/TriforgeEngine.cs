@@ -416,6 +416,13 @@ public sealed class TriforgeEngine : Game
         int scripted = _autoTest.GetFrameInput() | _testRun.HeldButtons(_runner.FrameCount) | (_sceneMaker?.Buttons(_runner.FrameCount) ?? 0);
         int inputs = underScreen ? 0 : Host.Rendering.WorldMapCamera.Filter(_input.GameButtons(scripted));   // (the HD map's view takes its buttons)
 
+        // the player's button that goes back in time: the last half minute kept, a second of it at a time while it is held
+        const int kBack = 30 * 60;
+        if (Host.InputRouter.CanRewind && Engine.Play.Rewind.Keep < kBack)
+            Engine.Play.Rewind.Keep = kBack;
+        if (_input.Rewinds && !underScreen)
+            Engine.Play.Rewind.Go(60);
+
         var cfg = Config.Instance;
         double now = _clock.Now;
         int baseSpeed = cfg.GameSpeed >= 2 ? 2 : 1;

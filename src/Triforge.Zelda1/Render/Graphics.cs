@@ -21,7 +21,7 @@ internal enum TileSheet { Background, PlayerAndItems, Npcs, Boss, Font, Max }
 internal static class Graphics
 {
     /// <summary>The picture drawn now.</summary>
-    public static ClassicPicture Picture = new();
+    [Unkept] public static ClassicPicture Picture = new();
 
     /// <summary>Columns more on each side of the NES's 256.</summary>
     public static int Side => Picture.Side;
@@ -47,14 +47,17 @@ internal static class Graphics
 
     private static readonly TableResource<SpriteAnimationStruct>[] _animSpecs = new TableResource<SpriteAnimationStruct>[(int)TileSheet.Max];
 
+    /// <summary>What it has now that a state must hold.</summary>
+    internal static (string, object)[] Held => [("sheets", _tileSheets), ("frames", _animSpecs), ("colours", _paletteBuf), ("palettes", _palettes)];
+
     /// <summary>A sheet's own points.</summary>
     public static (byte[] Points, int Stride) SheetOf(TileSheet sheet) => _tileSheets[(int)sheet]!.Sheet;
 
     /// <summary>What is drawn now is of the counters and the menus, or gives light.</summary>
-    public static bool OnSigns, Burning;
+    [Unkept] public static bool OnSigns, Burning;
 
     /// <summary>The new pictures rather than the original's.</summary>
-    public static bool Modern = true;
+    [Unkept] public static bool Modern = true;
 
     static Graphics()
     {
@@ -282,7 +285,7 @@ internal static class Graphics
         public void Dispose() => ResetClip();
     }
 
-    private static bool _clipped = false;
+    [Unkept] private static bool _clipped = false;
 
     public static UnclipScope SetClip(int x, int y, int width, int height)
     {

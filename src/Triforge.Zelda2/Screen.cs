@@ -37,6 +37,17 @@ public sealed partial class Screen
         (_top, _under) = (default, default);
     }
 
+    // All of it, written or read back.
+    internal void State(Zelda2Code.Held held)
+    {
+        held.Bytes(_squares); held.Bytes(_colours); held.Bytes(_sprites);
+        held.Number(ref Mirroring); held.Flag(ref Halves); held.Number(ref LowPictures); held.Number(ref HighPictures);
+        held.Number(ref _control); held.Number(ref _show); held.Number(ref _address); held.Number(ref _asked); held.Flag(ref _second); held.Byte(ref _held); held.Flag(ref _split);
+        StateOf(held, ref _top); StateOf(held, ref _under);
+    }
+
+    private static void StateOf(Zelda2Code.Held held, ref Part part) { held.Number(ref part.X); held.Number(ref part.Y); held.Number(ref part.Control); held.Flag(ref part.Straight); }
+
     internal void BeginFrame()
     {
         // what is still asked for goes on as it was

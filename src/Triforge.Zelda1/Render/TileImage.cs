@@ -4,13 +4,17 @@ using Triforge.Zelda1.IO;
 namespace Triforge.Zelda1.Render;
 
 /// <summary>A sheet of points, 0 to 3: colours of a palette chosen as it is drawn.</summary>
-internal sealed class TileImage : IDisposable
+internal sealed class TileImage : IDisposable, INamedThing
 {
+    /// <summary>The part of the game it was made from.</summary>
+    public string KeptName { get; }
+
     private readonly byte[] _points;
     private readonly int _width;
 
     public TileImage(Asset asset)
     {
+        KeptName = asset.Filename;
         var data = asset.ReadAllBytes();
         _width = BitConverter.ToInt32(data, 0);
         _points = data[8..];

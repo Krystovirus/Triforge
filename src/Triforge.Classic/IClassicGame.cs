@@ -62,6 +62,18 @@ public interface IClassicGame
     /// <summary>The tests' way to a place (--TF_PLACE): its number is the game's own affair.</summary>
     void Visit(int place);
 
+    /// <summary>All of the game at this moment, to be taken up again; null: not a moment to keep (nothing played).</summary>
+    byte[]? TakeState();
+
+    /// <summary>
+    /// The game is again at that moment (<see cref="TakeState"/>); false: it is none of this game's, and nothing changed. <paramref name="back"/>: the game goes
+    /// back over what was played, nothing is heard.
+    /// </summary>
+    bool GiveState(byte[] state, bool back);
+
+    /// <summary>The frames from here were played before: they are neither saved nor heard.</summary>
+    bool Again { get; set; }
+
     /// <summary>The player touched that item of the panel: it goes on B.</summary>
     void Choose(int item);
 }

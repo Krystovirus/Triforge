@@ -13,7 +13,7 @@ internal sealed unsafe partial class World
 
     private readonly record struct SideKey(RoomMap Map, int Level, int Quest, int Room, bool Secret, bool Shortcut);
 
-    private readonly Dictionary<SideKey, byte[]> _sideRooms = new();
+    [Triforge.Classic.Unkept] private readonly Dictionary<SideKey, byte[]> _sideRooms = new();
 
     /// <summary>What is beside a room drawn there; <paramref name="except"/>: a room drawn by itself (the scroll's other one).</summary>
     private void DrawSides(int roomId, int mapIndex, int offsetX, int offsetY, int except = -1)

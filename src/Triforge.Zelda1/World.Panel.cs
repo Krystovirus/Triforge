@@ -11,10 +11,10 @@ internal sealed unsafe partial class World
     private const int MapScale = 4, MapRoomW = TileMapWidth / MapScale, MapRoomH = TileMapHeight / MapScale;
     private const int DungeonSide = 8, DungeonFirstColumn = 4;
 
-    private readonly Dictionary<SideKey, uint[]> _mapRooms = new();
-    private ClassicImage? _map, _rupeePicture, _bombPicture, _keyPicture;
-    private long _mapOf = -1;
-    private int _mapVersion;
+    [Triforge.Classic.Unkept] private readonly Dictionary<SideKey, uint[]> _mapRooms = new();
+    [Triforge.Classic.Unkept] private ClassicImage? _map, _rupeePicture, _bombPicture, _keyPicture;
+    [Triforge.Classic.Unkept] private long _mapOf = -1;
+    [Triforge.Classic.Unkept] private int _mapVersion;
 
     /// <summary>The dungeon's number, 0 outside.</summary>
     public int Level => IsOverworld() ? 0 : _infoBlock.LevelNumber;
@@ -50,7 +50,7 @@ internal sealed unsafe partial class World
         return _panel = NewPanel();
     }
 
-    private ClassicPanel? _panel;
+    [Triforge.Classic.Unkept] private ClassicPanel? _panel;
 
     private ClassicPanel NewPanel()
     {

@@ -234,8 +234,8 @@ internal sealed unsafe partial class World
     private CreditsType? _credits;
     private TextBox? _textBox1;
     private TextBox? _textBox2;
-    private Menu? _gameMenu;
-    private Menu? _nextGameMenu;
+    [Triforge.Classic.Unkept] private Menu? _gameMenu;
+    [Triforge.Classic.Unkept] private Menu? _nextGameMenu;
 
     private readonly WorldState _state = new();
     private int _curColorSeqNum;
@@ -692,7 +692,7 @@ internal sealed unsafe partial class World
 
         if (waterCount <= 0) throw new Exception();
 
-        var waterRandom = Random.Shared.Next(0, waterCount);
+        var waterRandom = Dice.Now.Next(0, waterCount);
         var cell = waterList[waterRandom];
         return new Cell((byte)(cell.Row + BaseRows), cell.Col);
     }
@@ -2606,7 +2606,7 @@ internal sealed unsafe partial class World
         ref var timer = ref _stunTimers[(int)ObjectSlot.ObservedPlayerTimer];
         if (timer != 0) return;
 
-        timer = Random.Shared.Next(0, 8);
+        timer = Dice.Now.Next(0, 8);
 
         _giveFakePlayerPos = !_giveFakePlayerPos;
         if (_giveFakePlayerPos)
@@ -3036,7 +3036,7 @@ internal sealed unsafe partial class World
         ref var timer = ref _stunTimers[(int)ObjectSlot.EdgeObjTimer];
         if (timer != 0) return;
 
-        timer = Random.Shared.Next(0, 4) + 2;
+        timer = Dice.Now.Next(0, 4) + 2;
 
         var x = _edgeX;
         var y = _edgeY;
@@ -3139,7 +3139,7 @@ internal sealed unsafe partial class World
                 0x23, 0x18, 0x22, 0x23, 0x22, 0x22, 0x22, 0x18
             ];
 
-            var r = Random.Shared.GetByte();
+            var r = Dice.Now.GetByte();
             var rate = classRates[objClass];
             if (r >= rate) return;
 

@@ -8,9 +8,9 @@ namespace Triforge.Zelda1;
 // The new pictures of the places (Art), in place of the original's tiles.
 internal sealed unsafe partial class World
 {
-    private LandArt? _land;
-    private readonly Dictionary<(int Room, int Tiles), uint[]> _landPictures = new();
-    private readonly byte[] _landTiles = new byte[TileMap.Size];
+    [Triforge.Classic.Unkept] private LandArt? _land;
+    [Triforge.Classic.Unkept] private readonly Dictionary<(int Room, int Tiles), uint[]> _landPictures = new();
+    [Triforge.Classic.Unkept] private readonly byte[] _landTiles = new byte[TileMap.Size];
 
     /// <summary>Where the picture's first point is in the world (as a place scrolls into the next, on the one that comes).</summary>
     public (int X, int Y) Origin => ((CurRoomId & 15) * TileMapWidth - (_curMode == GameMode.Scroll ? _state.Scroll.OffsetX : 0),
@@ -86,7 +86,7 @@ internal sealed unsafe partial class World
         Graphics.Picture.Lay(_smallMap, WorldWidth * 4, WorldHeight * 4, x, y);
     }
 
-    private uint[]? _smallMap;
+    [Triforge.Classic.Unkept] private uint[]? _smallMap;
 
     // The water at a point of the world outside: a whole tile of it only (its edges are found by their colour).
     private int WaterAt(int x, int y)
@@ -98,6 +98,13 @@ internal sealed unsafe partial class World
         int room = MakeRoomId(y / TileMapHeight, x / TileMapWidth), at = y % TileMapHeight / 8 * Columns + x % TileMapWidth / 8;
         int tile = room == CurRoomId ? _tileMaps[_curTileMapIndex].Refs(at) : SideRoom(room)[at];
         return LandArt.WholeWater(tile) ? 2 : 0;
+    }
+
+    /// <summary>The game is at another moment (Zelda1Game.GiveState).</summary>
+    public void TakenUp()
+    {
+        (_gameMenu, _nextGameMenu, _land) = (null, null, null);
+        _mapOf = -1;
     }
 
     /// <summary>A place outside, painted anew; false: the original's look is wanted, or it is no such place.</summary>
@@ -148,7 +155,7 @@ internal sealed unsafe partial class World
     }
 
     // The places around, painted while Link is not there yet: one at a time, beside the game, from what is known of them now.
-    private Task<((int, int) Key, uint[] Picture)>? _landAhead;
+    [Triforge.Classic.Unkept] private Task<((int, int) Key, uint[] Picture)>? _landAhead;
 
     private void PaintAhead()
     {

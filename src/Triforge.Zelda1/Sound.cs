@@ -45,10 +45,10 @@ internal sealed class Sound
         (ShortTunes, 0x01), (ShortTunes, 0x02), (ShortTunes, 0x04), (ShortTunes, 0x08), (ShortTunes, 0x10), (ShortTunes, 0x20), (ShortTunes, 0x40),
     };
 
-    private Program? _program;
+    [Unkept] private Program? _program;
     private SongId? _main;        // the song of the place, played again after a fanfare
     private bool _mainLoops;
-    private SongId? _event;       // the fanfare, or the tune, being played now
+    [Unkept] private SongId? _event;       // the fanfare, or the tune, being played now
     private SoundEffect? _ambient;
     private bool _paused;
 
@@ -113,7 +113,7 @@ internal sealed class Sound
     // One frame of sound, as it is taken: what must go on is asked for again.
     private void MakeFrame(Program program)
     {
-        if (_paused)
+        if (_paused || Quiet)
         {
             program.PlaySilence();
             return;
@@ -131,7 +131,18 @@ internal sealed class Sound
         program.PlayFrame();
     }
 
-    private void Ask((int Where, int What) sound) => _program?.Ask(sound.Where, sound.What);
+    private void Ask((int Where, int What) sound) { if (!Quiet) _program?.Ask(sound.Where, sound.What); }
+
+    /// <summary>Nothing is heard: what is played was played before.</summary>
+    [Unkept] public bool Quiet;
+
+    /// <summary>The game is at another moment: its song from the beginning.</summary>
+    public void TakenUp()
+    {
+        _program?.StopAll();
+        _event = null;
+        if (_main is { } song) Ask(s_songs[(int)song]);
+    }
 
     private sealed class Program : NesSound
     {

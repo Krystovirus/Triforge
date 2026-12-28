@@ -40,6 +40,10 @@ public sealed class ClassicEngine : Game
     private static readonly (uint At, int Place)[] s_visits = (LaunchArgs.Get("TF_PLACE") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)
         .Select(v => v.Split(':')).Select(v => (uint.Parse(v[0]), Convert.ToInt32(v[1], 16))).ToArray();
 
+    // --TF_STATE=frame:save:slot;frame:load:slot;frame:back:frames  (tests)
+    private static readonly (uint At, string What, int Slot)[] s_states = (LaunchArgs.Get("TF_STATE") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)
+        .Select(v => v.Split(':')).Select(v => (uint.Parse(v[0]), v[1], int.Parse(v[2]))).ToArray();
+
     private readonly GraphicsDeviceManager _graphics;
     private readonly IClassicGame _game;
     private readonly Display _display;
@@ -49,6 +53,7 @@ public sealed class ClassicEngine : Game
     private readonly TestRun _testRun = new();
     private readonly ClassicSidePanel _sidePanel;
     private readonly ClassicPicture _picture = new();
+    private readonly ClassicRewind _rewind;
 
     private SpriteBatch _spriteBatch;
     private Texture2D _pixel, _texture;
@@ -80,7 +85,8 @@ public sealed class ClassicEngine : Game
         _game = ClassicStart.Make(GameFolders.AssetsFile, GameFolders.Saves, rate);
         _display = new Display(_graphics, Window) { Title = _game.Name };
         _audio = new AudioOutput { Source = _game.Sound };
-        _input = new InputRouter(OpenPauseMenu, SaveAndQuit, () => { }, () => { }, (_, _) => { }) { HasStates = false };
+        _input = new InputRouter(OpenPauseMenu, SaveAndQuit, () => { }, () => { }, (_, _) => { }) { OtherStates = StateSlot };
+        _rewind = new ClassicRewind(_game);
         _sidePanel = new ClassicSidePanel(_game);
         GameSettings.Only = s_settings;
         PauseScreen.OtherGame = AboutFile;
@@ -96,6 +102,44 @@ public sealed class ClassicEngine : Game
                 _game.Cheer();
         };
         _game.Erased += AchievementBook.FileRemoved;
+    }
+
+    // The states: a file for each slot (F1 to F10's, the player's own) in the profile's saves, with the game's own name: a profile's ROM may be another one later.
+    private static string StateFile(string game, int slot) => System.IO.Path.Combine(GameFolders.Saves, $"{game}-state{slot}.sav");
+    private string StateName => _game is Zelda2.Zelda2Game ? "zelda2" : "zelda1";
+
+    private bool StateSlot(int kind, int slot)
+    {
+        string file = StateFile(StateName, slot);
+        try
+        {
+            if (kind == ZeldaRtl.kSaveLoad_Save)
+            {
+                if (_game.TakeState() is not { } state)
+                    return false;
+                System.IO.Directory.CreateDirectory(GameFolders.Saves);
+                using (var to = new System.IO.Compression.DeflateStream(System.IO.File.Create(file + ".new"), System.IO.Compression.CompressionLevel.Fastest))
+                    to.Write(state);
+                System.IO.File.Move(file + ".new", file, true);
+                return true;
+            }
+            if (!System.IO.File.Exists(file))
+                return false;
+            var all = new System.IO.MemoryStream();
+            using (var from = new System.IO.Compression.DeflateStream(System.IO.File.OpenRead(file), System.IO.Compression.CompressionMode.Decompress))
+                from.CopyTo(all);
+            if (!_game.GiveState(all.ToArray(), back: false))
+                return false;
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException)
+        {
+            GameLog.Log($"state {slot}: {e.Message}");
+            return false;
+        }
+        _rewind.Forget();
+        AchievementBook.StateLoaded();
+        _drawn = false;
+        return true;
     }
 
     // The game and the time played on the game file, under the pause menu's title.
@@ -168,7 +212,7 @@ public sealed class ClassicEngine : Game
     }
 
     private void OpenPauseMenu(string ask) => UiScreens.Open(new PauseScreen(() => _game.CanSave, () => _game.CanSave,
-        save: _game.Save, reset: () => { _game.Reset(); _drawn = false; }, quit: Leave, ask));
+        save: _game.Save, reset: () => { _game.Reset(); _rewind.Forget(); _drawn = false; }, quit: Leave, ask));
 
     // The inputs that save and quit: saved, then the choice of the game file.
     private bool SaveAndQuit(bool lastTime)
@@ -267,6 +311,9 @@ public sealed class ClassicEngine : Game
         _clock.FollowScreen(_display.FollowedRate, now);
         _clock.Advance(now, speed, false);
         int most = 4 * speed, ran = 0;
+        _rewind.Wanted = InputRouter.CanRewind || s_states.Any(s => s.What == "back");
+        bool back = _input.Rewinds || s_states.Any(s => s.What == "back" && _frame >= s.At && _frame < s.At + s.Slot);
+        if (!back) _rewind.End();
         while (_clock.GameFrames >= 1 && ran < most)
         {
             _clock.GameFrames -= 1;
@@ -275,9 +322,18 @@ public sealed class ClassicEngine : Game
                 buttons = _input.GameButtons(_testRun.HeldButtons(_frame));
             foreach (var (at, place) in s_visits)
                 if (at == _frame) _game.Visit(place);
-            _game.Frame(ButtonsOf(buttons));
+            foreach (var (at, what, slot) in s_states)
+                if (at == _frame && what != "back") GameLog.Log($"test: {what} {slot}: {StateSlot(what == "save" ? ZeldaRtl.kSaveLoad_Save : ZeldaRtl.kSaveLoad_Load, slot)}");
+            if (back)
+                _rewind.Back();
+            else
+            {
+                _rewind.BeforeFrame(ButtonsOf(buttons));
+                _game.Frame(ButtonsOf(buttons));
+            }
             _frame++;
-            AchievementBook.AfterOtherFrame(_game.File, counts: true, _game.Begun);
+            if (!back)
+                AchievementBook.AfterOtherFrame(_game.File, counts: true, _game.Begun);
             _audio.AfterGameFrame(speed);
         }
         if (ran == most && _clock.GameFrames > 1)

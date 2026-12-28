@@ -93,6 +93,41 @@ public sealed partial class Zelda2Code
         (A, X, Y, Bank) = (a, x, y, bank);
     }
 
+    // ---- Its states
+
+    /// <summary>A state being written, or read back: the same steps for both.</summary>
+    internal sealed class Held(byte[]? from)
+    {
+        private readonly MemoryStream _to = new();
+        private int _at;
+
+        public byte[] Made => _to.ToArray();
+        public void Bytes(Span<byte> v) { if (from == null) _to.Write(v); else { from.AsSpan(_at, v.Length).CopyTo(v); _at += v.Length; } }
+        public void Byte(ref byte v) => Bytes(new Span<byte>(ref v));
+        public void Flag(ref bool v) { byte b = (byte)(v ? 1 : 0); Byte(ref b); v = b != 0; }
+        public void Number(ref int v)
+        {
+            Span<byte> b = stackalloc byte[4];
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(b, v);
+            Bytes(b);
+            v = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(b);
+        }
+    }
+
+    /// <summary>All of the game but its three files, which stay as they are.</summary>
+    internal void State(Held held)
+    {
+        held.Bytes(R);
+        held.Bytes(Kept.AsSpan(0, Files - 0x6000));
+        held.Bytes(Kept.AsSpan(Files - 0x6000 + FilesSize));
+        held.Byte(ref A); held.Byte(ref X); held.Byte(ref Y); held.Byte(ref S); held.Byte(ref T); held.Byte(ref _n); held.Byte(ref _z);
+        held.Flag(ref C); held.Flag(ref V); held.Flag(ref _c);
+        int bank = Bank;
+        held.Number(ref bank); held.Number(ref _to); held.Number(ref _padAt); held.Number(ref _told); held.Number(ref _bits);
+        Bank = bank;
+        Screen.State(held);
+    }
+
     // ---- What is past the sides
 
     private readonly byte[] _keptR = new byte[0x800], _keptKept = new byte[0x2000];
@@ -200,7 +235,7 @@ public sealed partial class Zelda2Code
         else if (at < 0x4000) Screen.Write(at & 7, v);
         else if (at == 0x4014) Screen.TakeSprites(R.AsSpan(v << 8 & 0x7FF, 0x100));
         else if (at == 0x4016) _padAt = 0;
-        else if (at < 0x4018) Sound.Write(at & 31, v);
+        else if (at < 0x4018) Sound.Ask(at & 31, v);
     }
 
     // The cartridge is told what to put in, a bit at a time: five writes make one number.

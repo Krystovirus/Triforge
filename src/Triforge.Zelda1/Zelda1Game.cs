@@ -1,4 +1,5 @@
 using Triforge.Classic;
+using Triforge.Zelda1.Actors;
 using Triforge.Zelda1.IO;
 using Triforge.Zelda1.Render;
 
@@ -47,6 +48,45 @@ public sealed class Zelda1Game : IClassicGame
         picture.Finish();
         _game.World.Describe(Scene);
         Graphics.Picture = _own;
+    }
+
+    // ---- its states
+
+    private StateKeeper? _keeper;
+
+    private StateKeeper Keeper => _keeper ??= new StateKeeper(typeof(Zelda1Game).Assembly, "Triforge.Zelda1", [("game", _game)], (type, name) => new TileImage(new Asset(name)), [.. Graphics.Held, ("statues", Statues.Held)]);
+
+    public byte[]? TakeState()
+    {
+        return !Playing || _game.World.Profile == null ? null : [(byte)'1', .. Keeper.Take()];
+    }
+
+    public bool GiveState(byte[] state, bool back)
+    {
+        var files = SaveFolder.Profiles.Profiles;
+        if (state.Length < 10 || state[0] != '1') return false;
+        byte[]? now = back ? null : Keeper.Take();
+        try { Keeper.Give(state[1..]); }
+        catch (Exception e) when (now != null && e is InvalidDataException or IOException or ArgumentException or KeyNotFoundException or InvalidCastException or NullReferenceException)
+        {
+            Keeper.Give(now!);
+            return false;
+        }
+        // the game file it is of is as it was then; the other ones stay as they are
+        var played = _game.World.Profile!;
+        int file = files.FindIndex(p => p.Id == played.Id);
+        if (file >= 0) files[file] = played;
+        else if (files.Count < SaveFolder.MaxProfiles) files.Add(played);
+        else if (now != null) { Keeper.Give(now); return false; }
+        _game.World.TakenUp();
+        if (!back) _game.Sound.TakenUp();
+        return true;
+    }
+
+    public bool Again
+    {
+        get => SaveFolder.Quiet;
+        set { if (SaveFolder.Quiet != value) { SaveFolder.Quiet = _game.Sound.Quiet = value; if (!value) _game.Sound.TakenUp(); } }
     }
 
     public ClassicScene Scene { get; } = new();

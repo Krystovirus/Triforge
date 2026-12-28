@@ -22,7 +22,7 @@ internal static class Words
         ["inventory"] = "ИНВЕНТАРЬ", ["use b button"] = "НА КНОПКЕ B", ["for this"] = "", ["map"] = "КАРТА", ["compass"] = "КОМПАС", ["triforce"] = "ТРИФОРС",
     };
 
-    private static bool s_russianLetters;
+    [Triforge.Classic.Unkept] private static bool s_russianLetters;
 
     /// <summary>The language of the cartridge's letters ("ru"; any other: the original's).</summary>
     public static void Use(string language) => s_russianLetters = language == "ru";

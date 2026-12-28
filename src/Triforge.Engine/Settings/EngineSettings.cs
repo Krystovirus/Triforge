@@ -177,6 +177,9 @@ public sealed class ControlSettings
     public string GamepadLoadState { get; set; } = "";
     public string KeyboardScreenshot { get; set; } = "";
     public string GamepadScreenshot { get; set; } = "";
+    /// <summary>What goes back over the last half minute while it is held.</summary>
+    public string KeyboardRewind { get; set; } = "";
+    public string GamepadRewind { get; set; } = "";
     /// <summary>What confirms and what goes back in the menus ("confirm, back"), where the player wants others than the game's A and B; "" theirs.</summary>
     public string KeyboardInMenus { get; set; } = "";
     public string GamepadInMenus { get; set; } = "";

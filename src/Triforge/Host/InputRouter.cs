@@ -50,6 +50,23 @@ public sealed class InputRouter
     /// <summary>The game's moments can be kept and taken up again (its states: F1 to F10, the player's own).</summary>
     public bool HasStates { get; init; } = true;
 
+    /// <summary>Another game's states (a kind of ZeldaRtl.kSaveLoad_*, a slot): false when there was none to load, or none to keep. Null: A Link to the Past's.</summary>
+    public Func<int, int, bool> OtherStates { get; init; }
+
+    /// <summary>The button that goes back in time is held; the player has one for it.</summary>
+    public bool Rewinds { get; private set; }
+    public static bool CanRewind => Presentation.Input.InputBindings.ShortcutInputs(Presentation.Input.Shortcut.Rewind, true).Length + Presentation.Input.InputBindings.ShortcutInputs(Presentation.Input.Shortcut.Rewind, false).Length > 0;
+
+    private bool State(int kind, int slot)
+    {
+        if (OtherStates != null)
+            return OtherStates(kind, slot);
+        if (kind != ZeldaRtl.kSaveLoad_Save && !System.IO.File.Exists(ZeldaRtl.SlotFile(slot)))
+            return false;
+        _stateSlot(kind, slot);
+        return true;
+    }
+
     /// <summary>The P key's pause (the dev panel's too).</summary>
     public bool Paused { get; set; }
 
@@ -111,16 +128,17 @@ public sealed class InputRouter
         bool playing = listens && HasStates && !Presentation.Ui.UiScreens.IsOpen && !Api.ModScreens.Instance.IsOpen;
         if (Shortcut(Presentation.Input.Shortcut.SaveState, playing, kb))
         {
-            _stateSlot(ZeldaRtl.kSaveLoad_Save, OwnSlot);
-            Presentation.Ui.QuickNote.Show(Presentation.Ui.EngineTexts.StateSaved);
+            if (State(ZeldaRtl.kSaveLoad_Save, OwnSlot))
+                Presentation.Ui.QuickNote.Show(Presentation.Ui.EngineTexts.StateSaved);
         }
         else if (Shortcut(Presentation.Input.Shortcut.LoadState, playing, kb))
         {
-            bool there = System.IO.File.Exists(ZeldaRtl.SlotFile(OwnSlot));
-            if (there)
-                _stateSlot(ZeldaRtl.kSaveLoad_Load, OwnSlot);
+            bool there = State(ZeldaRtl.kSaveLoad_Load, OwnSlot);
             Presentation.Ui.QuickNote.Show(there ? Presentation.Ui.EngineTexts.StateLoaded : Presentation.Ui.EngineTexts.StateNone);
         }
+
+        Shortcut(Presentation.Input.Shortcut.Rewind, false, kb);
+        Rewinds = playing && _shortcutHeld[(int)Presentation.Input.Shortcut.Rewind];
 
         // The pause menu: Escape, or the player's menu key / controller input (one, or two held together)
         bool menuHeld = reads && Presentation.Input.InputBindings.MenuHeld(kb);
@@ -149,7 +167,7 @@ public sealed class InputRouter
                 bool ctrl = kb.IsKeyDown(Keys.LeftControl) || kb.IsKeyDown(Keys.RightControl);
                 if (i == 2 && !shift && !ctrl && Triforge.Engine.Settings.DebugMode.IsOn)
                     continue;   // F3 alone: the debug overlay (below)
-                _stateSlot(shift ? ZeldaRtl.kSaveLoad_Save : ctrl ? ZeldaRtl.kSaveLoad_Replay : ZeldaRtl.kSaveLoad_Load, i);
+                State(shift ? ZeldaRtl.kSaveLoad_Save : ctrl ? ZeldaRtl.kSaveLoad_Replay : ZeldaRtl.kSaveLoad_Load, i);
             }
         }
         if (keysFree && Triforge.Engine.Settings.DebugMode.IsOn)

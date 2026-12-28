@@ -1106,7 +1106,7 @@ internal abstract class Actor
             // Choose a random direction perpendicular to facing.
             case 0:
                 var index = 0;
-                var r = Random.Shared.GetByte();
+                var r = Dice.Now.GetByte();
                 if ((r & 1) == 0) index++;
                 if (Facing.IsVertical()) index += 2;
                 return nextDirections[index];
@@ -1349,7 +1349,7 @@ internal abstract class Actor
 
     protected static Direction TurnRandomly8(Direction facing)
     {
-        return Random.Shared.GetByte() switch {
+        return Dice.Now.GetByte() switch {
             >= 0xA0 => facing, // keep going in the same direction
             >= 0x50 => facing.GetNextDirection8(),
             _ => facing.GetPrevDirection8()

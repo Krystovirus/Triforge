@@ -582,6 +582,9 @@ internal static class EngineTexts
     public static readonly EngineText ButtonsSaveState = Add("buttons.savestate", "Save state", "the buttons (options, Controls, Change buttons)");
     public static readonly EngineText ButtonsLoadState = Add("buttons.loadstate", "Load state", "the buttons (options, Controls, Change buttons)");
     public static readonly EngineText ButtonsPicture = Add("buttons.picture", "Screenshot", "the buttons (options, Controls, Change buttons)");
+    public static readonly EngineText ButtonsRewind = Add("buttons.rewind", "Back in time", "the buttons (options, Controls, Change buttons)");
+    public static readonly EngineText ButtonsRewindWhat = Add("buttons.what.rewind", "While held", "the buttons (options, Controls, Change buttons)");
+    public static readonly EngineText ButtonsRewindHelp = Add("buttons.rewind.help", "The game goes back while it is held, over the last half minute at most. You play on from where you let go.", "the buttons (options, Controls, Change buttons)");
     public static readonly EngineText ButtonsTurboWhat = Add("buttons.what.turbo", "Faster while held", "the buttons (options, Controls, Change buttons)");
     public static readonly EngineText ButtonsSaveStateWhat = Add("buttons.what.savestate", "Keeps this exact moment", "the buttons (options, Controls, Change buttons)");
     public static readonly EngineText ButtonsLoadStateWhat = Add("buttons.what.loadstate", "Goes back to it", "the buttons (options, Controls, Change buttons)");
