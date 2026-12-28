@@ -30,6 +30,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
+The Legend of Zelda (src/Triforge.Zelda1, src/Triforge.Classic)
+---------------------------------------------------------------
+The game's logic and its reading of the player's ROM: LOZ_Sharp, by Joseph Lennox - https://github.com/jlennox/LOZ_Sharp -
+a C# port of loz, by Aldo J. Nunez - https://github.com/aldonunez/Loz
+Apache License 2.0: its text in src/Triforge.Zelda1/LICENSE.txt, its notice in src/Triforge.Zelda1/NOTICE.txt. Changed for
+Triforge: its window, drawing, sound, settings and files taken away or written anew, the wide picture and the panel added.
+
+The NES's sound (src/Triforge.Classic/Processor.cs, NesSound.cs): from Link to the First, Copyright (c) 2026 cloudhaacker -
+https://github.com/cloudhaacker/Link-to-the-First - MIT License (the text above). Changed for Triforge: played as the game goes.
+
+
 The Randomizer mod (mods/Randomizer/Gen)
 ----------------------------------------
 Its generators (their rules, tables, texts and draws) are ported to C# from these programs, each under the MIT License:
