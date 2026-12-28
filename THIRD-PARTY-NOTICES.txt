@@ -159,6 +159,12 @@ Fraunces, Nunito, Inter, Vollkorn (fonts) - SIL Open Font License 1.1 - their li
   (OFL-Fraunces.txt, OFL-Nunito.txt, Inter-OFL.txt, OFL-Vollkorn.txt)
 
 
+Zelda II: The Adventure of Link - src/Triforge.Zelda2
+-----------------------------------------------------
+The game's logic is made by tools/zelda2/translate.py from the text of z2disassembly - https://github.com/FiendsOfTheElements/z2disassembly -
+CC0 1.0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/); its authors are credited here all the same.
+
+
 Thunder recordings - Content/Sounds/thunder1-4.ogg
 ---------------------------------------------------
 The distant thunder heard in the houses during the stormy night (HD effects) is made from these recordings,

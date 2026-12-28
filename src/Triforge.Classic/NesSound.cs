@@ -35,6 +35,9 @@ public abstract class NesSound : Processor
         Frame();
     }
 
+    /// <summary>One frame of the chip alone, for a game that writes to it itself.</summary>
+    protected void PlayChip() => Frame();
+
     /// <summary>
     /// Takes that much sound, the same for each channel. It is made as it is taken, a frame of it whenever there is not enough:
     /// the music keeps its pace however the game's frames come.
