@@ -17,7 +17,7 @@ using ScreenWindow = Android.App.Presentation;   // (Triforge has a Presentation
 namespace Triforge.Droid;
 
 /// <summary>
-/// The other screen of a device that has two (AYN Thor, Ayaneo Pocket DS...), or one connected to it: a window of the game
+/// The other screen of a device that has two (AYN Thor, Ayaneo Pocket DS, Retroid Pocket Duo...), or one connected to it: a window of the game
 /// there, given to <see cref="SecondScreen"/>. The game's thread draws in it with the context it draws the game with, which
 /// is lent to that window for one picture and given back.
 /// </summary>
@@ -171,7 +171,7 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
             : _refused.Contains(d.DisplayId) ? "it refused the panel"
             : choice == SecondScreenMode.Always ? null
             : !Opened(d) ? "not open to the apps: tried with Always"
-            : !BuiltIn(d) ? "connected, not the device's own: with Always"
+            : !BuiltIn(_displays, d) && !HasTwo() ? "connected, not the device's own: with Always"
             : null;
     }
 
@@ -187,12 +187,39 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
         }).ToList();
     }
 
-    // Part of the device, not a television on its plug: nothing in Android says it, the consoles' names and the screen's own do.
-    private static bool BuiltIn(Screen display)
+    // Part of the device, not a television on its plug. Android says it from 16's second release on (the category: the versions
+    // before know no screen of it). Else the screen's name does: Android gives the device's own the same one, in the system's
+    // language ("Built-in Screen", "Écran intégré"...), so the first screen's.
+    private static bool BuiltIn(DisplayManager displays, Screen display)
+    {
+        const string kBuiltIn = "android.hardware.display.category.BUILT_IN_DISPLAYS";   // (DisplayManager.DISPLAY_CATEGORY_BUILT_IN_DISPLAYS)
+        return display.DisplayId == Screen.DefaultDisplay
+            || displays.GetDisplays(kBuiltIn)?.Any(d => d.DisplayId == display.DisplayId) == true
+            || display.Name is { Length: > 0 } name && (name.Contains("Built-in", StringComparison.OrdinalIgnoreCase)
+                                                        || name == displays.GetDisplay(Screen.DefaultDisplay)?.Name);
+    }
+
+    // A console known to have a second screen, whatever the system calls it.
+    private static bool HasTwo()
     {
         string device = $"{Build.Manufacturer} {Build.Model} {Build.Device}";
-        bool Has(string text, string word) => text?.Contains(word, StringComparison.OrdinalIgnoreCase) == true;
-        return Has(device, "Thor") || Has(device, "Pocket DS") || Has(device, "PocketDS") || Has(display.Name, "Built-in");
+        return new[] { "Thor", "Pocket DS", "PocketDS", "Pocket Duo" }.Any(n => device.Contains(n, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// The device's main screen, the game's: the biggest of its own (the upper one of the consoles with two; the panel goes on
+    /// the smaller), never one plugged in. Null: the activity is on it already, or the device has one screen.
+    /// </summary>
+    public static int? MainElsewhere(Activity activity)
+    {
+        var displays = (DisplayManager)activity.GetSystemService(Context.DisplayService)!;
+        var here = activity.WindowManager!.DefaultDisplay!;
+        if (!BuiltIn(displays, here))   // (on a television: the player's choice)
+            return null;
+        long Area(Screen d) => SizeOf(d).Wide * (long)SizeOf(d).High;
+        var main = displays.GetDisplays()!
+            .Where(d => d.IsValid && d.State != DisplayState.Off && (d.Flags & DisplayFlags.Private) == 0 && BuiltIn(displays, d)).MaxBy(Area);
+        return main != null && Area(main) > Area(here) ? main.DisplayId : null;
     }
 
     private static (int Wide, int High) SizeOf(Screen display)

@@ -90,6 +90,13 @@ public sealed class GameActivity : AndroidGameActivity
         _second?.Front(true);
     }
 
+    // (the system moved the game to the device's other screen: the panel takes the one it left)
+    public override void OnConfigurationChanged(Android.Content.Res.Configuration newConfig)
+    {
+        base.OnConfigurationChanged(newConfig);
+        _second?.Place();
+    }
+
     protected override void OnStop()
     {
         _second?.Front(false);

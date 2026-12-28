@@ -55,9 +55,11 @@ The release's apk is made by `tools/package-release.sh` (`<version> android` for
 - **The surface kept** (`KeptSurface`): MonoGame makes its surface again at each turn of the phone, and draws on nothing for good when
   the system refuses it once. A few times a second the game's activity looks whether there is one, of its view's size, and asks for it again.
 - **A second screen** (`SecondDisplay`): a `Presentation` that never takes the keys, holding a surface. The game's thread draws the
-  panel's picture there with the game's own GL context, made current on that surface for the time of one quad. Nothing in Android tells
-  a built-in screen from a television: the device's or the screen's name does (`SecondDisplay.BuiltIn`), to be completed
-  with the consoles to come. The screens the system opens to the apps (`FLAG_PRESENTATION`) are taken first; with the option on
+  panel's picture there with the game's own GL context, made current on that surface for the time of one quad. A built-in screen is told
+  from a television by Android itself from 16's second release on (`DISPLAY_CATEGORY_BUILT_IN_DISPLAYS`), before it by the screen's name,
+  the same as the first screen's in the system's language, or by the consoles' names (`SecondDisplay.BuiltIn`, `HasTwo`). The biggest of the
+  device's own screens is the main one: Triforge opened on the other opens again on it (`SecondDisplay.MainElsewhere`,
+  `LauncherActivity.ToMainScreen`), and the game follows. The screens the system opens to the apps (`FLAG_PRESENTATION`) are taken first; with the option on
   *Always* the others are tried too, and one that refuses is left for the next (`WhyNot`).
 - **What the game says of the second screen** (`Triforge.Host.SecondScreen`): what happens to it (a screen found, lost or refused, its
   size, the buttons gone to another window, an error of its picture) goes in the log as `[SCREEN]` lines; a bug report has a "Second screen" part

@@ -125,7 +125,7 @@ counters, and where the screen is long enough two pages. **Items** shows what yo
 bottles, to put it on Y. When mods add more items than fit, the tall buttons on the sides turn the pages. **Map** is the world as the **World map** option has it, or the dungeon Link
 is in: its rooms in their own shapes as he finds them, the others dim once he has the dungeon's map. The golden triangles go up and
 down its floors. On a console with a
-second screen, such as the AYN Thor or the Ayaneo Pocket DS, all this fills the lower screen and the game keeps the
+second screen, such as the AYN Thor, the Ayaneo Pocket DS or the Retroid Pocket Duo, all this fills the lower screen and the game keeps the
 upper one to itself. If it does not show there, set **Lower screen** to **Always**. **Show the HUD on** chooses which of the two has the hearts
 and the counters.
 

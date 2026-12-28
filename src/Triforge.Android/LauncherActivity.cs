@@ -45,6 +45,8 @@ public sealed class LauncherActivity : Activity, ILauncherWindow
     protected override void OnCreate(Bundle bundle)
     {
         base.OnCreate(bundle);
+        if (bundle == null && ToMainScreen())
+            return;
         ((TriforgeApp)Application!).PutFiles();
         if (TriforgeApp.Debuggable)
         {
@@ -85,6 +87,28 @@ public sealed class LauncherActivity : Activity, ILauncherWindow
         _web.LoadDataWithBaseURL("https://launcher.triforge.invalid/", page, "text/html", "utf-8", null);
         if (TriforgeApp.Debuggable && bundle == null && Intent?.GetStringArrayExtra("game") is { Length: > 0 } game)
             StartGame(Array.ConvertAll(game, a => a.Replace("\\,", ",")));   // (a trial's own game, at once; `am` leaves the \ of a comma inside a value)
+    }
+
+    private const string kMoved = "moved";
+
+    // Opened on the smaller screen of a device with two: once more on the main one, where the game goes too (it is opened from
+    // here, on the same screen), and the small one is left to the game's panel. Once only: a system that refuses leaves it here.
+    private bool ToMainScreen()
+    {
+        if (Intent?.GetBooleanExtra(kMoved, false) == true || SecondDisplay.MainElsewhere(this) is not { } main)
+            return false;
+        try
+        {
+            StartActivity(new Intent(Intent).SetClass(this, typeof(LauncherActivity)).PutExtra(kMoved, true)!.SetFlags(ActivityFlags.NewTask | ActivityFlags.MultipleTask),
+                ActivityOptions.MakeBasic()!.SetLaunchDisplayId(main)!.ToBundle());
+        }
+        catch (Java.Lang.Exception ex)   // (a screen the system keeps for itself)
+        {
+            TriforgeApp.Note(ex);
+            return false;
+        }
+        FinishAndRemoveTask();
+        return true;
     }
 
     private static Android.Graphics.Color Page => Android.Graphics.Color.Rgb(0x21, 0x19, 0x0f);   // (the page's own background)
