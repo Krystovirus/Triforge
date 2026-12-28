@@ -334,7 +334,7 @@ public static class GameData
         if (file.Length == 0)
             throw new InvalidDataException("This file is empty: it holds no game.");
         if (file.Length < 0x80000 || file.Length > 0x800000)
-            throw new InvalidDataException("This file is not a ROM of A Link to the Past.");
+            throw new InvalidDataException("This file is not a ROM of a game Triforge plays.");
         var v = new Rom(file).Version;
         if (v == null)
             throw new InvalidDataException($"This ROM is not one Triforge knows. It needs an unmodified A Link to the Past: {PlayableText}.");

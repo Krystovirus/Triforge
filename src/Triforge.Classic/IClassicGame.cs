@@ -35,12 +35,33 @@ public interface IClassicGame
     /// <summary>Back to the choice of the game file.</summary>
     void Reset();
 
+    /// <summary>The game file played, 1 to 3 (0: none).</summary>
+    int File { get; }
+
+    /// <summary>The game file played has just been begun (its time is counted from its start).</summary>
+    bool Begun { get; }
+
+    /// <summary>A game file was erased, that number: those after it take the place before theirs.</summary>
+    event Action<int>? Erased;
+
+    /// <summary>What can be achieved in it.</summary>
+    IReadOnlyList<ClassicFeat> Feats { get; }
+
+    /// <summary>The game's own sound of something found.</summary>
+    void Cheer();
+
     /// <summary>What a panel beside the game shows; null while nothing is played.</summary>
     ClassicPanel? Panel { get; }
 
     /// <summary>The player touched that item of the panel: it goes on B.</summary>
     void Choose(int item);
 }
+
+/// <summary>
+/// Something to achieve: done when <paramref name="Now"/> reaches <paramref name="Goal"/> (1: at once, no progress shown). Read from the game after each
+/// frame, never changing it.
+/// </summary>
+public sealed record ClassicFeat(string Id, string Name, string Description, int Goal, Func<int> Now, bool Hidden = false);
 
 /// <summary>A picture of the game's for the panel: width x height colours (0xAABBGGRR, 0: nothing).</summary>
 public sealed record ClassicImage(int Width, int Height, uint[] Pixels);
@@ -66,6 +87,9 @@ public sealed class ClassicPanel
     /// <summary>The dungeon's number; 0: outside.</summary>
     public int Level;
     public int Triforce;
+    /// <summary>Which of its pieces: a bit each.</summary>
+    public int TriforcePieces;
+    public bool HasMap, HasCompass;
     /// <summary>Another number for another map picture: the panel makes its texture again.</summary>
     public int MapVersion;
 }

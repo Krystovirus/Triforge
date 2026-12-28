@@ -21,8 +21,8 @@ internal sealed class PauseScreen : UiScreen
     /// <summary>What a game other than A Link to the Past says of the game file played; null: A Link to the Past.</summary>
     public static Func<string> OtherGame { get; set; }
 
-    // the lines there are: a game without achievements nor bug reports has neither line
-    private static readonly int[] kAll = { Continue, Options, Achievements, Save, ToTitle, Quit, Report }, kOther = { Continue, Options, Save, ToTitle, Quit };
+    // the lines there are: another game than A Link to the Past takes no bug report
+    private static readonly int[] kAll = { Continue, Options, Achievements, Save, ToTitle, Quit, Report }, kOther = { Continue, Options, Achievements, Save, ToTitle, Quit };
     private static int[] Lines => OtherGame == null ? kAll : kOther;
     private int LineAt(int i) => _confirm == null && i < Lines.Length ? Lines[i] : -1;
 

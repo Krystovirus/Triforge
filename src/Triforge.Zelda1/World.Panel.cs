@@ -16,6 +16,24 @@ internal sealed unsafe partial class World
     private long _mapOf = -1;
     private int _mapVersion;
 
+    /// <summary>The dungeon's number, 0 outside.</summary>
+    public int Level => IsOverworld() ? 0 : _infoBlock.LevelNumber;
+
+    /// <summary>The end is being shown.</summary>
+    public bool IsWon => _curMode == GameMode.WinGame;
+
+    /// <summary>How many places of the overworld the player was in.</summary>
+    public int PlacesSeen
+    {
+        get
+        {
+            int seen = 0;
+            foreach (var room in Profile.RoomFlags)
+                if (room.VisitState && room.RoomMap == RoomMap.Overworld) seen++;
+            return seen;
+        }
+    }
+
     /// <summary>What to show now; null before the first place is there. The pictures are made while the player plays, when the place's colours are its own.</summary>
     public ClassicPanel? MakePanel()
     {
@@ -44,8 +62,9 @@ internal sealed unsafe partial class World
             Rupees = GetItem(ItemSlot.Rupees), Keys = GetItem(ItemSlot.Keys), AnyKey = GetItem(ItemSlot.MagicKey) != 0,
             Bombs = GetItem(ItemSlot.Bombs), MostBombs = GetItem(ItemSlot.MaxBombs),
             RupeePicture = _rupeePicture ??= ItemPicture(ItemId.Rupee), BombPicture = _bombPicture ??= ItemPicture(ItemId.Bomb), KeyPicture = _keyPicture ??= ItemPicture(ItemId.Key),
-            Level = IsOverworld() ? 0 : _infoBlock.LevelNumber,
-            Triforce = BitOperations.PopCount((uint)GetItem(ItemSlot.TriforcePieces)),
+            Level = Level,
+            Triforce = BitOperations.PopCount((uint)GetItem(ItemSlot.TriforcePieces)), TriforcePieces = GetItem(ItemSlot.TriforcePieces),
+            HasMap = !IsOverworld() && HasCurrentMap(), HasCompass = !IsOverworld() && HasCurrentCompass(),
             Items = Menu.PanelItems().ToList(),
             Gear = Gear().ToList(),
         };

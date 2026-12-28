@@ -493,6 +493,21 @@ internal static class EngineTexts
     public static readonly EngineText PanelMap = Add("panel.map", "Map", "the lower screen: its page of the map");
     public static readonly EngineText PanelMenus = Add("panel.menus", "Menus", "the lower screen: its page of the mods' menus, while none is chosen");
     public static readonly EngineText PanelChoose = Add("panel.choose", "Which menu to show here?", "the lower screen: the list of the mods' menus");
+    public static readonly EngineText StartMenu = Add("start.menu", "Start menu", "the lower screen: the page with the menu the game opens with Start");
+    public static readonly EngineText StartTriforce = Add("start.triforce", "Triforce", "the lower screen: The Legend of Zelda's item menu there");
+    public static readonly EngineText StartItems = Add("start.items", "Items", "the lower screen: the game's item menu there");
+    public static readonly EngineText StartActions = Add("start.actions", "Do", "the lower screen: the game's item menu there");
+    public static readonly EngineText StartPendants = Add("start.pendants", "Pendants", "the lower screen: the game's item menu there");
+    public static readonly EngineText StartCrystals = Add("start.crystals", "Crystals", "the lower screen: the game's item menu there");
+    public static readonly EngineText StartBottles = Add("start.bottles", "Bottles", "the lower screen: the game's item menu there");
+    public static readonly EngineText StartEquipment = Add("start.equipment", "Equipment", "the lower screen: the game's item menu there");
+    public static readonly EngineText StartDungeon = Add("start.dungeon", "Dungeon", "the lower screen: the game's item menu there");
+    public static readonly EngineText StartHearts = Add("start.hearts", "Pieces of heart", "the lower screen: the game's item menu there");
+    public static readonly EngineText StartNothing = Add("start.nothing", "Nothing", "the lower screen: the game's item menu there");
+    private static readonly EngineText[] s_startCan = { Add("start.lift", "Lift", "the lower screen: the game's item menu there: what Link can do"), Add("start.read", "Read", "the lower screen: the game's item menu there: what Link can do"), Add("start.talk", "Talk", "the lower screen: the game's item menu there: what Link can do"),
+        Add("start.pull", "Pull", "the lower screen: the game's item menu there: what Link can do"), Add("start.run", "Run", "the lower screen: the game's item menu there: what Link can do"), Add("start.swim", "Swim", "the lower screen: the game's item menu there: what Link can do") };
+    /// <summary>What Link can do, in the order of the game's bits.</summary>
+    public static string StartCan(int i) => s_startCan[i];
     public static readonly EngineText HudLayoutTitle = Add("hud.layout.title", "Move the HUD", "the HUD's pieces moved (options, Video)");
     public static readonly EngineText HudLayoutText = Add("hud.layout.text", "Hearts, items, counters, what your mods add: put each one where you want it.", "the HUD's pieces moved (options, Video)");
     public static readonly EngineText HudLayoutTextTouch = Add("hud.layout.text.touch", "Drag each piece where you want it.", "the HUD's pieces moved with the fingers (options, Video)");

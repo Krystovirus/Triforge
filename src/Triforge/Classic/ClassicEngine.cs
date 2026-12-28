@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Triforge.Classic;
 using Triforge.Diagnostics;
+using Triforge.Engine.Achievements;
 using Triforge.Host.DevTools;
 using Triforge.Host.Rendering;
 using Triforge.Presentation;
@@ -18,7 +20,7 @@ namespace Triforge.Host.Classic;
 /// <summary>
 /// The engine of the two NES games: the same window, pace, sound output, controls, menus, filters, touch buttons and second screen as
 /// A Link to the Past's (<see cref="TriforgeEngine"/>), around a game that draws its picture itself (<see cref="IClassicGame"/>).
-/// What is written for A Link to the Past's memory (the mods, the HD effects, the achievements) is not there.
+/// What is written for A Link to the Past's memory (the mods, the HD effects) is not there; its achievements are the game's own.
 /// </summary>
 public sealed class ClassicEngine : Game
 {
@@ -73,7 +75,26 @@ public sealed class ClassicEngine : Game
         _input = new InputRouter(OpenPauseMenu, SaveAndQuit, () => { }, () => { }, (_, _) => { }) { HasStates = false };
         _sidePanel = new ClassicSidePanel(_game);
         GameSettings.Only = s_settings;
-        PauseScreen.OtherGame = () => _game.Name;
+        PauseScreen.OtherGame = AboutFile;
+        AchievementArt.OtherGame = _game.Name;
+        AchievementBook.DefaultSound = UnlockSound.None;   // (the game's own: Cheer)
+        AchievementBook.PlayOther(_game.Feats.Select(f => new Achievement(Achievement.GameSource, f.Id, f.Name, f.Description)
+        {
+            Hidden = f.Hidden, Goal = f.Goal > 1 ? f.Goal : 0, Measure = f.Goal > 1 ? f.Now : null, Condition = f.Goal > 1 ? null : () => f.Now() >= 1,
+        }).ToList());
+        AchievementBook.Unlocked += (_, quiet) =>
+        {
+            if (!quiet)
+                _game.Cheer();
+        };
+        _game.Erased += AchievementBook.FileRemoved;
+    }
+
+    // The game and the time played on the game file, under the pause menu's title.
+    private string AboutFile()
+    {
+        var (frames, fromStart) = AchievementBook.PlayTimeOf(_game.File);
+        return frames < 0 ? _game.Name : $"{_game.Name}   ·   {AchievementBook.FormatTime(frames)}{(fromStart ? "" : "+")}";
     }
 
     protected override void Initialize()
@@ -83,6 +104,7 @@ public sealed class ClassicEngine : Game
         GameSettings.Changed += ApplyLiveSettings;
         UiScreens.Host = new Modding.ModUiHost();
         QuickNote.Install();
+        AchievementToast.Install();
         ApplyShape();
         _display.ApplyMode();
         _display.UpdateTitle(false);
@@ -229,6 +251,8 @@ public sealed class ClassicEngine : Game
         int buttons = _input.GameButtons(_testRun.HeldButtons(_frame));
         double now = _clock.Now;
         int speed = _input.Turbo ? Math.Max(2, (int)cfg.TurboSpeed) : cfg.GameSpeed >= 2 ? 2 : 1;
+        if (speed > 1)
+            AchievementBook.MarkUnclean(_input.Turbo ? "turbo" : "game speed");
         _clock.Behind(!IsActive);
         _display.FollowScreen(GraphicsDevice, byClock: _testRun.Active || _clock.GaveUp);
         _clock.FollowScreen(_display.FollowedRate, now);
@@ -242,12 +266,16 @@ public sealed class ClassicEngine : Game
                 buttons = _input.GameButtons(_testRun.HeldButtons(_frame));
             _game.Frame(ButtonsOf(buttons));
             _frame++;
+            AchievementBook.AfterOtherFrame(_game.File, counts: true, _game.Begun);
             _audio.AfterGameFrame(speed);
         }
         if (ran == most && _clock.GameFrames > 1)
             _clock.GameFrames = 1;   // too slow to keep up: the rest is dropped
         if (ran != 0)
+        {
             _drawn = false;
+            _sidePanel.AfterFrames();
+        }
         if (!_clock.PictureDue(now, cfg.FpsLimit, false))
             SuppressDraw();
     }
@@ -342,7 +370,11 @@ public sealed class ClassicEngine : Game
     }
 
     /// <summary>The player left for another app, which may be stopped there without a word: what changed is written.</summary>
-    public void SaveNow() => GameSettings.SaveIfChanged();
+    public void SaveNow()
+    {
+        GameSettings.SaveIfChanged();
+        AchievementBook.Flush();
+    }
 
     private void End()
     {
@@ -350,6 +382,7 @@ public sealed class ClassicEngine : Game
             return;
         _over = true;
         GameSettings.SaveIfChanged();
+        AchievementBook.Flush();
         GameLog.Close();
         _audio.Dispose();
         _pixel?.Dispose();

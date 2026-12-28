@@ -76,7 +76,7 @@ internal sealed class ProfileSelectMenu : Menu
     private void SetPage(int direction)
     {
         var page = _page + direction;
-        _pageCount = _profiles.Count / SaveFolder.MaxProfiles + 1;
+        _pageCount = Math.Max(0, _profiles.Count - 1) / SaveFolder.MaxProfiles + 1;
         _page = (int)((uint)page % _pageCount);
         _pageString = GetCentered($"- {Words.Say("page")} {_page + 1} -");
 
@@ -138,7 +138,8 @@ internal sealed class ProfileSelectMenu : Menu
             GlobalFunctions.DrawString(_pageString, _mainBox.X, _mainBox.Bottom + 4, 0);
         GlobalFunctions.DrawString(Words.Say(" name "), 0x50, 0x40, 0);
         GlobalFunctions.DrawString(Words.Say(" life "), 0x98, 0x40, 0);
-        GlobalFunctions.DrawString(Words.Say("register your name"), 0x30, 0xA8, 0);
+        if (HasRoom)
+            GlobalFunctions.DrawString(Words.Say("register your name"), 0x30, 0xA8, 0);
         GlobalFunctions.DrawString(Words.Say("elimination mode"), 0x30, 0xB8, 0);
 
         var y = 0x58;
@@ -178,14 +179,17 @@ internal sealed class ProfileSelectMenu : Menu
             _selectedIndex += direction;
             if (_selectedIndex >= FinalIndex) _selectedIndex = 0;
             if (_selectedIndex < 0) _selectedIndex = FinalIndex - 1;
-        } while (_selectedIndex < MaxProfiles && !_profiles.GetProfile(_page, _selectedIndex).IsActive());
+        } while (_selectedIndex < MaxProfiles && !_profiles.GetProfile(_page, _selectedIndex).IsActive() || _selectedIndex == RegisterIndex && !HasRoom);
     }
+
+    // Three game files, as in 1986.
+    private bool HasRoom => _profiles.Count < MaxProfiles;
 
     private void SelectFirst()
     {
         for (var i = 0; i < SaveFolder.MaxProfiles; i++)
         {
-            if (_profiles.GetProfile(_page, _selectedIndex).IsActive())
+            if (_profiles.GetProfile(_page, i).IsActive())
             {
                 _selectedIndex = i;
                 return;
@@ -218,15 +222,16 @@ internal sealed class EliminateMenu : Menu
         {
             _selectedIndex++;
             if (_selectedIndex >= 4) _selectedIndex = 0;
-        } while (_selectedIndex < SaveFolder.MaxProfiles && !_profiles[_selectedIndex].IsActive());
+        } while (_selectedIndex < SaveFolder.MaxProfiles && !_profiles.GetProfile(_page, _selectedIndex).IsActive());
     }
 
     private void DeleteCurrentProfile()
     {
         var index = _profiles.GetIndex(_page, _selectedIndex);
-        _profiles.RemoveAt(index);
-        SaveFolder.SaveProfiles();
+        SaveFolder.Erase(index);
         _game.Sound.PlayEffect(SoundEffect.PlayerHit);
+        _selectedIndex = -1;
+        SelectNext();
     }
 
     public override void Update()

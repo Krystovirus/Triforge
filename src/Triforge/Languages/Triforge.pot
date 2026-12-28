@@ -232,6 +232,10 @@ msgid "A Link to the Past"
 msgstr ""
 
 #. the launcher
+msgid "The Legend of Zelda"
+msgstr ""
+
+#. the launcher
 msgid "from your own copy of it. Choose the game data of “{0}”."
 msgstr ""
 
@@ -2700,6 +2704,10 @@ msgid "This game data is no longer there."
 msgstr ""
 
 #. the launcher
+msgid "The GD Editor makes games from A Link to the Past."
+msgstr ""
+
+#. the launcher
 msgid "This game data could not be read."
 msgstr ""
 
@@ -2712,7 +2720,11 @@ msgid "This file is empty: it holds no game."
 msgstr ""
 
 #. the launcher
-msgid "This is {0} ({1}). Triforge cannot play this version yet."
+msgid "This ROM is not one Triforge knows. It needs an unmodified A Link to the Past: {0}."
+msgstr ""
+
+#. the launcher
+msgid "This is A Link to the Past ({0}). Triforge cannot play this version yet: choose {1}."
 msgstr ""
 
 #. the launcher
@@ -2720,11 +2732,7 @@ msgid "This NES ROM is not one Triforge knows. It needs an unmodified The Legend
 msgstr ""
 
 #. the launcher
-msgid "This ROM is not one Triforge knows. It needs an unmodified A Link to the Past: {0}."
-msgstr ""
-
-#. the launcher
-msgid "This is A Link to the Past ({0}). Triforge cannot play this version yet: choose {1}."
+msgid "This is {0} ({1}). Triforge cannot play this version yet."
 msgstr ""
 
 #. the launcher
@@ -3484,6 +3492,130 @@ msgid "L3 or Tab: controls"
 msgstr ""
 
 #. the game
+msgid "Bow"
+msgstr ""
+
+#. the game
+msgid "Bow and arrows"
+msgstr ""
+
+#. the game
+msgid "Bow and silver arrows"
+msgstr ""
+
+#. the game
+msgid "Boomerang"
+msgstr ""
+
+#. the game
+msgid "Magical boomerang"
+msgstr ""
+
+#. the game
+msgid "Hookshot"
+msgstr ""
+
+#. the game; a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Bombs"
+msgstr ""
+
+#. the game
+msgid "Mushroom"
+msgstr ""
+
+#. the game
+msgid "Magic powder"
+msgstr ""
+
+#. the game
+msgid "Fire rod"
+msgstr ""
+
+#. the game
+msgid "Ice rod"
+msgstr ""
+
+#. the game
+msgid "Bombos"
+msgstr ""
+
+#. the game
+msgid "Ether"
+msgstr ""
+
+#. the game
+msgid "Quake"
+msgstr ""
+
+#. the game
+msgid "Lamp"
+msgstr ""
+
+#. the game
+msgid "Magic hammer"
+msgstr ""
+
+#. the game
+msgid "Shovel"
+msgstr ""
+
+#. the game
+msgid "Flute"
+msgstr ""
+
+#. the game
+msgid "Bug net"
+msgstr ""
+
+#. the game
+msgid "Book of Mudora"
+msgstr ""
+
+#. the game
+msgid "Cane of Somaria"
+msgstr ""
+
+#. the game
+msgid "Cane of Byrna"
+msgstr ""
+
+#. the game
+msgid "Magic cape"
+msgstr ""
+
+#. the game
+msgid "Magic mirror"
+msgstr ""
+
+#. the game
+msgid "Empty bottle"
+msgstr ""
+
+#. the game
+msgid "Red potion"
+msgstr ""
+
+#. the game
+msgid "Green potion"
+msgstr ""
+
+#. the game
+msgid "Blue potion"
+msgstr ""
+
+#. the game
+msgid "Fairy"
+msgstr ""
+
+#. the game
+msgid "Bee"
+msgstr ""
+
+#. the game
+msgid "Good bee"
+msgstr ""
+
+#. the game
 msgid "Zoom in"
 msgstr ""
 
@@ -3612,7 +3744,7 @@ msgid "Return to title screen"
 msgstr ""
 
 #. the pause menu
-msgid "Quit to desktop"
+msgid "Quit the game"
 msgstr ""
 
 #. the pause menu, once saved
@@ -3652,7 +3784,7 @@ msgid "Return to the title screen?"
 msgstr ""
 
 #. the pause menu's question
-msgid "Quit to desktop?"
+msgid "Quit the game?"
 msgstr ""
 
 #. the pause menu: its title
@@ -4463,7 +4595,7 @@ msgstr ""
 msgid "Your own choices"
 msgstr ""
 
-#. the lower screen (or the part under the game on a phone held upright): its page of items
+#. the lower screen (or the part under the game on a phone held upright): its page of items; the lower screen: the game's item menu there
 msgid "Items"
 msgstr ""
 
@@ -4477,6 +4609,70 @@ msgstr ""
 
 #. the lower screen: the list of the mods' menus
 msgid "Which menu to show here?"
+msgstr ""
+
+#. the lower screen: the page with the menu the game opens with Start
+msgid "Start menu"
+msgstr ""
+
+#. the lower screen: The Legend of Zelda's item menu there
+msgid "Triforce"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Do"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Pendants"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Crystals"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Bottles"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Equipment"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Dungeon"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Pieces of heart"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Nothing"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Lift"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Read"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Talk"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Pull"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do; the inspector
+msgid "Run"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Swim"
 msgstr ""
 
 #. the HUD's pieces moved (options, Video); the options, tab VIDEO, "Move the HUD"
@@ -4517,10 +4713,6 @@ msgstr ""
 
 #. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Rupees"
-msgstr ""
-
-#. a piece of the HUD, its name (options, Video, Move the HUD)
-msgid "Bombs"
 msgstr ""
 
 #. a piece of the HUD, its name (options, Video, Move the HUD)
@@ -4909,10 +5101,6 @@ msgstr ""
 
 #. the inspector
 msgid "Network"
-msgstr ""
-
-#. the inspector
-msgid "Run"
 msgstr ""
 
 #. the inspector
@@ -6484,7 +6672,7 @@ msgid "Quit to the launcher"
 msgstr ""
 
 #. the pause menu
-msgid "Quit the game"
+msgid "Quit to desktop"
 msgstr ""
 
 #. the pause menu's question
@@ -6492,7 +6680,7 @@ msgid "Quit to the launcher?"
 msgstr ""
 
 #. the pause menu's question
-msgid "Quit the game?"
+msgid "Quit to desktop?"
 msgstr ""
 
 #. the options: the header of a group
@@ -6839,7 +7027,7 @@ msgstr ""
 msgid "It Comes Back"
 msgstr ""
 
-#. the achievement "It Comes Back"
+#. the achievement "It Comes Back"; The Legend of Zelda: the achievement "There and Back"
 msgid "Get the boomerang."
 msgstr ""
 
@@ -6847,7 +7035,7 @@ msgstr ""
 msgid "Faster Than Before"
 msgstr ""
 
-#. the achievement "Faster Than Before"
+#. the achievement "Faster Than Before"; The Legend of Zelda: the achievement "Further and Back"
 msgid "Get the magical boomerang."
 msgstr ""
 
@@ -7345,6 +7533,318 @@ msgstr ""
 
 #. the achievement "The Purple Chest"
 msgid "Have the locksmith open the purple chest."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Never Alone"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Never Alone"
+msgid "Take the old man's sword."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Down the Stairs"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Down the Stairs"
+msgid "Enter a dungeon."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Triforce of Wisdom"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Triforce of Wisdom"
+msgid "Gather the eight pieces of the Triforce."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Skull's Mouth"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Skull's Mouth"
+msgid "Enter the ninth dungeon."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "One Arrow Left"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "One Arrow Left"
+msgid "Find the silver arrows."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Peace Returns"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Peace Returns"
+msgid "Defeat Ganon and free Zelda."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Once More"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Once More"
+msgid "Begin the second quest."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Eagle"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Eagle"
+msgid "Win the piece of the Triforce of dungeon 1."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Moon"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Moon"
+msgid "Win the piece of the Triforce of dungeon 2."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Manji"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Manji"
+msgid "Win the piece of the Triforce of dungeon 3."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Snake"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Snake"
+msgid "Win the piece of the Triforce of dungeon 4."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Lizard"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Lizard"
+msgid "Win the piece of the Triforce of dungeon 5."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Dragon"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Dragon"
+msgid "Win the piece of the Triforce of dungeon 6."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Demon"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Demon"
+msgid "Win the piece of the Triforce of dungeon 7."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Lion"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Lion"
+msgid "Win the piece of the Triforce of dungeon 8."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "A Better Edge"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "A Better Edge"
+msgid "Get the White Sword."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Best Edge"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Best Edge"
+msgid "Get the Magical Sword."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Behind the Big One"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Behind the Big One"
+msgid "Get the Magical Shield."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "There and Back"
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Further and Back"
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "A Rupee an Arrow"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "A Rupee an Arrow"
+msgid "Have the bow and the arrows."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "A Light to Burn Trees"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "A Light to Burn Trees"
+msgid "Get the blue candle."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "As Often as You Like"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "As Often as You Like"
+msgid "Get the red candle."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Whirlwind's Song"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Whirlwind's Song"
+msgid "Get the recorder."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Set Sail"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Set Sail"
+msgid "Get the raft."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "One Step Across"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "One Step Across"
+msgid "Get the stepladder."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Wizzrobes' Own"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Wizzrobes' Own"
+msgid "Get the magical rod."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Words of Fire"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Words of Fire"
+msgid "Get the Book of Magic."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Rocks Aside"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Rocks Aside"
+msgid "Get the power bracelet."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Dearly Bought"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Dearly Bought"
+msgid "Get the blue ring."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Red Tunic"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Red Tunic"
+msgid "Get the red ring."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Every Door"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Every Door"
+msgid "Get the magical key."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Show This to the Old Woman"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Show This to the Old Woman"
+msgid "Get the letter."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Second Wind"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Second Wind"
+msgid "Carry a red potion."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Big Heart"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Big Heart"
+msgid "Reach eight heart containers."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Whole Row Twice"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Whole Row Twice"
+msgid "Reach sixteen heart containers."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Sixteen in the Bag"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Sixteen in the Bag"
+msgid "Be able to carry sixteen bombs."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Bag Is Full"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Bag Is Full"
+msgid "Hold 255 rupees."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "All of Hyrule"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "All of Hyrule"
+msgid "Set foot in every place of the overworld."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Five Hundred Fewer"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Five Hundred Fewer"
+msgid "Defeat five hundred enemies."
 msgstr ""
 
 #. a place's name

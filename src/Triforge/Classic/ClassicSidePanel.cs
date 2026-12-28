@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Triforge.Classic;
 using Triforge.Diagnostics;
 using Triforge.Engine.Settings;
+using Triforge.Host.Panel;
 using Triforge.Presentation;
 using Triforge.Presentation.Input;
 using Triforge.Presentation.Ui;
@@ -14,8 +15,8 @@ namespace Triforge.Host.Classic;
 
 /// <summary>
 /// The panel beside an NES game's picture, as <see cref="SidePanel"/> beside A Link to the Past's: on the second screen of a device
-/// that has two, else under the picture on a phone held upright. The hearts and the counters, the items (touched, they go on B),
-/// or the map.
+/// that has two, else under the picture on a phone held upright. The hearts and the counters, the items (touched, they go on B), the map, or
+/// the menu the game opens with Start and the achievements (<see cref="PanelMenus"/>).
 /// </summary>
 internal sealed class ClassicSidePanel
 {
@@ -31,18 +32,37 @@ internal sealed class ClassicSidePanel
     private bool _touched, _fresh;
     private Rectangle _under;
 
-    public ClassicSidePanel(IClassicGame game) => _game = game;
+    private readonly PanelMenus _menus;
+    private readonly List<TouchPad.FingerState> _fingers = new();   // on the menu, since the game's last frame
+    private TouchPad.FingerState _held;
+    private Rectangle _menuPlace;                                   // the menu's, in the panel (empty: another page)
+    private long _updated;
+
+    public ClassicSidePanel(IClassicGame game)
+    {
+        _game = game;
+        _menus = new PanelMenus(() => new[] { PanelMenus.Start(() => new ClassicStartPage(game)), PanelMenus.Achievements });
+    }
 
     private static Point Second => SettingsStore.General.Display.SecondScreen == SecondScreenMode.Never || SecondScreen.Show == null ? Point.Zero : SecondScreen.Size;
 
-    private static bool MapShown
+    private static PanelPage Shown
     {
-        get => SettingsStore.General.Display.PanelPage == PanelPage.Map;
+        get => SettingsStore.General.Display.PanelPage;
         set
         {
-            SettingsStore.General.Display.PanelPage = value ? PanelPage.Map : PanelPage.Items;
+            if (Shown == value)
+                return;
+            SettingsStore.General.Display.PanelPage = value;
             SettingsStore.Save();
         }
+    }
+
+    // Where the page is in a panel of that size, under the tabs and, but for a menu, the hearts and the counters; empty: no room for one.
+    private static Rectangle Page(Point size)
+    {
+        float S = size.X / kWide, pad = kPad * S, y = 2 * pad + kTabs * S + (Shown == PanelPage.Menu ? 0 : kStatus * S + pad);
+        return size.Y < (kStatus + kTabs + 160) * S ? Rectangle.Empty : new Rectangle((int)pad, (int)y, (int)(size.X - 2 * pad), (int)(size.Y - pad - y));
     }
 
     /// <summary>Once an update, after the fingers are read: where the panel is, and what is touched on it.</summary>
@@ -52,12 +72,51 @@ internal sealed class ClassicSidePanel
         var second = Second;
         _under = second == Point.Zero && Upright.Is(window.Width, window.Height)
             ? Upright.Parts(window.Width, window.Height, gameWidth, gameHeight).Panel : Rectangle.Empty;
+        _menuPlace = _game.Playing && Shown == PanelPage.Menu && _picture != null ? Page(second != Point.Zero ? second : _under.Size) : Rectangle.Empty;
+        if (_menuPlace.IsEmpty)
+            _menus.Leave();
         bool free = !UiScreens.IsOpen;
         while (SecondScreen.TakeTouch(out var finger))
-            if (free && second != Point.Zero && finger.Pressed)
-                Touch(finger.At.ToPoint());
-        if (free && TouchPad.Finger is { Pressed: true } on && _under.Contains(on.Start))
-            Touch(on.At.ToPoint() - _under.Location);
+            if (free && second != Point.Zero)
+                Finger(finger);
+        if (free && TouchPad.Finger is { } on && (on.Down || on.Released) && _under.Contains(on.Start))
+            Finger(on with { At = on.At - _under.Location.ToVector2(), Start = on.Start - _under.Location.ToVector2() });
+        if (!free)
+        {
+            _fingers.Clear();
+            _held = default;
+        }
+    }
+
+    // On the menu, it is the menu's (with the game's next frame); elsewhere what is under it as it comes down.
+    private void Finger(TouchPad.FingerState finger)
+    {
+        if (_menuPlace.Contains(finger.Start))
+        {
+            var by = _menuPlace.Location.ToVector2();
+            _fingers.Add(finger with { At = finger.At - by, Start = finger.Start - by });
+        }
+        else if (finger.Pressed)
+            Touch(finger.At.ToPoint());
+    }
+
+    /// <summary>After the game's frames: the menu's update, with the fingers on it.</summary>
+    public void AfterFrames()
+    {
+        long now = Environment.TickCount64;
+        double seconds = Math.Min(0.1, (now - _updated) / 1000.0);
+        _updated = now;
+        if (_menuPlace.IsEmpty)
+            return;
+        float density = Second != Point.Zero ? SecondScreen.Density : TouchPad.Density;
+        for (int i = 0; i < _fingers.Count - 1; i++)
+            _menus.Update(0, _fingers[i], density);
+        _menus.Update(seconds, _fingers.Count != 0 ? _fingers[^1] : _held, density);
+        _menus.TakeChosen();
+        _touched |= _fingers.Count != 0 || UiScreens.BesideRuns;
+        if (_fingers.Count != 0)
+            _held = _fingers[^1] with { Pressed = false, Released = false };
+        _fingers.Clear();
     }
 
     private void Touch(Point at)
@@ -86,6 +145,8 @@ internal sealed class ClassicSidePanel
         bool resized = _picture == null || _picture.Width != size.X || _picture.Height != size.Y || _picture.IsContentLost;
         if (!resized && !_touched && now - _drawn < kEvery)
             return;
+        if (!resized && !_menuPlace.IsEmpty && UiScreens.IsOpen)
+            return;   // (the same screen may be the one open: the two share what they draw)
         (_drawn, _touched, _fresh) = (now, false, true);
         if (resized)
         {
@@ -108,6 +169,8 @@ internal sealed class ClassicSidePanel
             gd.SetRenderTarget(_picture);
             gd.Clear(UiTheme.Top);
             UiScreens.PaintPart(batch, gd, p => Draw(p, panel));
+            if (panel != null && !_menuPlace.IsEmpty)
+                UiScreens.DrawBeside(batch, gd, _menuPlace);
         }
         catch (Exception ex) { GameLog.LogOnce("panel", $"the panel beside the game: {ex.Message}\n{ex.StackTrace}"); }
         finally { WindowPicture.Set(gd); }
@@ -146,30 +209,35 @@ internal sealed class ClassicSidePanel
             p.Logo((p.Width - wide) / 2, (p.Height - h) / 2, h);
             return;
         }
-        float status = kStatus * S, tabs = kTabs * S, y = pad;
-        bool alone = p.Height < status + tabs + 160 * S;   // (room for the counters only)
-        if (!alone)
+        float status = kStatus * S, y = pad;
+        var page = Page(new Point(p.Width, p.Height));
+        if (page.IsEmpty)   // (room for the counters only)
         {
-            float tab = (p.Width - 2 * pad) / 2;
-            Tab(p, new Rectangle((int)pad, (int)y, (int)tab, (int)tabs), EngineTexts.PanelItems, !MapShown, () => MapShown = false);
-            Tab(p, new Rectangle((int)(pad + tab), (int)y, (int)tab, (int)tabs), EngineTexts.PanelMap, MapShown, () => MapShown = true);
-            y += tabs + pad;
-        }
-        else
-            y = (p.Height - status) / 2;
-        Status(p, new Rectangle((int)pad, (int)y, (int)(p.Width - 2 * pad), (int)status), panel);
-        if (alone)
+            Status(p, new Rectangle((int)pad, (int)((p.Height - status) / 2), (int)(p.Width - 2 * pad), (int)status), panel);
             return;
-        y += status + pad;
-        var page = new Rectangle((int)pad, (int)y, (int)(p.Width - 2 * pad), (int)(p.Height - pad - y));
-        if (MapShown) Map(p, page, panel);
+        }
+        float tab = (p.Width - 2 * pad) * 0.28f;   // (the third one wider: a menu's name)
+        Tab(p, new Rectangle((int)pad, (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelItems, Shown == PanelPage.Items, () => Shown = PanelPage.Items);
+        Tab(p, new Rectangle((int)(pad + tab), (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelMap, Shown == PanelPage.Map, () => Shown = PanelPage.Map);
+        Tab(p, new Rectangle((int)(pad + 2 * tab), (int)y, (int)(p.Width - 2 * pad - 2 * tab), (int)(kTabs * S)), _menus.Title, Shown == PanelPage.Menu, () =>
+        {
+            if (Shown == PanelPage.Menu) _menus.Turn();   // (touched again, the list of the menus)
+            Shown = PanelPage.Menu;
+        }, more: true);
+        if (Shown == PanelPage.Menu)
+            return;   // (drawn over it: Prepare)
+        Status(p, new Rectangle((int)pad, (int)(page.Y - pad - status), (int)(p.Width - 2 * pad), (int)status), panel);
+        if (Shown == PanelPage.Map) Map(p, page, panel);
         else Items(p, page, panel);
     }
 
-    private void Tab(UiPainter p, Rectangle r, string name, bool on, Action open)
+    private void Tab(UiPainter p, Rectangle r, string name, bool on, Action open, bool more = false)
     {
         p.Fill(r, on ? UiTheme.Bar : UiTheme.Row);
         p.TextCentered(name, r.Center.X, r.Y + (r.Height - p.LineHeight(UiTextSize.Normal)) / 2, on ? UiTheme.BarText : UiTheme.Dim, UiTextSize.Normal);
+        int mark = more ? (int)(6 * p.S) : 0;
+        for (int i = 0; i < mark; i++)   // a small triangle: more under it
+            p.Fill(new Rectangle((int)(r.Right - 18 * p.S) - mark + i, r.Center.Y - mark / 2 + i, 2 * (mark - i), 1), on ? UiTheme.BarText : UiTheme.Dim);
         _touch.Add((r, open));
     }
 
@@ -217,7 +285,7 @@ internal sealed class ClassicSidePanel
         Counter(2, panel.KeyPicture, panel.AnyKey ? "A" : panel.Keys.ToString());
     }
 
-    private static void Picture(UiPainter p, ClassicImage image, Rectangle box, float part)
+    internal static void Picture(UiPainter p, ClassicImage image, Rectangle box, float part)
     {
         int times = Math.Max(1, (int)(Math.Min(box.Width, box.Height) * part / image.Height));
         int w = image.Width * times, h = image.Height * times;

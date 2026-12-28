@@ -232,6 +232,10 @@ msgid "A Link to the Past"
 msgstr "A Link to the Past"
 
 #. the launcher
+msgid "The Legend of Zelda"
+msgstr "The Legend of Zelda"
+
+#. the launcher
 msgid "from your own copy of it. Choose the game data of “{0}”."
 msgstr "из вашей собственной копии. Выберите данные игры для профиля “{0}”."
 
@@ -498,10 +502,6 @@ msgstr "Шведский"
 #. the launcher
 msgid "Russian"
 msgstr "Русский"
-
-#. the launcher
-msgid "Russian"
-msgstr ""
 
 #. the launcher
 msgid "Portuguese"
@@ -2704,6 +2704,10 @@ msgid "This game data is no longer there."
 msgstr "Этих данных игры больше нет."
 
 #. the launcher
+msgid "The GD Editor makes games from A Link to the Past."
+msgstr "GD Editor создаёт игры из A Link to the Past."
+
+#. the launcher
 msgid "This game data could not be read."
 msgstr "Эти данные игры не удалось прочитать."
 
@@ -2716,20 +2720,20 @@ msgid "This file is empty: it holds no game."
 msgstr "Этот файл пуст: в нём нет игры."
 
 #. the launcher
-msgid "This is {0} ({1}). Triforge cannot play this version yet."
-msgstr "Это {0} ({1}). Triforge пока не умеет запускать эту версию."
-
-#. the launcher
-msgid "This NES ROM is not one Triforge knows. It needs an unmodified The Legend of Zelda."
-msgstr "Triforge не знает этот ROM для NES. Нужна неизменённая The Legend of Zelda."
-
-#. the launcher
 msgid "This ROM is not one Triforge knows. It needs an unmodified A Link to the Past: {0}."
 msgstr "Triforge не знает этот ROM. Нужна неизменённая A Link to the Past: {0}."
 
 #. the launcher
 msgid "This is A Link to the Past ({0}). Triforge cannot play this version yet: choose {1}."
 msgstr "Это A Link to the Past ({0}). Эту версию Triforge пока не поддерживает: выберите {1}."
+
+#. the launcher
+msgid "This NES ROM is not one Triforge knows. It needs an unmodified The Legend of Zelda."
+msgstr "Triforge не знает этот ROM для NES. Нужна неизменённая The Legend of Zelda."
+
+#. the launcher
+msgid "This is {0} ({1}). Triforge cannot play this version yet."
+msgstr "Это {0} ({1}). Triforge пока не умеет запускать эту версию."
 
 #. the launcher
 msgid "The game's data could not be made from this ROM:"
@@ -3488,6 +3492,130 @@ msgid "L3 or Tab: controls"
 msgstr "L3 или Tab: управление"
 
 #. the game
+msgid "Bow"
+msgstr "Лук"
+
+#. the game
+msgid "Bow and arrows"
+msgstr "Лук и стрелы"
+
+#. the game
+msgid "Bow and silver arrows"
+msgstr "Лук и серебряные стрелы"
+
+#. the game
+msgid "Boomerang"
+msgstr "Бумеранг"
+
+#. the game
+msgid "Magical boomerang"
+msgstr "Магический бумеранг"
+
+#. the game
+msgid "Hookshot"
+msgstr "Крюк-кошка"
+
+#. the game; a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Bombs"
+msgstr "Бомбы"
+
+#. the game
+msgid "Mushroom"
+msgstr "Гриб"
+
+#. the game
+msgid "Magic powder"
+msgstr "Магический порошок"
+
+#. the game
+msgid "Fire rod"
+msgstr "Огненный жезл"
+
+#. the game
+msgid "Ice rod"
+msgstr "Ледяной жезл"
+
+#. the game
+msgid "Bombos"
+msgstr "Бомбос"
+
+#. the game
+msgid "Ether"
+msgstr "Этер"
+
+#. the game
+msgid "Quake"
+msgstr "Квейк"
+
+#. the game
+msgid "Lamp"
+msgstr "Лампа"
+
+#. the game
+msgid "Magic hammer"
+msgstr "Магический молот"
+
+#. the game
+msgid "Shovel"
+msgstr "Лопата"
+
+#. the game
+msgid "Flute"
+msgstr "Флейта"
+
+#. the game
+msgid "Bug net"
+msgstr "Сачок"
+
+#. the game
+msgid "Book of Mudora"
+msgstr "Книга Мудоры"
+
+#. the game
+msgid "Cane of Somaria"
+msgstr "Трость Сомарии"
+
+#. the game
+msgid "Cane of Byrna"
+msgstr "Трость Бирны"
+
+#. the game
+msgid "Magic cape"
+msgstr "Магический плащ"
+
+#. the game
+msgid "Magic mirror"
+msgstr "Магическое зеркало"
+
+#. the game
+msgid "Empty bottle"
+msgstr "Пустая бутылка"
+
+#. the game
+msgid "Red potion"
+msgstr "Красное зелье"
+
+#. the game
+msgid "Green potion"
+msgstr "Зелёное зелье"
+
+#. the game
+msgid "Blue potion"
+msgstr "Синее зелье"
+
+#. the game
+msgid "Fairy"
+msgstr "Фея"
+
+#. the game
+msgid "Bee"
+msgstr "Пчела"
+
+#. the game
+msgid "Good bee"
+msgstr "Хорошая пчела"
+
+#. the game
 msgid "Zoom in"
 msgstr "Ближе"
 
@@ -3616,8 +3744,8 @@ msgid "Return to title screen"
 msgstr "На титульный экран"
 
 #. the pause menu
-msgid "Quit to desktop"
-msgstr "Выйти на рабочий стол"
+msgid "Quit the game"
+msgstr "Выйти из игры"
 
 #. the pause menu, once saved
 msgid "Saved"
@@ -3656,8 +3784,8 @@ msgid "Return to the title screen?"
 msgstr "Вернуться на титульный экран?"
 
 #. the pause menu's question
-msgid "Quit to desktop?"
-msgstr "Выйти на рабочий стол?"
+msgid "Quit the game?"
+msgstr "Выйти из игры?"
 
 #. the pause menu: its title
 msgid "Paused"
@@ -4467,7 +4595,7 @@ msgstr "Все HD-эффекты"
 msgid "Your own choices"
 msgstr "Ваш собственный выбор"
 
-#. the lower screen (or the part under the game on a phone held upright): its page of items
+#. the lower screen (or the part under the game on a phone held upright): its page of items; the lower screen: the game's item menu there
 msgid "Items"
 msgstr "Предметы"
 
@@ -4482,6 +4610,70 @@ msgstr "Меню"
 #. the lower screen: the list of the mods' menus
 msgid "Which menu to show here?"
 msgstr "Какое меню здесь показывать?"
+
+#. the lower screen: the page with the menu the game opens with Start
+msgid "Start menu"
+msgstr "Меню Start"
+
+#. the lower screen: The Legend of Zelda's item menu there
+msgid "Triforce"
+msgstr "Трифорс"
+
+#. the lower screen: the game's item menu there
+msgid "Do"
+msgstr "Действия"
+
+#. the lower screen: the game's item menu there
+msgid "Pendants"
+msgstr "Кулоны"
+
+#. the lower screen: the game's item menu there
+msgid "Crystals"
+msgstr "Кристаллы"
+
+#. the lower screen: the game's item menu there
+msgid "Bottles"
+msgstr "Бутылки"
+
+#. the lower screen: the game's item menu there
+msgid "Equipment"
+msgstr "Снаряжение"
+
+#. the lower screen: the game's item menu there
+msgid "Dungeon"
+msgstr "Подземелье"
+
+#. the lower screen: the game's item menu there
+msgid "Pieces of heart"
+msgstr "Части сердца"
+
+#. the lower screen: the game's item menu there
+msgid "Nothing"
+msgstr "Пусто"
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Lift"
+msgstr "Поднять"
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Read"
+msgstr "Читать"
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Talk"
+msgstr "Говорить"
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Pull"
+msgstr "Тащить"
+
+#. the lower screen: the game's item menu there: what Link can do; the inspector
+msgid "Run"
+msgstr "Пуск"
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Swim"
+msgstr "Плыть"
 
 #. the HUD's pieces moved (options, Video); the options, tab VIDEO, "Move the HUD"
 msgid "Move the HUD"
@@ -4522,10 +4714,6 @@ msgstr "Предмет"
 #. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Rupees"
 msgstr "Рупии"
-
-#. a piece of the HUD, its name (options, Video, Move the HUD)
-msgid "Bombs"
-msgstr "Бомбы"
 
 #. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Arrows"
@@ -4914,10 +5102,6 @@ msgstr "Данные"
 #. the inspector
 msgid "Network"
 msgstr "Сеть"
-
-#. the inspector
-msgid "Run"
-msgstr "Пуск"
 
 #. the inspector
 msgid "Step"
@@ -6488,16 +6672,16 @@ msgid "Quit to the launcher"
 msgstr "Выйти в лаунчер"
 
 #. the pause menu
-msgid "Quit the game"
-msgstr "Выйти из игры"
+msgid "Quit to desktop"
+msgstr "Выйти на рабочий стол"
 
 #. the pause menu's question
 msgid "Quit to the launcher?"
 msgstr "Выйти в лаунчер?"
 
 #. the pause menu's question
-msgid "Quit the game?"
-msgstr "Выйти из игры?"
+msgid "Quit to desktop?"
+msgstr "Выйти на рабочий стол?"
 
 #. the options: the header of a group
 msgid "This game file"
@@ -6843,7 +7027,7 @@ msgstr "Получите серебряные стрелы."
 msgid "It Comes Back"
 msgstr "Он возвращается"
 
-#. the achievement "It Comes Back"
+#. the achievement "It Comes Back"; The Legend of Zelda: the achievement "There and Back"
 msgid "Get the boomerang."
 msgstr "Получите бумеранг."
 
@@ -6851,7 +7035,7 @@ msgstr "Получите бумеранг."
 msgid "Faster Than Before"
 msgstr "Быстрее прежнего"
 
-#. the achievement "Faster Than Before"
+#. the achievement "Faster Than Before"; The Legend of Zelda: the achievement "Further and Back"
 msgid "Get the magical boomerang."
 msgstr "Получите магический бумеранг."
 
@@ -7350,6 +7534,318 @@ msgstr "Пурпурный сундук"
 #. the achievement "The Purple Chest"
 msgid "Have the locksmith open the purple chest."
 msgstr "Дайте взломщику открыть пурпурный сундук."
+
+#. an achievement of The Legend of Zelda
+msgid "Never Alone"
+msgstr "Уже не с пустыми руками"
+
+#. The Legend of Zelda: the achievement "Never Alone"
+msgid "Take the old man's sword."
+msgstr "Возьмите меч у старика."
+
+#. an achievement of The Legend of Zelda
+msgid "Down the Stairs"
+msgstr "Вниз по ступеням"
+
+#. The Legend of Zelda: the achievement "Down the Stairs"
+msgid "Enter a dungeon."
+msgstr "Войдите в подземелье."
+
+#. an achievement of The Legend of Zelda
+msgid "The Triforce of Wisdom"
+msgstr "Трифорс Мудрости"
+
+#. The Legend of Zelda: the achievement "The Triforce of Wisdom"
+msgid "Gather the eight pieces of the Triforce."
+msgstr "Соберите восемь частей Трифорса."
+
+#. an achievement of The Legend of Zelda
+msgid "The Skull's Mouth"
+msgstr "Пасть черепа"
+
+#. The Legend of Zelda: the achievement "The Skull's Mouth"
+msgid "Enter the ninth dungeon."
+msgstr "Войдите в девятое подземелье."
+
+#. an achievement of The Legend of Zelda
+msgid "One Arrow Left"
+msgstr "Последняя стрела"
+
+#. The Legend of Zelda: the achievement "One Arrow Left"
+msgid "Find the silver arrows."
+msgstr "Найдите серебряные стрелы."
+
+#. an achievement of The Legend of Zelda
+msgid "Peace Returns"
+msgstr "Мир возвращается"
+
+#. The Legend of Zelda: the achievement "Peace Returns"
+msgid "Defeat Ganon and free Zelda."
+msgstr "Победите Ганона и освободите Зельду."
+
+#. an achievement of The Legend of Zelda
+msgid "Once More"
+msgstr "Ещё раз"
+
+#. The Legend of Zelda: the achievement "Once More"
+msgid "Begin the second quest."
+msgstr "Начните второй квест."
+
+#. an achievement of The Legend of Zelda
+msgid "The Eagle"
+msgstr "Орёл"
+
+#. The Legend of Zelda: the achievement "The Eagle"
+msgid "Win the piece of the Triforce of dungeon 1."
+msgstr "Добудьте часть Трифорса в подземелье 1."
+
+#. an achievement of The Legend of Zelda
+msgid "The Moon"
+msgstr "Луна"
+
+#. The Legend of Zelda: the achievement "The Moon"
+msgid "Win the piece of the Triforce of dungeon 2."
+msgstr "Добудьте часть Трифорса в подземелье 2."
+
+#. an achievement of The Legend of Zelda
+msgid "The Manji"
+msgstr "Мандзи"
+
+#. The Legend of Zelda: the achievement "The Manji"
+msgid "Win the piece of the Triforce of dungeon 3."
+msgstr "Добудьте часть Трифорса в подземелье 3."
+
+#. an achievement of The Legend of Zelda
+msgid "The Snake"
+msgstr "Змея"
+
+#. The Legend of Zelda: the achievement "The Snake"
+msgid "Win the piece of the Triforce of dungeon 4."
+msgstr "Добудьте часть Трифорса в подземелье 4."
+
+#. an achievement of The Legend of Zelda
+msgid "The Lizard"
+msgstr "Ящерица"
+
+#. The Legend of Zelda: the achievement "The Lizard"
+msgid "Win the piece of the Triforce of dungeon 5."
+msgstr "Добудьте часть Трифорса в подземелье 5."
+
+#. an achievement of The Legend of Zelda
+msgid "The Dragon"
+msgstr "Дракон"
+
+#. The Legend of Zelda: the achievement "The Dragon"
+msgid "Win the piece of the Triforce of dungeon 6."
+msgstr "Добудьте часть Трифорса в подземелье 6."
+
+#. an achievement of The Legend of Zelda
+msgid "The Demon"
+msgstr "Демон"
+
+#. The Legend of Zelda: the achievement "The Demon"
+msgid "Win the piece of the Triforce of dungeon 7."
+msgstr "Добудьте часть Трифорса в подземелье 7."
+
+#. an achievement of The Legend of Zelda
+msgid "The Lion"
+msgstr "Лев"
+
+#. The Legend of Zelda: the achievement "The Lion"
+msgid "Win the piece of the Triforce of dungeon 8."
+msgstr "Добудьте часть Трифорса в подземелье 8."
+
+#. an achievement of The Legend of Zelda
+msgid "A Better Edge"
+msgstr "Клинок получше"
+
+#. The Legend of Zelda: the achievement "A Better Edge"
+msgid "Get the White Sword."
+msgstr "Получите Белый меч."
+
+#. an achievement of The Legend of Zelda
+msgid "The Best Edge"
+msgstr "Лучший клинок"
+
+#. The Legend of Zelda: the achievement "The Best Edge"
+msgid "Get the Magical Sword."
+msgstr "Получите Магический меч."
+
+#. an achievement of The Legend of Zelda
+msgid "Behind the Big One"
+msgstr "За большим щитом"
+
+#. The Legend of Zelda: the achievement "Behind the Big One"
+msgid "Get the Magical Shield."
+msgstr "Получите Магический щит."
+
+#. an achievement of The Legend of Zelda
+msgid "There and Back"
+msgstr "Туда и обратно"
+
+#. an achievement of The Legend of Zelda
+msgid "Further and Back"
+msgstr "Дальше и обратно"
+
+#. an achievement of The Legend of Zelda
+msgid "A Rupee an Arrow"
+msgstr "Рупия за стрелу"
+
+#. The Legend of Zelda: the achievement "A Rupee an Arrow"
+msgid "Have the bow and the arrows."
+msgstr "Добудьте лук и стрелы."
+
+#. an achievement of The Legend of Zelda
+msgid "A Light to Burn Trees"
+msgstr "Огонёк для деревьев"
+
+#. The Legend of Zelda: the achievement "A Light to Burn Trees"
+msgid "Get the blue candle."
+msgstr "Получите синюю свечу."
+
+#. an achievement of The Legend of Zelda
+msgid "As Often as You Like"
+msgstr "Сколько угодно раз"
+
+#. The Legend of Zelda: the achievement "As Often as You Like"
+msgid "Get the red candle."
+msgstr "Получите красную свечу."
+
+#. an achievement of The Legend of Zelda
+msgid "The Whirlwind's Song"
+msgstr "Песня вихря"
+
+#. The Legend of Zelda: the achievement "The Whirlwind's Song"
+msgid "Get the recorder."
+msgstr "Получите флейту."
+
+#. an achievement of The Legend of Zelda
+msgid "Set Sail"
+msgstr "Отчаливаем"
+
+#. The Legend of Zelda: the achievement "Set Sail"
+msgid "Get the raft."
+msgstr "Получите плот."
+
+#. an achievement of The Legend of Zelda
+msgid "One Step Across"
+msgstr "Один шаг через воду"
+
+#. The Legend of Zelda: the achievement "One Step Across"
+msgid "Get the stepladder."
+msgstr "Получите лестницу."
+
+#. an achievement of The Legend of Zelda
+msgid "The Wizzrobes' Own"
+msgstr "Оружие волшебников"
+
+#. The Legend of Zelda: the achievement "The Wizzrobes' Own"
+msgid "Get the magical rod."
+msgstr "Получите магический жезл."
+
+#. an achievement of The Legend of Zelda
+msgid "Words of Fire"
+msgstr "Слова из огня"
+
+#. The Legend of Zelda: the achievement "Words of Fire"
+msgid "Get the Book of Magic."
+msgstr "Получите Книгу магии."
+
+#. an achievement of The Legend of Zelda
+msgid "Rocks Aside"
+msgstr "Камни в сторону"
+
+#. The Legend of Zelda: the achievement "Rocks Aside"
+msgid "Get the power bracelet."
+msgstr "Получите браслет силы."
+
+#. an achievement of The Legend of Zelda
+msgid "Dearly Bought"
+msgstr "Дорогая покупка"
+
+#. The Legend of Zelda: the achievement "Dearly Bought"
+msgid "Get the blue ring."
+msgstr "Получите синее кольцо."
+
+#. an achievement of The Legend of Zelda
+msgid "Red Tunic"
+msgstr "Красная туника"
+
+#. The Legend of Zelda: the achievement "Red Tunic"
+msgid "Get the red ring."
+msgstr "Получите красное кольцо."
+
+#. an achievement of The Legend of Zelda
+msgid "Every Door"
+msgstr "Любая дверь"
+
+#. The Legend of Zelda: the achievement "Every Door"
+msgid "Get the magical key."
+msgstr "Получите магический ключ."
+
+#. an achievement of The Legend of Zelda
+msgid "Show This to the Old Woman"
+msgstr "Письмо для старушки"
+
+#. The Legend of Zelda: the achievement "Show This to the Old Woman"
+msgid "Get the letter."
+msgstr "Получите письмо."
+
+#. an achievement of The Legend of Zelda
+msgid "Second Wind"
+msgstr "Второе дыхание"
+
+#. The Legend of Zelda: the achievement "Second Wind"
+msgid "Carry a red potion."
+msgstr "Носите с собой красное зелье."
+
+#. an achievement of The Legend of Zelda
+msgid "Big Heart"
+msgstr "Большое сердце"
+
+#. The Legend of Zelda: the achievement "Big Heart"
+msgid "Reach eight heart containers."
+msgstr "Соберите восемь сердец."
+
+#. an achievement of The Legend of Zelda
+msgid "The Whole Row Twice"
+msgstr "Два полных ряда"
+
+#. The Legend of Zelda: the achievement "The Whole Row Twice"
+msgid "Reach sixteen heart containers."
+msgstr "Соберите шестнадцать сердец."
+
+#. an achievement of The Legend of Zelda
+msgid "Sixteen in the Bag"
+msgstr "Шестнадцать в мешке"
+
+#. The Legend of Zelda: the achievement "Sixteen in the Bag"
+msgid "Be able to carry sixteen bombs."
+msgstr "Научитесь носить шестнадцать бомб."
+
+#. an achievement of The Legend of Zelda
+msgid "The Bag Is Full"
+msgstr "Кошелёк полон"
+
+#. The Legend of Zelda: the achievement "The Bag Is Full"
+msgid "Hold 255 rupees."
+msgstr "Накопите 255 рупий."
+
+#. an achievement of The Legend of Zelda
+msgid "All of Hyrule"
+msgstr "Весь Хайрул"
+
+#. The Legend of Zelda: the achievement "All of Hyrule"
+msgid "Set foot in every place of the overworld."
+msgstr "Побывайте в каждом месте на поверхности."
+
+#. an achievement of The Legend of Zelda
+msgid "Five Hundred Fewer"
+msgstr "Минус пятьсот"
+
+#. The Legend of Zelda: the achievement "Five Hundred Fewer"
+msgid "Defeat five hundred enemies."
+msgstr "Победите пятьсот врагов."
 
 #. a place's name
 msgid "Hyrule Castle"

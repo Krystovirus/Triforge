@@ -368,8 +368,6 @@ async function run(what, args, okText) {
 // The player's own copy of the game, chosen for each profile: a ROM already read, another file, or one dropped on the
 // dialog. Resolves true once the profile has it.
 let romDlg = null;
-// the games there are, by name
-const GAMES = '<b>A Link to the Past</b>, <b>The Legend of Zelda</b>';
 const romAsk = () => onPhone() ? 'Your ROM, a file on this phone' : 'Drop your ROM here';
 function romDialog(p) {
   return new Promise(resolve => {
@@ -377,7 +375,7 @@ function romDialog(p) {
     bg.className = 'dlg-bg';
     const known = p ? S.data.roms || [] : [];
     bg.innerHTML = `<div class="dlg romdlg"><h2>${p ? 'Your copy of the game' : 'Add game data'}</h2>
-      <p>${p ? `Triforge plays ${GAMES} from your own copy of it. Choose the game data of “${esc(p.name)}”.` : `Triforge makes the game data from your own ROM of ${GAMES}.`}</p>
+      <p>${p ? `Triforge plays <b>A Link to the Past</b>, <b>The Legend of Zelda</b> from your own copy of it. Choose the game data of “${esc(p.name)}”.` : `Triforge makes the game data from your own ROM of <b>A Link to the Past</b>, <b>The Legend of Zelda</b>.`}</p>
       ${known.length ? `<div class="list">${known.map(r => `<button data-r="${esc(r.sha1)}" class="${p.rom && p.rom.sha1 === r.sha1 ? 'on' : ''}"><span>${esc(r.name)}</span><span class="muted">${esc(r.label)}</span></button>`).join('')}</div><div class="or">or another ROM</div>` : ''}
       <div class="romdrop"><div class="ic">${I.data}</div><div><b>${romAsk()}</b><div class="muted">.sfc, .smc or .nes · ${esc(versionsText())}</div></div><button class="btn gold" data-pick="1">Choose the file…</button></div>
       <div class="rombusy"><div class="t" aria-live="polite">Reading your ROM…</div><span class="bar"><i style="width:0%"></i></span></div>
@@ -630,7 +628,7 @@ function onbCard() {
   const o = S.onb || { phase: 'pick' };
   const logo = `<img class="onb-logo" src="${LOGO}" alt="Triforge">`;
   if (o.phase === 'pick')
-    return `<div class="onb-card">${logo}<h1>${firstRun() ? 'Welcome' : 'Add game data'}</h1><p class="muted">${firstRun() ? `To play, choose your copy of ${GAMES}.` : `Choose another copy of ${GAMES}.`}</p>
+    return `<div class="onb-card">${logo}<h1>${firstRun() ? 'Welcome' : 'Add game data'}</h1><p class="muted">${firstRun() ? `To play, choose your copy of <b>A Link to the Past</b>, <b>The Legend of Zelda</b>.` : `Choose another copy of <b>A Link to the Past</b>, <b>The Legend of Zelda</b>.`}</p>
       <div class="onb-drop"><div class="big">${romAsk()}</div><div class="muted" style="font-size:12.5px">.sfc, .smc or .nes · ${esc(versionsText())}</div>
         <button class="btn gold" data-act="onbPick">Choose the file…</button></div>
       <div class="romerr ${o.error ? 'on' : ''}" role="alert">${esc(o.error || '')}</div>

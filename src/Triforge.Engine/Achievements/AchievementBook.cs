@@ -91,7 +91,7 @@ public static class AchievementBook
         a?.Sound ?? (a != null && SourceSounds.TryGetValue(a.Source, out var s) ? s : null) ?? DefaultSound ?? UnlockSound.None;
 
     /// <summary>The game file played has its achievements on (a file opened, its option on).</summary>
-    public static bool Active => s_file != 0 && SettingsStore.CurrentFile == s_file && SettingsStore.Current.Achievements
+    public static bool Active => s_other != null ? s_file != 0 : s_file != 0 && SettingsStore.CurrentFile == s_file && SettingsStore.Current.Achievements
                                  && !ZeldaRtl.ForeignGame;   // a replay, another player's game: not this file's
 
     /// <summary>The game file whose achievements are loaded (0: none).</summary>
@@ -116,11 +116,54 @@ public static class AchievementBook
         if (s_gameSetAdded)
             return;
         s_gameSetAdded = true;
-        foreach (var a in GameAchievements.Make())
+        foreach (var a in s_other ?? GameAchievements.Make())
         {
             s_all.Add(a);
             s_byId[a.Id] = a;
         }
+    }
+
+    // ------------------------------------------------------------------ another game than A Link to the Past
+
+    private static IReadOnlyList<Achievement> s_other;   // its set (null: A Link to the Past's own)
+
+    /// <summary>
+    /// The game played is another one: its own set takes the place of A Link to the Past's. Before anything else is asked of the book;
+    /// the game then says after each of its frames which game file it plays (<see cref="AfterOtherFrame"/>).
+    /// </summary>
+    internal static void PlayOther(IReadOnlyList<Achievement> set) => s_other = set;
+
+    /// <summary>After a frame of that game: the game file played (0: none), whether its time counts now, whether it has just been begun.</summary>
+    internal static void AfterOtherFrame(int file, bool counts, bool begun)
+    {
+        WriteOut();
+        if (!s_catalogWritten)
+        {
+            AddGameSet();
+            WriteCatalog();
+        }
+        if (file != s_file)
+            Open(file);
+        if (s_file == 0)
+            return;
+        if (!Stats.Known)
+        {
+            (Stats.Known, Stats.FromStart) = (true, begun);
+            Save();
+        }
+        if (counts)
+            Stats.Frames++;
+        if (++s_sinceSaved >= 3600)
+            Save();
+        ReadGameSet();
+    }
+
+    /// <summary>A game file is gone and those after it took the place before theirs: their achievements go with them.</summary>
+    internal static void FileRemoved(int file)
+    {
+        for (int f = file; f < 3; f++)
+            CopyFile(f + 1, f);
+        EraseFile(3);
     }
 
     // ------------------------------------------------------------------ unlocking
@@ -229,6 +272,12 @@ public static class AchievementBook
             Save();   // the time kept once a minute (and with each change)
         if (!Active)
             return;   // the game file's achievements turned off
+        ReadGameSet();
+    }
+
+    // The game's own set, read from its memory: what is done is unlocked, how far the rest is is kept.
+    private static void ReadGameSet()
+    {
         AddGameSet();
         bool quiet = !s_primed;
         int found = 0;

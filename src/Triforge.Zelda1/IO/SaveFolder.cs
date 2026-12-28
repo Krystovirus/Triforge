@@ -23,6 +23,16 @@ internal static class SaveFolder
 
     public static PlayerProfiles Profiles => s_profiles ??= Load();
 
+    /// <summary>A game file was erased: its number, from 1.</summary>
+    public static event Action<int>? Erased;
+
+    public static void Erase(int index)
+    {
+        Profiles.Profiles.RemoveAt(index);
+        SaveProfiles();
+        Erased?.Invoke(index + 1);
+    }
+
     /// <summary>Where they are kept (null: nowhere, a test).</summary>
     public static void Use(string? folder) => (s_folder, s_profiles) = (folder, null);
 

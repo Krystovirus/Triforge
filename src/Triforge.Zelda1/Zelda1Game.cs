@@ -51,6 +51,27 @@ public sealed class Zelda1Game : IClassicGame
     public void Save() => SaveFolder.SaveProfiles();
     public void Reset() => _game.World.LeaveToFiles();
 
+    public int File
+    {
+        get
+        {
+            int at = Playing ? SaveFolder.Profiles.Profiles.IndexOf(_game.World.Profile) + 1 : 0;
+            return at <= SaveFolder.MaxProfiles ? at : 0;
+        }
+    }
+
+    public bool Begun => _game.World.Profile is { } p && p.GetItem(ItemSlot.Sword) == 0 && p.GetItem(ItemSlot.HeartContainers) == PlayerProfile.DefaultHearts && _game.World.PlacesSeen <= 1;
+
+    public event Action<int>? Erased { add => SaveFolder.Erased += value; remove => SaveFolder.Erased -= value; }
+
+    public IReadOnlyList<ClassicFeat> Feats => _feats ??= Zelda1Feats.Of(_game);
+    private IReadOnlyList<ClassicFeat>? _feats;
+
+    /// <summary>The same with no game, for their texts.</summary>
+    public static IReadOnlyList<ClassicFeat> FeatTexts => Zelda1Feats.Of(null!);
+
+    public void Cheer() => _game.Sound.PlayEffect(SoundEffect.Secret);
+
     public ClassicPanel? Panel => Playing ? _game.World.MakePanel() : null;
 
     public void Choose(int item)
