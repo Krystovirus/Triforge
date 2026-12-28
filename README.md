@@ -44,9 +44,10 @@ You give the launcher your own ROM, and it makes the game's data from it, on you
 | Japan 1.0 | Japanese |
 | Japan 1.1 | Japanese |
 | Japan 1.2 | Japanese |
+| Chief-Net's fan translation of the USA version | Russian |
 
-The launcher recognizes yours by itself, and the game is played in its language. The ROM has to be the original one: a
-patched ROM, a hack or a fan translation is refused. To check your file, the SHA-1 of each version is
+The launcher recognizes yours by itself, and the game is played in its language. The ROM has to be the original one, or that
+translation as it was published: a patched ROM, a hack or another fan translation is refused. To check your file, the SHA-1 of each version is
 [in the wiki](docs/wiki/Supported-Game-Versions.md).
 
 ## What you get
