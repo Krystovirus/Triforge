@@ -54,7 +54,7 @@ public sealed partial class Zelda2Code
         if (Screen.CallsFrames)
         {
             byte before = S;
-            Push(0xFF); Push(0xFF); Push(Flags);
+            Push(0xFF); Push(0xFF); Push((byte)(Flags & 0xEF));
             TheFrame();
             if (S != before)
                 throw new InvalidOperationException($"Zelda II: the frame did not end where it began (mode {R[0x736]}, bank {Bank}).");

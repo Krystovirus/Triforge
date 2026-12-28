@@ -1685,6 +1685,33 @@ public sealed partial class Zelda2Code
         return;
     }
 
+    private void SmallObjectsConstructionRoutinesFountain05_39C32()
+    {
+        X = 0x09;
+        A = R[0x730];
+        A &= 0x0F;
+        A |= 0x90;
+        _n = _z = A;
+        R[0x730] = A;
+        From(0x9C40); SetRAMAddressForObject0E0F_7C944(); if (_to != 0x9C40) return;
+    L9C41:
+        A = Read(0x9C28 + X);
+        _n = _z = A;
+        From(0x9C46); SetTileAndMoveRight1Column_7DEE7(); if (_to != 0x9C46) return;
+        X--;
+        _n = _z = X;
+        if (X >= 0x80) goto L9C55;
+        C = X >= 0x04;
+        _n = _z = (byte)(X - 0x04);
+        if (X != 0x04) goto L9C41;
+        From(0x9C50); At_7DF4C(); if (_to != 0x9C50) return;
+        Y = A;
+        goto L9C41;
+    L9C55:
+        Back();
+        return;
+    }
+
     private void SmallObjectsConstructionRoutinesChimney2Wide1Hig_39C5C()
     {
         X = 0x01;
@@ -1834,13 +1861,13 @@ public sealed partial class Zelda2Code
         C = (A & 0x80) != 0;
         A = (byte)(A << 1);
         Y = A;
-        A = Read(0xB3F3 + Y);
+        A = Read((Read(0xB0D8) | Read(0xB0D9) << 8) + Y);
         R[0x02] = A;
-        A = Read(0xB3F4 + Y);
+        A = Read((Read(0xB0DD) | Read(0xB0DE) << 8) + Y);
         R[0x03] = A;
-        A = Read(0xB3FD + Y);
+        A = Read((Read(0xB0E2) | Read(0xB0E3) << 8) + Y);
         R[0x04] = A;
-        A = Read(0xB3FE + Y);
+        A = Read((Read(0xB0E7) | Read(0xB0E8) << 8) + Y);
         R[0x05] = A;
         Y = 0x0D;
     LB0ED:
@@ -1854,9 +1881,10 @@ public sealed partial class Zelda2Code
         From(0xB0FC); PaletteModificationRoutine_3B10B(); if (_to != 0xB0FC) return;
         R[0x525]++;
         A = R[0x525];
-        C = A >= 0x05;
-        _n = _z = (byte)(A - 0x05);
-        if (A < 0x05) { At_3B10A(); return; }
+        T = Read(0xB104);
+        C = A >= T;
+        _n = _z = (byte)(A - T);
+        if (!C) { At_3B10A(); return; }
         DialogRoutinesAdvanceToNextRoutineInThisTableR2_3B107(); return;
     }
 
@@ -3111,6 +3139,7 @@ public sealed partial class Zelda2Code
             case 0x9B86: At_39B86(); return true;
             case 0x9BCB: At_39BCB(); return true;
             case 0x9C11: SmallObjectsConstructionRoutinesSign06_39C11(); return true;
+            case 0x9C32: SmallObjectsConstructionRoutinesFountain05_39C32(); return true;
             case 0x9C5C: SmallObjectsConstructionRoutinesChimney2Wide1Hig_39C5C(); return true;
             case 0x9C6D: ObjectsConstructionRoutinesColumnXHigh1WideEx_39C6D(); return true;
             case 0x9C8C: ObjectsConstructionRoutinesSquareBrickWall1HighX_39C8C(); return true;

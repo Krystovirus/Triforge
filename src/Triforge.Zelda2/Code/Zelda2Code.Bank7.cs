@@ -1432,6 +1432,32 @@ public sealed partial class Zelda2Code
         return;
     }
 
+    private void At_7C9EE()
+    {
+        From(0xC9F0); SwapToPRG0_7FFC5(); if (_to != 0xC9F0) return;
+        A = 0x0A;
+        _n = _z = A;
+        R[0x80] = A;
+        From(0xC9F7); LinksDisplayRoutine_7EBF0(); if (_to != 0xC9F7) return;
+        A = R[0x12];
+        A &= 0x03;
+        X = A;
+        A = Read(0xC9EA + X);
+        Write(0x696F, A);
+        A = R[0x50E];
+        if (A != 0) goto LCA15;
+        A = 0x0F;
+        Write(0x696F, A);
+        A = 0x10;
+        _n = _z = A;
+        From(0xCA11); SwapCHR_7FFB1(); if (_to != 0xCA11) return;
+        R[0x736]++;
+    LCA15:
+        A = 0x04;
+        _n = _z = A;
+        At_7CA17(); return;
+    }
+
     private void At_7CA17()
     {
         R[0x725] = A;
@@ -2402,6 +2428,19 @@ public sealed partial class Zelda2Code
     {
         From(0xCFFE); SwapToSavedPRG_7FFC9(); if (_to != 0xCFFE) return;
         A = R[0x561];
+        _n = _z = A;
+        At_7D002(); return;
+    }
+
+    private void At_7D000()
+    {
+        Add(Read(Word((byte)(0x05 + X))));
+        _n = _z = A;
+        At_7D002(); return;
+    }
+
+    private void At_7D002()
+    {
         A = (byte)(A << 1);
         C = (A & 0x80) != 0;
         A = (byte)(A << 1);
@@ -3787,25 +3826,41 @@ public sealed partial class Zelda2Code
     LD7F1:
         From(0xD7F3); LinkCollisionDetection_7D6C1(); if (_to != 0xD7F3) return;
         A = R[(byte)(0xAF + X)];
-        if (A != 0) goto LD838;
+        _n = _z = A;
+        if (A != 0) { BagoBagoAndOctorok_7D838(); return; }
         A = R[(byte)(0xA8 + X)];
         A &= 0x04;
-        if (A == 0) goto LD812;
+        _n = _z = A;
+        if (A == 0) { At_7D812(); return; }
         A = R[0x57E + X];
-        if (A >= 0x80) goto LD812;
+        _n = _z = A;
+        if (A >= 0x80) { At_7D812(); return; }
         R[(byte)(0xAF + X)]++;
         _n = _z = R[(byte)(0xAF + X)];
         From(0xD807); FloorYPosition_7DAC1(); if (_to != 0xD807) return;
+        At_7D808(); return;
+    }
+
+    private void At_7D808()
+    {
         From(0xD80A); DetermineEnemyFacingDirectionRelativeToLink_7DC91(); if (_to != 0xD80A) return;
         A = Read(0xD7DF + Y);
-        _z = A;
+        _n = _z = A;
         R[(byte)(0x71 + X)] = A;
-        if (_z != 0) goto LD838;
-    LD812:
+        if (_z != 0) { BagoBagoAndOctorok_7D838(); return; }
+        At_7D812(); return;
+    }
+
+    private void At_7D812()
+    {
         R[0x57E + X]++;
         _n = _z = R[0x57E + X];
         From(0xD817); SimpleVerticalMovement_7DEC8(); if (_to != 0xD817) return;
-    LD818:
+        At_7D818(); return;
+    }
+
+    private void At_7D818()
+    {
         A = R[0x504 + X];
         _n = _z = A;
         if (A != 0) goto LD832;
@@ -3824,14 +3879,17 @@ public sealed partial class Zelda2Code
         From(0xD834); SimpleHorizontalMovement_7DEB8(); if (_to != 0xD834) return;
         At_7DE3D();
         return;
-    LD838:
+    }
+
+    private void BagoBagoAndOctorok_7D838()
+    {
         A = R[(byte)(0xA8 + X)];
         A &= 0x04;
         _n = _z = A;
         if (A != 0) goto LD840;
         R[(byte)(0xAF + X)] = A;
     LD840:
-        if (_n < 0x80) goto LD818;
+        if (_n < 0x80) { At_7D818(); return; }
         EnemyRoutines1BagoBago1_7D842(); return;
     }
 
@@ -8519,6 +8577,7 @@ public sealed partial class Zelda2Code
             case 0xC95F: At_7C95F(); return true;
             case 0xC988: CheckForSkipObjectE0_7C988(); return true;
             case 0xC9A5: At_7C9A5(); return true;
+            case 0xC9EE: At_7C9EE(); return true;
             case 0xCA17: At_7CA17(); return true;
             case 0xCA1B: At_7CA1B(); return true;
             case 0xCA24: At_7CA24(); return true;
@@ -8547,6 +8606,8 @@ public sealed partial class Zelda2Code
             case 0xCFF6: At_7CFF6(); return true;
             case 0xCFF8: At_7CFF8(); return true;
             case 0xCFFC: TakeDoorExit_7CFFC(); return true;
+            case 0xD000: At_7D000(); return true;
+            case 0xD002: At_7D002(); return true;
             case 0xD03D: MuteMusicWhenLoadingBetweenAreas_7D03D(); return true;
             case 0xD041: At_7D041(); return true;
             case 0xD042: At_7D042(); return true;
@@ -8603,6 +8664,10 @@ public sealed partial class Zelda2Code
             case 0xD6DF: EnemyRoutines1Deeler_7D6DF(); return true;
             case 0xD78F: EnemyRoutines1BagoBagoGenerator_7D78F(); return true;
             case 0xD7E1: EnemyRoutines1BagoBago0_7D7E1(); return true;
+            case 0xD808: At_7D808(); return true;
+            case 0xD812: At_7D812(); return true;
+            case 0xD818: At_7D818(); return true;
+            case 0xD838: BagoBagoAndOctorok_7D838(); return true;
             case 0xD842: EnemyRoutines1BagoBago1_7D842(); return true;
             case 0xD848: At_7D848(); return true;
             case 0xD86C: ShootRock_7D86C(); return true;

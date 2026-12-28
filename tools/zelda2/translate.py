@@ -12,8 +12,14 @@ from asm import DECODE, SIZE, Program
 TABLE_JUMPS = (0xD382, 0xD385)        # what follows a JSR to these is a table of addresses, and the jump does not come back here
 # Where the text went wrong when its authors gave its labels names, as its own notes say (address: the byte)
 MENDED = {(7, 0xC181): 0xF5}
+# Numbers a translated cartridge has others of (the Russian one: a taller box for what the people say): read from the cartridge
+FROM_CARTRIDGE = {(3, 0xB0D7), (3, 0xB0DC), (3, 0xB0E1), (3, 0xB0E6), (3, 0xB103)}
 # What the console runs between the frames is written by hand (Zelda2Code.Start and Frame); it calls these.
 STARTS = {(5, 0xA6A0): "ResetMemory", (7, 0xC4CB): "LoadPlace"}
+
+# What is known of the enemies, a table for each kind of place, copied to $6D00 as Link comes in: where in it the addresses of their routines are
+ENEMIES = [(1, 0x9400), (2, 0x9400), (3, 0x9400), (4, 0x9400), (4, 0xA900), (5, 0x9400)]
+ENEMY_ROUTINES = [(0x00, 11), (0x45, 36), (0x8D, 36), (0x165, 36)]     # what they throw; as they come; each frame; their picture
 
 BRANCH = {"BEQ": ("Z", True), "BNE": ("Z", False), "BMI": ("N", True), "BPL": ("N", False), "BCS": ("C", True), "BCC": ("C", False), "BVS": ("V", True), "BVC": ("V", False)}
 IMPLIED_NZ = {"TAX": ("X", "A"), "TAY": ("Y", "A"), "TXA": ("A", "X"), "TYA": ("A", "Y"), "TSX": ("X", "S"), "INX": ("X", "(byte)(X + 1)"), "DEX": ("X", "(byte)(X - 1)"),
@@ -40,7 +46,7 @@ class Translator:
         if at < 0x8000: return []
         h = self.home(bank, at)
         if h is not None: return [h]
-        return [b for b in range(7) if self.p.kind[b][at & 0x3FFF] == "c" and (b, at) in self.p.names]
+        return [b for b in range(7) if self.p.kind[b][at & 0x3FFF] == "c" and (b, at) in self.p.names] or [b for b in range(7) if self.p.kind[b][at & 0x3FFF] == "b" and self.sound(b, at)]
 
     def enter(self, bank, at, why):
         for b in self.places(bank, at):
@@ -62,6 +68,13 @@ class Translator:
                     to = self.p.data[b][i] | self.p.data[b][i + 1] << 8
                     for t in self.places(b, to):
                         if self.p.kind[t][to & 0x3FFF] == "c": self.enter(t, to, "a table")
+        for b, base in ENEMIES:
+            for first, count in ENEMY_ROUTINES:
+                for i in range(count):
+                    at = base + first + 2 * i
+                    to = self.byte(b, at) | self.byte(b, at + 1) << 8
+                    for t in self.places(b, to):
+                        if self.sound(t, to): self.enter(t, to, "an enemy")
         while self.todo:
             self.walk(*self.todo.pop())
         # the tables after their jumps, until the code that begins behind them
@@ -69,13 +82,18 @@ class Translator:
             before = len(self.steps)
             for s in list(self.steps.values()):
                 if s.op == "JSR" and s.arg in TABLE_JUMPS:
-                    at = s.at + 3
-                    while self.p.kind[s.bank][at & 0x3FFF] in "wb" and (s.bank, at) not in self.steps and (s.bank, at + 1) not in self.steps:
-                        if self.p.kind[s.bank][at & 0x3FFF] != "w": break
+                    # (the text took some of them for code: they are read from the bytes, up to the first routine behind the table)
+                    at, end = s.at + 3, 0x10000
+                    while at < end and at < s.at + 3 + 2 * 64:
                         to = self.byte(s.bank, at) | self.byte(s.bank, at + 1) << 8
-                        for t in self.places(s.bank, to):
-                            if self.p.kind[t][to & 0x3FFF] == "c": self.enter(t, to, "a table")
-                            else: self.odd.append(f"bank {s.bank} table at {s.at + 3:04X}: {to:04X} is not code in the text")
+                        if to < 0x8000: break
+                        if self.home(s.bank, to) == s.bank:
+                            if to > at: end = min(end, to)
+                            if self.sound(s.bank, to): self.enter(s.bank, to, "a table")
+                            elif end == 0x10000: break
+                        else:
+                            for t in self.places(s.bank, to):
+                                if self.sound(t, to): self.enter(t, to, "a table")
                         at += 2
             while self.todo: self.walk(*self.todo.pop())
             if len(self.steps) == before: break
@@ -110,6 +128,17 @@ class Translator:
                 else: line.append((bank, s.next))
             elif s.op in ("RTS", "RTI", "BRK"): s.next = None
             else: line.append((bank, s.next))
+
+    def sound(self, bank, at):
+        """it reads as a program does, for its first steps"""
+        for _ in range(12):
+            if (bank, at) in self.steps: return True
+            code = self.byte(bank, at)
+            if code not in DECODE or code == 0: return False
+            op, mode = DECODE[code]
+            if op in ("RTS", "RTI", "JMP") or op == "JSR" and (self.byte(bank, at + 1) | self.byte(bank, at + 2) << 8) in TABLE_JUMPS: return True
+            at += SIZE[mode]
+        return True
 
     # -- which routine it is in
 
@@ -182,6 +211,8 @@ class Translator:
 
     def read(self, s):
         a, m = s.arg, s.mode
+        if (s.bank, s.at) in FROM_CARTRIDGE:
+            return f"Read(0x{s.at + 1:04X})" if m == "i" else f"Read((Read(0x{s.at + 1:04X}) | Read(0x{s.at + 2:04X}) << 8) + {m[1].upper()})"
         if m == "i": return f"0x{a:02X}"
         if m == "z": return f"R[0x{a:02X}]"
         if m in ("zx", "zy"): return f"R[(byte)(0x{a:02X} + {m[1].upper()})]"
@@ -200,6 +231,7 @@ class Translator:
     @staticmethod
     def plain(s):
         """its value can be read again without harm"""
+        if (s.bank, s.at) in FROM_CARTRIDGE: return False
         return s.mode in ("i", "z", "zx", "zy") or s.mode in ("a", "ax", "ay") and s.arg < 0x700
 
     def effects(self, s):

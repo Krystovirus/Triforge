@@ -6,7 +6,7 @@ namespace Triforge.Zelda2;
 /// What Zelda II shows: the two screens of squares it writes its places into, its colours and its 64 sprites, and how it asks for them
 /// (the numbers it writes at $2000 to $2007). The picture is drawn from that once a frame.
 /// </summary>
-public sealed class Screen
+public sealed partial class Screen
 {
     private readonly byte[] _chr;
     private readonly byte[] _squares = new byte[0x800];

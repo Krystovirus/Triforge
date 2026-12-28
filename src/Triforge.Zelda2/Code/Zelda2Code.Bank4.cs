@@ -3188,6 +3188,115 @@ public sealed partial class Zelda2Code
         return;
     }
 
+    private void At_4B290()
+    {
+        A = R[0x00];
+        R[0x0D] = A;
+        A = 0xE8;
+        C = true;
+        Sub(R[0x00]);
+        if (!C) goto LB304;
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        A &= 0x07;
+        R[0xD9] = A;
+        A = R[0x504 + X];
+        R[0x06] = A;
+        X = 0x64;
+        Y = R[0x499];
+        C = Y >= 0x02;
+        if (Y != 0x02) goto LB2C3;
+        SubOnly(0x30);
+        if (A >= 0x30) goto LB2C3;
+        A = R[0x06];
+        A &= 0x30;
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        Y = A;
+        X = Read(0xB28C + Y);
+    LB2C3:
+        Y = 0x48;
+        A = 0x00;
+        R[0x0E] = A;
+    LB2C9:
+        A = Y;
+        Push(A);
+        Y = R[0x0E];
+        A = R[0x0D];
+        C = false;
+        AddOnly(Read(0xB266 + Y));
+        R[0x00] = A;
+        A = R[0x12];
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        A &= 0x07;
+        C = false;
+        AddOnly(R[0x0E]);
+        Y = A;
+        A = Read(0xB276 + Y);
+        Y = R[0x499];
+        if (Y != 0x02) goto LB2EB;
+        A = (byte)(A << 1);
+    LB2EB:
+        C = false;
+        Add(R[0xCD]);
+        R[0x01] = A;
+        A = Pull();
+        Y = A;
+        C = Y >= 0x48;
+        _n = _z = (byte)(Y - 0x48);
+        if (Y != 0x48) goto LB2FB;
+        A = R[0x01];
+        _n = _z = A;
+        R[0x49A] = A;
+    LB2FB:
+        From(0xB2FD); At_7F1F4(); if (_to != 0xB2FD) return;
+        R[0x0E]++;
+        R[0xD9]--;
+        if (R[0xD9] < 0x80) goto LB2C9;
+    LB304:
+        X = R[0x10];
+        A = R[0x504 + X];
+        R[0x07] = A;
+        A = R[0x0D];
+        R[0x00] = A;
+        X = R[0x02];
+        A = R[0x49A];
+        C = false;
+        Add(Read(0xB285 + X));
+        R[0x01] = A;
+        X = 0x9A;
+        A = R[0x499];
+        C = A >= 0x02;
+        _n = _z = (byte)(A - 0x02);
+        if (A != 0x02) goto LB339;
+        A = R[0x07];
+        C = true;
+        Sub(0x30);
+        C = A >= 0x30;
+        _n = _z = (byte)(A - 0x30);
+        if (A >= 0x30) goto LB339;
+        A = R[0x07];
+        A &= 0x30;
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        C = (A & 1) != 0;
+        A = (byte)(A >> 1);
+        X = A;
+        A = Read(0xB288 + X);
+        X = A;
+        _n = _z = X;
+    LB339:
+        At_7F0D7();
+        return;
+    }
+
     private void At_4B33C()
     {
         C = (R[(byte)(0x71 + X)] & 0x80) != 0;
@@ -3857,10 +3966,91 @@ public sealed partial class Zelda2Code
         return;
     }
 
+    private void At_4B93C()
+    {
+        A = R[0x504 + X];
+        _n = _z = A;
+        if (A != 0) goto LB96C;
+        Y = R[0x5F];
+        A = R[0x72C];
+        Add(Read(0xB937 + Y));
+        R[(byte)(0x4E + X)] = A;
+        A = R[0x72A];
+        Add(0x00);
+        R[(byte)(0x3C + X)] = A;
+        A = Read(0xB939 + Y);
+        R[(byte)(0x71 + X)] = A;
+        A = 0x7D;
+        R[(byte)(0x2A + X)] = A;
+        R[(byte)(0x81 + X)] = Y;
+        R[(byte)(0x60 + X)] = Y;
+        A = 0x10;
+        Y = R[0x70];
+        if (Y != 0) goto LB967;
+        A = 0x50;
+    LB967:
+        R[0x504 + X] = A;
+        R[(byte)(0xAF + X)]++;
+        _n = _z = R[(byte)(0xAF + X)];
+    LB96C:
+        Back();
+        return;
+    }
+
+    private void At_4B96D()
+    {
+        A = R[0x504 + X];
+        _n = _z = A;
+        if (A != 0) goto LB979;
+        A = 0x40;
+        R[0x504 + X] = A;
+        R[(byte)(0xAF + X)]++;
+        _n = _z = R[(byte)(0xAF + X)];
+    LB979:
+        Back();
+        return;
+    }
+
+    private void At_4B97C()
+    {
+        A = R[0x504 + X];
+        if (A == 0) goto LB98E;
+        R[(byte)(0x2A + X)]--;
+        Y = R[(byte)(0x81 + X)];
+        A = R[(byte)(0x71 + X)];
+        C = false;
+        Add(Read(0xB979 + Y));
+        _n = _z = A;
+        R[(byte)(0x71 + X)] = A;
+        Back();
+        return;
+    LB98E:
+        R[(byte)(0xAF + X)]++;
+        _n = _z = R[(byte)(0xAF + X)];
+        Back();
+        return;
+    }
+
+    private void At_4B991()
+    {
+        A = R[0xC9];
+        if (A == 0) goto LB99C;
+        A = 0xBF;
+        R[0x504 + X] = A;
+        R[(byte)(0xAF + X)]++;
+    LB99C:
+        A = R[0x12];
+        A &= 0x2F;
+        A |= R[(byte)(0xA8 + X)];
+        _n = _z = A;
+        if (A != 0) { At_4B9BE(); return; }
+        At_4B9A4(); return;
+    }
+
     private void At_4B9A4()
     {
         From(0xB9A6); SpawnNewProjectile_7DBCE(); if (_to != 0xB9A6) return;
-        if (C) goto LB9BE;
+        if (C) { At_4B9BE(); return; }
         A = 0x07;
         R[0x087 + Y] = A;
         A = 0xFF;
@@ -3870,7 +4060,11 @@ public sealed partial class Zelda2Code
         R[0x45E + Y] = A;
         R[0x077 + Y] = A;
         R[0x584 + Y] = A;
-    LB9BE:
+        At_4B9BE(); return;
+    }
+
+    private void At_4B9BE()
+    {
         Back();
         return;
     }
@@ -5197,6 +5391,7 @@ public sealed partial class Zelda2Code
             case 0xB1E9: At_4B1E9(); return true;
             case 0xB20D: At_4B20D(); return true;
             case 0xB23F: At_4B23F(); return true;
+            case 0xB290: At_4B290(); return true;
             case 0xB33C: At_4B33C(); return true;
             case 0xB343: At_4B343(); return true;
             case 0xB362: At_4B362(); return true;
@@ -5224,7 +5419,12 @@ public sealed partial class Zelda2Code
             case 0xB8FC: EnemyInitRoutinesEnergyBallShooterLeftRight_4B8FC(); return true;
             case 0xB904: EnemyRoutines1Mau_4B904(); return true;
             case 0xB909: EnemyRoutinesMoa_4B909(); return true;
+            case 0xB93C: At_4B93C(); return true;
+            case 0xB96D: At_4B96D(); return true;
+            case 0xB97C: At_4B97C(); return true;
+            case 0xB991: At_4B991(); return true;
             case 0xB9A4: At_4B9A4(); return true;
+            case 0xB9BE: At_4B9BE(); return true;
             case 0xB9BF: EnemyRoutinesDrippingColumn_4B9BF(); return true;
             case 0xB9CA: At_4B9CA(); return true;
             case 0xB9F3: At_4B9F3(); return true;

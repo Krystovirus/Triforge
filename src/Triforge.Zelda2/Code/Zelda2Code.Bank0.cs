@@ -2366,9 +2366,57 @@ public sealed partial class Zelda2Code
         return;
     }
 
-    private void At_09000()
+    private void At_08FB7()
     {
-        goto L9000;
+        R[0x29]++;
+        R[0x29]++;
+        A = R[0x29];
+        Sub(0x08);
+        R[0x2A] = A;
+        A = 0x78;
+        R[0xCC] = A;
+        A = 0x80;
+        R[0xCD] = A;
+        A = 0x0A;
+        R[0x80] = A;
+        R[0x81] = A;
+        A = R[0x9F];
+        R[0xA0] = A;
+        A = 0x30;
+        R[0x91] = A;
+        X = 0x00;
+        R[0xC8] = X;
+        R[0xC9] = X;
+        X++;
+        _n = _z = X;
+        R[0x11] = X;
+        R[0x753] = X;
+        From(0x8FE5); At_7EC02(); if (_to != 0x8FE5) return;
+        A = 0x08;
+        R[0x90] = A;
+        X = 0x00;
+        _n = _z = X;
+        R[0x11] = X;
+        From(0x8FF0); At_7EC02(); if (_to != 0x8FF0) return;
+        A = R[0x012];
+        A &= 0x01;
+        _n = _z = A;
+        if (A != 0) { At_09039(); return; }
+        X = 0x07;
+        _n = _z = X;
+        At_08FFA(); return;
+    }
+
+    private void At_08FFA() => Round_08FFA(0);
+    private void At_09000() => Round_08FFA(1);
+    private void Round_08FFA(int at)
+    {
+        switch (at)
+        {
+            case 0: goto L8FFA;
+            case 1: goto L9000;
+        }
+        return;
     L8FFA:
         A = Read(0x8FAA + X);
         R[0x302 + X] = A;
@@ -2390,7 +2438,7 @@ public sealed partial class Zelda2Code
         A = R[0x29];
         C = A >= 0xE8;
         _n = _z = (byte)(A - 0xE8);
-        if (A < 0xE8) goto L9039;
+        if (A < 0xE8) { At_09039(); return; }
         R[0x726]++;
         A = 0x08;
         Y = R[0x707];
@@ -2400,7 +2448,11 @@ public sealed partial class Zelda2Code
         _n = _z = A;
     L9036:
         R[0x736] = A;
-    L9039:
+        At_09039(); return;
+    }
+
+    private void At_09039()
+    {
         Back();
         return;
     }
@@ -6223,7 +6275,10 @@ public sealed partial class Zelda2Code
             case 0x8E96: ReflectSpell_08E96(); return true;
             case 0x8F58: At_08F58(); return true;
             case 0x8F84: At_08F84(); return true;
+            case 0x8FB7: At_08FB7(); return true;
+            case 0x8FFA: At_08FFA(); return true;
             case 0x9000: At_09000(); return true;
+            case 0x9039: At_09039(); return true;
             case 0x903A: At_0903A(); return true;
             case 0x9047: RelatedToSideViewInitialization_09047(); return true;
             case 0x90ED: At_090ED(); return true;

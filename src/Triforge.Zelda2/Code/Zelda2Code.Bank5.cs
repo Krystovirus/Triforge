@@ -3992,6 +3992,34 @@ public sealed partial class Zelda2Code
         return;
     }
 
+    private void At_5A6E5()
+    {
+        A = 0xC0;
+        R[0x100] = A;
+        A = 0x00;
+        _n = _z = A;
+        R[0x76C] = A;
+        Back();
+        return;
+    }
+
+    private void At_5A6F0()
+    {
+        A = R[0x736];
+        C = A >= 0x03;
+        _n = _z = (byte)(A - 0x03);
+        if (A < 0x03) goto LA6FF;
+        From(0xA6F9); AnimationOfStarsInTheSky_5A8CF(); if (_to != 0xA6F9) return;
+        From(0xA6FC); AnimationOfGlintsInWater_5A918(); if (_to != 0xA6FC) return;
+        A = 0x00;
+        _n = _z = A;
+    LA6FF:
+        From(0xA701); At_7D168(); if (_to != 0xA701) return;
+        From(0xA704);
+        PullAddrFromTableFollowingThisJSRWithIndexOfAThe_7D385();
+        return;
+    }
+
     private void At_5A70F()
     {
         From(0xA711); SetMemory3004FFAnd00DFToZero_7D29C(); if (_to != 0xA711) return;
@@ -4137,6 +4165,76 @@ public sealed partial class Zelda2Code
         return;
     }
 
+    private void AnimationOfStarsInTheSky_5A8CF()
+    {
+        X = 0x6B;
+        A = R[0x12];
+        A &= 0x0F;
+        if (A != 0) goto LA8E8;
+    LA8D7:
+        R[0x267 + X]++;
+        A = R[0x267 + X];
+        A &= 0x23;
+        R[0x267 + X] = A;
+        X--;
+        X--;
+        X--;
+        X--;
+        if (X < 0x80) goto LA8D7;
+    LA8E8:
+        A = R[0x12];
+        if (A != 0) goto LA8EE;
+        R[0x26]++;
+    LA8EE:
+        A = R[0x26C];
+        C = A >= 0x37;
+        if (A < 0x37) goto LA8FE;
+        A = 0x00;
+        R[0x26] = A;
+        A = 0xF8;
+        R[0x26C] = A;
+    LA8FE:
+        A = R[0x26];
+        _n = _z = A;
+        if (A == 0) goto LA917;
+        A = R[0x12];
+        A &= 0x03;
+        _n = _z = A;
+        if (A != 0) goto LA917;
+        R[0x26C]++;
+        R[0x26C]++;
+        R[0x26F]++;
+        R[0x26F]++;
+        R[0x26F]++;
+        _n = _z = R[0x26F];
+    LA917:
+        Back();
+        return;
+    }
+
+    private void AnimationOfGlintsInWater_5A918()
+    {
+        X = 0x2B;
+        A = R[0x12];
+        A &= 0x07;
+        _n = _z = A;
+        if (A != 0) goto LA931;
+    LA920:
+        R[0x2D3 + X]++;
+        A = R[0x2D3 + X];
+        A &= 0x03;
+        R[0x2D3 + X] = A;
+        X--;
+        X--;
+        X--;
+        X--;
+        _n = _z = X;
+        if (X < 0x80) goto LA920;
+    LA931:
+        Back();
+        return;
+    }
+
     private void At_5AB6D()
     {
         Y = 0x00;
@@ -4259,6 +4357,249 @@ public sealed partial class Zelda2Code
         return;
     }
 
+    private void At_5AC31()
+    {
+        A = R[0xFC];
+        A &= 0x0F;
+        if (A == 0) goto LAC3D;
+        A = 0x03;
+        _n = _z = A;
+        R[0x761] = A;
+        Back();
+        return;
+    LAC3D:
+        A = R[0x2B];
+        R[0x302] = A;
+        A = R[0x2C];
+        _n = _z = A;
+        R[0x303] = A;
+        From(0xAC49); At_5AEC1(); if (_to != 0xAC49) return;
+        A = R[0x2B];
+        R[0x325] = A;
+        A = R[0x2C];
+        R[0x326] = A;
+        A = 0x20;
+        R[0x304] = A;
+        R[0x327] = A;
+        Y = 0x1F;
+    LAC5E:
+        A = Read(0xAC11 + Y);
+        R[0x305 + Y] = A;
+        R[0x328 + Y] = A;
+        Y--;
+        if (Y < 0x80) goto LAC5E;
+        A = 0xFF;
+        R[0x348] = A;
+        R[0x761]++;
+        _n = _z = R[0x761];
+        Back();
+        return;
+    }
+
+    private void At_5AC73()
+    {
+        X = R[0x33];
+        A = Read(0xAAE5 + X);
+        R[0x00] = A;
+        A = Read(0xAAF4 + X);
+        R[0x01] = A;
+        Y = 0x1D;
+        A = R[0x2B];
+        R[0x302] = A;
+        A = R[0x2C];
+        C = false;
+        Add(0x03);
+        R[0x303] = A;
+        R[0x304] = Y;
+        A = 0xFF;
+        R[0x305 + Y] = A;
+        Y--;
+    LAC97:
+        A = Read(Word(0x00) + Y);
+        R[0x305 + Y] = A;
+        Y--;
+        _n = _z = Y;
+        if (Y < 0x80) goto LAC97;
+        From(0xACA1); At_5AEC1(); if (_to != 0xACA1) return;
+        R[0x33]++;
+        R[0x761]++;
+        _n = _z = R[0x761];
+        Back();
+        return;
+    }
+
+    private void At_5ACA8()
+    {
+        A = R[0x33];
+        A &= 0x01;
+        if (A == 0) goto LACF6;
+        A = R[0x33];
+        if (A != 0x0F) goto LACB8;
+        A = 0x00;
+        R[0x33] = A;
+    LACB8:
+        X = R[0x32];
+        A = Read(0xAB13 + X);
+        R[0x02] = A;
+        A = Read(0xAB1B + X);
+        R[0x03] = A;
+        Y = 0x08;
+        A = R[0x2D];
+        R[0x302] = A;
+        A = R[0x2E];
+        R[0x303] = A;
+        R[0x304] = Y;
+        A = 0xFF;
+        R[0x305 + Y] = A;
+        Y--;
+    LACD9:
+        A = Read(Word(0x02) + Y);
+        R[0x305 + Y] = A;
+        Y--;
+        if (Y < 0x80) goto LACD9;
+        A = R[0x2E];
+        C = false;
+        Add(0x08);
+        _z = A;
+        R[0x2E] = A;
+        if (_z != 0) goto LACEE;
+        A = 0xC0;
+        R[0x2E] = A;
+    LACEE:
+        R[0x32]++;
+        A = R[0x32];
+        A &= 0x07;
+        R[0x32] = A;
+    LACF6:
+        R[0x761]++;
+        _n = _z = R[0x761];
+        Back();
+        return;
+    }
+
+    private void At_5ACFA()
+    {
+        X = R[0x31];
+        A = Read(0xAB23 + X);
+        R[0x00] = A;
+        A = Read(0xAB41 + X);
+        R[0x01] = A;
+        Y = 0x20;
+        A = R[0x29];
+        R[0x302] = A;
+        A = R[0x2A];
+        R[0x303] = A;
+        R[0x304] = Y;
+        A = 0xFF;
+        R[0x305 + Y] = A;
+        Y--;
+    LAD1B:
+        A = Read(Word(0x00) + Y);
+        R[0x305 + Y] = A;
+        Y--;
+        if (Y < 0x80) goto LAD1B;
+        A = R[0x2A];
+        C = false;
+        Add(0x20);
+        R[0x2A] = A;
+        A = R[0x29];
+        Add(0x00);
+        R[0x29] = A;
+        R[0x31]++;
+        A = R[0x31];
+        if (A == 0x10) goto LAD40;
+        C = A >= 0x1E;
+        _n = _z = (byte)(A - 0x1E);
+        if (A != 0x1E) { At_5AD5E(); return; }
+        A = 0x00;
+        R[0x31] = A;
+    LAD40:
+        A = R[0x2A];
+        C = A >= 0xC0;
+        if (A != 0xC0) goto LAD5A;
+        A = R[0x29];
+        A &= 0x23;
+        C = A >= 0x23;
+        if (A != 0x23) goto LAD5A;
+        A = 0x00;
+        R[0x2A] = A;
+        A = R[0x29];
+        A &= 0x28;
+        A ^= 0x08;
+        R[0x29] = A;
+    LAD5A:
+        R[0x761]++;
+        _n = _z = R[0x761];
+        Back();
+        return;
+    }
+
+    private void At_5AD5E()
+    {
+        A = 0x00;
+        _n = _z = A;
+        R[0x761] = A;
+        Back();
+        return;
+    }
+
+    private void CodeAD7C_5AD7C()
+    {
+        A = 0x14;
+        R[0x02] = A;
+        A = 0xB2;
+        R[0x03] = A;
+        Y = 0x18;
+        A = R[0x2F];
+        R[0x302] = A;
+        R[0x31D] = A;
+        A = R[0x30];
+        R[0x303] = A;
+        A ^= 0x20;
+        R[0x31E] = A;
+        R[0x304] = Y;
+        R[0x31F] = Y;
+        A = 0xFF;
+        R[0x320 + Y] = A;
+        Y--;
+    LADA4:
+        A = Read(Word(0x02) + Y);
+        R[0x305 + Y] = A;
+        A = Read(0xAD64 + Y);
+        R[0x320 + Y] = A;
+        Y--;
+        if (Y < 0x80) goto LADA4;
+        A = R[0x30];
+        C = false;
+        Add(0x20);
+        _z = A;
+        R[0x30] = A;
+        if (_z != 0) goto LADC5;
+        A = R[0x2F];
+        A ^= 0x08;
+        R[0x2F] = A;
+        A = 0xC0;
+        R[0x30] = A;
+    LADC5:
+        R[0x27]++;
+        R[0x27]++;
+        A = R[0x27];
+        A &= 0x04;
+        _n = _z = A;
+        if (A == 0) goto LADDD;
+        A = R[0x36];
+        A ^= 0x02;
+        R[0x36] = A;
+        A = R[0x27];
+        A &= 0x28;
+        A ^= 0x08;
+        _n = _z = A;
+        R[0x27] = A;
+    LADDD:
+        At_5AD5E();
+        return;
+    }
+
     private void CodeADE0_5ADE0()
     {
         A = 0x2A;
@@ -4287,7 +4628,198 @@ public sealed partial class Zelda2Code
         A = 0x02;
         _n = _z = A;
         R[0x36] = A;
+        At_5AE14(); return;
+    }
+
+    private void At_5AE14()
+    {
         Back();
+        return;
+    }
+
+    private void At_5AE15()
+    {
+        A = R[0x747];
+        if (A != 0) goto LAE4A;
+        A = R[0x504];
+        _n = _z = A;
+        if (A == 0) goto LAE30;
+        From(0xAE21); At_5AC07(); if (_to != 0xAE21) return;
+        A = 0x01;
+        R[0x3F] = A;
+        A = R[0xE8];
+        C = A >= 0x02;
+        _n = _z = (byte)(A - 0x02);
+        if (A != 0x02) goto LAE49;
+        A = 0x00;
+        R[0x3F] = A;
+    LAE30:
+        A = R[0x31];
+        if (A != 0) goto LAE4A;
+        A = R[0x35];
+        if (A != 0) goto LAE4A;
+        A = 0x00;
+        _n = _z = A;
+        R[0x761] = A;
+        R[0x35] = A;
+        R[0x34] = A;
+        From(0xAE43); At_5A8C1(); if (_to != 0xAE43) return;
+        A = 0x03;
+        _n = _z = A;
+        R[0x736] = A;
+    LAE49:
+        Back();
+        return;
+    LAE4A:
+        A = R[0x35];
+        _n = _z = A;
+        From(0xAE4E);
+        PullAddrFromTableFollowingThisJSRWithIndexOfAThe_7D385();
+        return;
+    }
+
+    private void At_5AE55()
+    {
+        A = R[0xFC];
+        A &= 0x07;
+        _n = _z = A;
+        if (A != 0) { At_5AE14(); return; }
+        A = R[0xFC];
+        if (A != 0xF0) goto LAE72;
+        A = 0x00;
+        R[0xFC] = A;
+        A = R[0x747];
+        A ^= 0x02;
+        R[0x747] = A;
+        A = 0x90;
+        R[0x504] = A;
+    LAE72:
+        A = R[0x34];
+        A = (byte)(A << 1);
+        X = A;
+        A = Read(0xAB5F + X);
+        R[0x00] = A;
+        A = Read(0xAB60 + X);
+        R[0x01] = A;
+        A = R[0x2B];
+        R[0x302] = A;
+        A = R[0x2C];
+        R[0x303] = A;
+        A = 0x20;
+        R[0x304] = A;
+        A = 0xFF;
+        Y = 0x1F;
+        R[0x306 + Y] = A;
+    LAE96:
+        A = Read(0xAC11 + Y);
+        R[0x305 + Y] = A;
+        Y--;
+        if (Y < 0x80) goto LAE96;
+        A = R[0x34];
+        C = A >= 0x07;
+        _n = _z = (byte)(A - 0x07);
+        if (A == 0x07) goto LAEBB;
+        Y = 0x00;
+        A = Read(Word(0x00) + Y);
+        C = A >= R[0x2B];
+        _n = _z = (byte)(A - R[0x2B]);
+        if (A != R[0x2B]) goto LAEBB;
+        Y++;
+        A = Read(Word(0x00) + Y);
+        A &= 0xF0;
+        C = A >= R[0x2C];
+        _n = _z = (byte)(A - R[0x2C]);
+        if (A != R[0x2C]) goto LAEBB;
+        From(0xAEB8); At_5AEEE(); if (_to != 0xAEB8) return;
+        R[0x34]++;
+        _n = _z = R[0x34];
+    LAEBB:
+        From(0xAEBD); At_5AEC1(); if (_to != 0xAEBD) return;
+        R[0x35]++;
+        _n = _z = R[0x35];
+        Back();
+        return;
+    }
+
+    private void At_5AEC1()
+    {
+        A = R[0x2C];
+        C = false;
+        Add(0x20);
+        R[0x2C] = A;
+        A = R[0x2B];
+        Add(0x00);
+        R[0x2B] = A;
+        A &= 0x03;
+        C = A >= 0x03;
+        _n = _z = (byte)(A - 0x03);
+        if (A != 0x03) goto LAEE6;
+        A = R[0x2C];
+        C = A >= 0xC0;
+        _n = _z = (byte)(A - 0xC0);
+        if (A != 0xC0) goto LAEE6;
+        A = 0x00;
+        R[0x2C] = A;
+        A = R[0x2B];
+        A &= 0x28;
+        A ^= 0x08;
+        _n = _z = A;
+        R[0x2B] = A;
+    LAEE6:
+        Back();
+        return;
+    }
+
+    private void At_5AEEE()
+    {
+        X = R[0x34];
+        Y = Read(0xAEE7 + X);
+        A = 0xFF;
+        R[0x325 + Y] = A;
+        Y--;
+    LAEF9:
+        A = Read(Word(0x00) + Y);
+        R[0x325 + Y] = A;
+        Y--;
+        _n = _z = Y;
+        if (Y < 0x80) goto LAEF9;
+        Back();
+        return;
+    }
+
+    private void At_5AF02()
+    {
+        From(0xAF04); At_5ACFA(); if (_to != 0xAF04) return;
+        A = R[0x761];
+        _n = _z = A;
+        if (A == 0) { At_5AF0F(); return; }
+        R[0x35]++;
+        _n = _z = R[0x35];
+        At_5AF13();
+        return;
+    }
+
+    private void At_5AF0F()
+    {
+        A = 0x00;
+        _n = _z = A;
+        R[0x35] = A;
+        At_5AF13(); return;
+    }
+
+    private void At_5AF13()
+    {
+        A = 0x05;
+        _n = _z = A;
+        R[0x761] = A;
+        Back();
+        return;
+    }
+
+    private void At_5AF19()
+    {
+        From(0xAF1B); CodeAD7C_5AD7C(); if (_to != 0xAF1B) return;
+        At_5AF0F();
         return;
     }
 
@@ -4296,6 +4828,44 @@ public sealed partial class Zelda2Code
         A = R[0x73D];
         _n = _z = A;
         From(0xAF24);
+        PullAddrFromTableFollowingThisJSRWithIndexOfAThe_7D385();
+        return;
+    }
+
+    private void At_5AF2B()
+    {
+        A = 0x01;
+        R[0x725] = A;
+        R[0x73D]++;
+        _n = _z = R[0x73D];
+        Back();
+        return;
+    }
+
+    private void At_5AF34()
+    {
+        A = 0x04;
+        R[0x725] = A;
+        R[0x736]++;
+        _n = _z = R[0x736];
+        Back();
+        return;
+    }
+
+    private void At_5B22D()
+    {
+        From(0xB22F); RemoveAllSprites_7D24C(); if (_to != 0xB22F) return;
+        From(0xB232); At_7D168(); if (_to != 0xB232) return;
+        From(0xB235);
+        PullAddrFromTableFollowingThisJSRWithIndexOfAThe_7D385();
+        return;
+    }
+
+    private void At_5B242()
+    {
+        A = R[0x73B];
+        _n = _z = A;
+        From(0xB247);
         PullAddrFromTableFollowingThisJSRWithIndexOfAThe_7D385();
         return;
     }
@@ -4312,6 +4882,226 @@ public sealed partial class Zelda2Code
         if (Y < 0xA6) goto LB250;
         From(0xB25D); EraseNameTables0and1SetScrollTo00_7D266(); if (_to != 0xB25D) return;
         At073BPlusEqual1AndRTS_5B41D();
+        return;
+    }
+
+    private void LoadSavedGamesData_5B261()
+    {
+        From(0xB263); RelatedToAttackMagicLifeLevelsAndConvertNumbersT_5B5D8(); if (_to != 0xB263) return;
+        From(0xB266); LoadNumberOfSaves_5B603(); if (_to != 0xB266) return;
+        From(0xB269); At_5B63C(); if (_to != 0xB269) return;
+        From(0xB26C); At_5B5B5(); if (_to != 0xB26C) return;
+        Y = R[0x73E];
+        if (Y != 0) goto LB27B;
+        A = 0x02;
+        R[0x725] = A;
+        R[0x73E]++;
+        _n = _z = R[0x73E];
+        Back();
+        return;
+    LB27B:
+        Y--;
+        if (Y != 0) goto LB28B;
+        R[0x73E]++;
+        A = 0x05;
+        R[0x725] = A;
+        A = 0x00;
+        _n = _z = A;
+        R[0x19] = A;
+        Back();
+        return;
+    LB28B:
+        A = 0x00;
+        R[0x726] = A;
+        A = R[0xF5];
+        A &= 0x10;
+        if (A == 0) goto LB303;
+        A = 0x00;
+        R[0x73E] = A;
+        R[0x73B] = A;
+        A = R[0x19];
+        C = A >= 0x03;
+        if (A != 0x03) goto LB2AA;
+        A = 0x01;
+        _n = _z = A;
+        R[0x736] = A;
+        Back();
+        return;
+    LB2AA:
+        C = A >= 0x04;
+        if (A != 0x04) goto LB2B4;
+        A = 0x02;
+        _n = _z = A;
+        R[0x736] = A;
+        Back();
+        return;
+    LB2B4:
+        A = R[0x19];
+        _n = _z = A;
+        R[0x772] = A;
+        From(0xB2BB); At_5B911(); if (_to != 0xB2BB) return;
+        A = R[0x7A0];
+        C = A >= 0x01;
+        if (A != 0x01) goto LB2EE;
+        A = R[0x796];
+        A &= 0x14;
+        R[0x00] = A;
+        Y = 0x29;
+    LB2CC:
+        A = Read(0xBAE3 + Y);
+        Write(0x0777 + Y, A);
+        Y--;
+        if (Y >= 0x0C) goto LB2CC;
+        Y = 0xDF;
+    LB2D9:
+        A = Read(0xBB15 + Y);
+        R[0x600 + Y] = A;
+        Y--;
+        C = Y >= 0xFF;
+        if (Y != 0xFF) goto LB2D9;
+        A = R[0x00];
+        R[0x796] = A;
+        A = 0x02;
+        R[0x7A0] = A;
+    LB2EE:
+        X = 0x0F;
+        A = 0x00;
+    LB2F2:
+        R[(byte)(0xE0 + X)] = A;
+        X--;
+        if (X < 0x80) goto LB2F2;
+        Y = 0xDA;
+    LB2F9:
+        Write(0x0700 + Y, A);
+        Y++;
+        if (Y != 0) goto LB2F9;
+        R[0x76C]++;
+        _n = _z = R[0x76C];
+        Back();
+        return;
+    LB303:
+        A = R[0xF5];
+        A &= 0x20;
+        if (A == 0) goto LB319;
+        A = 0x04;
+        R[0xEB] = A;
+        R[0x19]++;
+        A = R[0x19];
+        C = A >= 0x05;
+        if (A != 0x05) goto LB319;
+        A = 0x00;
+        R[0x19] = A;
+    LB319:
+        A = R[0x19];
+        if (A != 0) goto LB32F;
+        A = R[0x1A];
+        A &= 0x01;
+        if (A == 0) goto LB328;
+        R[0x19]++;
+        goto LB32F;
+    LB328:
+        A = 0x40;
+        R[0x1B] = A;
+        goto LB384;
+    LB32F:
+        A = R[0x19];
+        C = A >= 0x01;
+        if (A != 0x01) goto LB347;
+        A = R[0x1A];
+        A &= 0x02;
+        if (A == 0) goto LB340;
+        R[0x19]++;
+        goto LB347;
+    LB340:
+        A = 0x58;
+        R[0x1B] = A;
+        goto LB384;
+    LB347:
+        A = R[0x19];
+        C = A >= 0x02;
+        if (A != 0x02) goto LB35F;
+        A = R[0x1A];
+        A &= 0x04;
+        if (A == 0) goto LB358;
+        R[0x19]++;
+        goto LB35F;
+    LB358:
+        A = 0x70;
+        R[0x1B] = A;
+        goto LB384;
+    LB35F:
+        A = R[0x19];
+        C = A >= 0x03;
+        if (A != 0x03) goto LB375;
+        A = R[0x1A];
+        if (A != 0) goto LB36E;
+        R[0x19]++;
+        goto LB375;
+    LB36E:
+        A = 0x90;
+        R[0x1B] = A;
+        goto LB384;
+    LB375:
+        A = R[0x1A];
+        C = A >= 0x07;
+        if (A != 0x07) goto LB380;
+        R[0x19]--;
+        goto LB35F;
+    LB380:
+        A = 0xA8;
+        R[0x1B] = A;
+    LB384:
+        A = 0x1C;
+        R[0x04D] = A;
+        Y = R[0x1B];
+        _n = _z = Y;
+        From(0xB38D); At_5B574(); if (_to != 0xB38D) return;
+        A = 0x40;
+        Y = 0x28;
+        _n = _z = Y;
+        From(0xB394); At_5B596(); if (_to != 0xB394) return;
+        From(0xB397); At_5B5B5(); if (_to != 0xB397) return;
+        X = 0x08;
+        A = 0x43;
+        R[0x00] = A;
+    LB39E:
+        C = (R[0x02] & 1) != 0;
+        R[0x02] = (byte)(R[0x02] >> 1);
+        if (!C) goto LB3B6;
+        A = R[0x00];
+        R[0x218 + X] = A;
+        A = 0xD2;
+        R[0x219 + X] = A;
+        A = 0x01;
+        R[0x21A + X] = A;
+        A = 0x30;
+        R[0x21B + X] = A;
+    LB3B6:
+        A = R[0x00];
+        C = false;
+        Add(0x18);
+        R[0x00] = A;
+        X--;
+        X--;
+        X--;
+        X--;
+        if (X < 0x80) goto LB39E;
+        A = 0x21;
+        R[0x00] = A;
+        A = 0x07;
+        _n = _z = A;
+        R[0x01] = A;
+        From(0xB3CD); DisplaySavedGamesNames_5B529(); if (_to != 0xB3CD) return;
+        Back();
+        return;
+    }
+
+    private void At_5B3CF()
+    {
+        A = R[0x73B];
+        _n = _z = A;
+        From(0xB3D4);
+        PullAddrFromTableFollowingThisJSRWithIndexOfAThe_7D385();
         return;
     }
 
@@ -4342,6 +5132,27 @@ public sealed partial class Zelda2Code
         R[0x736] = A;
         Back();
         return;
+    }
+
+    private void At_5B3FA()
+    {
+        A = R[0x73B];
+        _n = _z = A;
+        From(0xB3FF);
+        PullAddrFromTableFollowingThisJSRWithIndexOfAThe_7D385();
+        return;
+    }
+
+    private void At_5B40A()
+    {
+        X = 0x02;
+        _n = _z = X;
+    LB40C:
+        From(0xB40E); At_5BA40(); if (_to != 0xB40E) return;
+        X--;
+        _n = _z = X;
+        if (X < 0x80) goto LB40C;
+        At_5B412(); return;
     }
 
     private void At_5B412()
@@ -4614,6 +5425,156 @@ public sealed partial class Zelda2Code
         X--;
         _n = _z = X;
         if (X < 0x80) goto LB598;
+        Back();
+        return;
+    }
+
+    private void At_5B5B5()
+    {
+        A = 0x00;
+        R[0x02] = A;
+        Y = 0x29;
+        X = 0x04;
+    LB5BD:
+        A = Read(0xBAC5 + X);
+        R[0x00] = A;
+        A = Read(0xBAC6 + X);
+        R[0x01] = A;
+        C = (R[0x02] & 0x80) != 0;
+        R[0x02] = (byte)(R[0x02] << 1);
+        A = Read(Word(0x00) + Y);
+        if (A == 0) goto LB5D3;
+        A = R[0x02];
+        A |= 0x01;
+        R[0x02] = A;
+    LB5D3:
+        X--;
+        X--;
+        _n = _z = X;
+        if (X < 0x80) goto LB5BD;
+        Back();
+        return;
+    }
+
+    private void RelatedToAttackMagicLifeLevelsAndConvertNumbersT_5B5D8()
+    {
+        X = 0x00;
+        Y = 0x00;
+        _n = _z = Y;
+        From(0xB5DE); At_5B5EA(); if (_to != 0xB5DE) return;
+        X = 0x32;
+        Y = 0x0E;
+        _n = _z = Y;
+        From(0xB5E5); At_5B5EA(); if (_to != 0xB5E5) return;
+        X = 0x64;
+        Y = 0x1C;
+        _n = _z = Y;
+        At_5B5EA(); return;
+    }
+
+    private void At_5B5EA()
+    {
+        A = Read(0x6002 + X);
+        A |= 0xD0;
+        Write(0x7F3A + Y, A);
+        A = Read(0x6003 + X);
+        A |= 0xD0;
+        Write(0x7F3E + Y, A);
+        A = Read(0x6004 + X);
+        A |= 0xD0;
+        _n = _z = A;
+        Write(0x7F42 + Y, A);
+        Back();
+        return;
+    }
+
+    private void LoadNumberOfSaves_5B603()
+    {
+        X = 0x28;
+        A = 0x00;
+        _n = _z = A;
+        R[0x02] = A;
+        From(0xB60B); At_5B623(); if (_to != 0xB60B) return;
+        A = 0x28;
+        C = false;
+        Add(0x32);
+        X = A;
+        A = 0x06;
+        _n = _z = A;
+        R[0x02] = A;
+        From(0xB618); At_5B623(); if (_to != 0xB618) return;
+        A = 0x28;
+        C = false;
+        Add(0x64);
+        X = A;
+        A = 0x0C;
+        _n = _z = A;
+        R[0x02] = A;
+        At_5B623(); return;
+    }
+
+    private void At_5B623()
+    {
+        A = 0x00;
+        R[0x00] = A;
+        A = Read(0x6002 + X);
+        _n = _z = A;
+        From(0xB62C); At_5B8D2(); if (_to != 0xB62C) return;
+        X = R[0x02];
+        Write(0x7F79 + X, A);
+        A = Y;
+        Write(0x7F78 + X, A);
+        A = R[0x00];
+        _n = _z = A;
+        Write(0x7F77 + X, A);
+        Back();
+        return;
+    }
+
+    private void At_5B63C()
+    {
+        From(0xB63E); At_5B502(); if (_to != 0xB63E) return;
+        A = R[0x1A];
+        A &= 0x01;
+        if (A == 0) goto LB64C;
+        X = 0x00;
+        Y = 0x00;
+        _n = _z = Y;
+        From(0xB64B); At_5B663(); if (_to != 0xB64B) return;
+    LB64C:
+        A = R[0x1A];
+        A &= 0x02;
+        if (A == 0) goto LB659;
+        X = 0x0E;
+        Y = 0x06;
+        _n = _z = Y;
+        From(0xB658); At_5B663(); if (_to != 0xB658) return;
+    LB659:
+        A = R[0x1A];
+        A &= 0x04;
+        _n = _z = A;
+        if (A == 0) { At_5B677(); return; }
+        X = 0x1C;
+        Y = 0x0C;
+        _n = _z = Y;
+        At_5B663(); return;
+    }
+
+    private void At_5B663()
+    {
+        A = 0xF4;
+        _n = _z = A;
+        Write(0x7F3A + X, A);
+        Write(0x7F3E + X, A);
+        Write(0x7F42 + X, A);
+        Write(0x7F77 + Y, A);
+        Write(0x7F78 + Y, A);
+        Write(0x7F79 + Y, A);
+        At_5B677(); return;
+    }
+
+    private void At_5B677()
+    {
         Back();
         return;
     }
@@ -4953,6 +5914,79 @@ public sealed partial class Zelda2Code
         return;
     }
 
+    private void At_5B8D2()
+    {
+        Y = 0xD0;
+    LB8D4:
+        Y++;
+        C = true;
+        Sub(0xE8);
+        if (C) goto LB8DC;
+        R[0x00]--;
+    LB8DC:
+        R[0x00]--;
+        R[0x00]--;
+        R[0x00]--;
+        if (R[0x00] < 0x80) goto LB8D4;
+        C = false;
+        Add(0xE8);
+        if (!C) goto LB8EB;
+        R[0x00]++;
+    LB8EB:
+        R[0x00]++;
+        R[0x00]++;
+        R[0x00]++;
+        Y--;
+        R[0x01] = Y;
+        Y = 0xD0;
+    LB8F6:
+        Y++;
+        C = true;
+        Sub(0x64);
+        if (C) goto LB8F6;
+        R[0x00]--;
+        if (R[0x00] < 0x80) goto LB8F6;
+        AddOnly(0x64);
+        Y--;
+        R[0x00] = Y;
+        Y = 0xD0;
+    LB907:
+        Y++;
+        C = true;
+        Sub(0x0A);
+        if (C) goto LB907;
+        Add(0xDA);
+        Y--;
+        _n = _z = Y;
+        Back();
+        return;
+    }
+
+    private void At_5B911()
+    {
+        From(0xB913); At_5BA6C(); if (_to != 0xB913) return;
+    LB914:
+        A = Read(Word(0x00) + Y);
+        Write(0x0777 + Y, A);
+        Y--;
+        if (Y < 0x80) goto LB914;
+        Y++;
+    LB91D:
+        A = Read(Word(0x02) + Y);
+        _n = _z = A;
+        Write(Word(0x04) + Y, A);
+        From(0xB923); At_5BAB8(); if (_to != 0xB923) return;
+        A = R[0x06];
+        C = A >= 0xF5;
+        if (A != 0xF5) goto LB91D;
+        A = R[0x07];
+        C = A >= 0xBB;
+        _n = _z = (byte)(A - 0xBB);
+        if (A != 0xBB) goto LB91D;
+        Back();
+        return;
+    }
+
     private void At_5B960()
     {
         X = 0x02;
@@ -5113,6 +6147,11 @@ public sealed partial class Zelda2Code
         _n = _z = (byte)(A - 0xBB);
         if (A == 0xBB) { At_5BA13(); return; }
         if (A != 0xBB) goto LBA2B;
+        At_5BA40(); return;
+    }
+
+    private void At_5BA40()
+    {
         A = X;
         _n = _z = A;
         From(0xBA43); At_5BA6F(); if (_to != 0xBA43) return;
@@ -5361,6 +6400,8 @@ public sealed partial class Zelda2Code
             case 0xA610: At_5A610(); return true;
             case 0xA6A0: ResetMemory(); return true;
             case 0xA6D9: At_5A6D9(); return true;
+            case 0xA6E5: At_5A6E5(); return true;
+            case 0xA6F0: At_5A6F0(); return true;
             case 0xA70F: At_5A70F(); return true;
             case 0xA72E: At_5A72E(); return true;
             case 0xA737: At_5A737(); return true;
@@ -5368,17 +6409,42 @@ public sealed partial class Zelda2Code
             case 0xA7AB: At_5A7AB(); return true;
             case 0xA7C0: At_5A7C0(); return true;
             case 0xA8C1: At_5A8C1(); return true;
+            case 0xA8CF: AnimationOfStarsInTheSky_5A8CF(); return true;
+            case 0xA918: AnimationOfGlintsInWater_5A918(); return true;
             case 0xAB6D: At_5AB6D(); return true;
             case 0xABE5: At_5ABE5(); return true;
             case 0xABE9: At_5ABE9(); return true;
             case 0xABF7: CodeABF7_5ABF7(); return true;
             case 0xAC06: At_5AC06(); return true;
             case 0xAC07: At_5AC07(); return true;
+            case 0xAC31: At_5AC31(); return true;
+            case 0xAC73: At_5AC73(); return true;
+            case 0xACA8: At_5ACA8(); return true;
+            case 0xACFA: At_5ACFA(); return true;
+            case 0xAD5E: At_5AD5E(); return true;
+            case 0xAD7C: CodeAD7C_5AD7C(); return true;
             case 0xADE0: CodeADE0_5ADE0(); return true;
+            case 0xAE14: At_5AE14(); return true;
+            case 0xAE15: At_5AE15(); return true;
+            case 0xAE55: At_5AE55(); return true;
+            case 0xAEC1: At_5AEC1(); return true;
+            case 0xAEEE: At_5AEEE(); return true;
+            case 0xAF02: At_5AF02(); return true;
+            case 0xAF0F: At_5AF0F(); return true;
+            case 0xAF13: At_5AF13(); return true;
+            case 0xAF19: At_5AF19(); return true;
             case 0xAF1F: At_5AF1F(); return true;
+            case 0xAF2B: At_5AF2B(); return true;
+            case 0xAF34: At_5AF34(); return true;
+            case 0xB22D: At_5B22D(); return true;
+            case 0xB242: At_5B242(); return true;
             case 0xB24E: At_5B24E(); return true;
+            case 0xB261: LoadSavedGamesData_5B261(); return true;
+            case 0xB3CF: At_5B3CF(); return true;
             case 0xB3DF: At_5B3DF(); return true;
             case 0xB3F4: At_5B3F4(); return true;
+            case 0xB3FA: At_5B3FA(); return true;
+            case 0xB40A: At_5B40A(); return true;
             case 0xB412: At_5B412(); return true;
             case 0xB41D: At073BPlusEqual1AndRTS_5B41D(); return true;
             case 0xB425: At_5B425(); return true;
@@ -5386,11 +6452,22 @@ public sealed partial class Zelda2Code
             case 0xB529: DisplaySavedGamesNames_5B529(); return true;
             case 0xB574: At_5B574(); return true;
             case 0xB596: At_5B596(); return true;
+            case 0xB5B5: At_5B5B5(); return true;
+            case 0xB5D8: RelatedToAttackMagicLifeLevelsAndConvertNumbersT_5B5D8(); return true;
+            case 0xB5EA: At_5B5EA(); return true;
+            case 0xB603: LoadNumberOfSaves_5B603(); return true;
+            case 0xB623: At_5B623(); return true;
+            case 0xB63C: At_5B63C(); return true;
+            case 0xB663: At_5B663(); return true;
+            case 0xB677: At_5B677(); return true;
             case 0xB678: At_5B678(); return true;
+            case 0xB8D2: At_5B8D2(); return true;
+            case 0xB911: At_5B911(); return true;
             case 0xB960: At_5B960(); return true;
             case 0xB9CA: At_5B9CA(); return true;
             case 0xBA13: At_5BA13(); return true;
             case 0xBA18: At_5BA18(); return true;
+            case 0xBA40: At_5BA40(); return true;
             case 0xBA6C: At_5BA6C(); return true;
             case 0xBA6F: At_5BA6F(); return true;
             case 0xBAB8: At_5BAB8(); return true;
