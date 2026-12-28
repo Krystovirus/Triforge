@@ -4622,7 +4622,7 @@ internal sealed unsafe partial class World
             return;
         }
 
-        GlobalFunctions.DrawString("game over", 0x60, 0x90, 0);
+        GlobalFunctions.DrawString(Words.Say("game over"), 0x60, 0x90, 0);
     }
 
     public void GotoContinueQuestion()
@@ -4721,7 +4721,7 @@ internal sealed unsafe partial class World
                 pal = (Game.FrameCounter / 4) & 1;
             }
 
-            GlobalFunctions.DrawString(options[i], 0x50, y, (Palette)pal);
+            GlobalFunctions.DrawString(Words.Say(options[i]), 0x50, y, (Palette)pal);
         }
 
         y = 0x50 + ((int)_state.Continue.SelectedIndex * 24);

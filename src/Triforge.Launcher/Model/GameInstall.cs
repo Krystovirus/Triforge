@@ -79,7 +79,7 @@ public static class GameInstall
     /// </summary>
     public static bool FilmTitle(GameData.Entry e, Action<double> progress, Func<bool> wanted = null)
     {
-        if (Folder == null || !GameSystem.Current.FilmsTitles || File.Exists(e.TitleClipPath))
+        if (e.IsNes || Folder == null || !GameSystem.Current.FilmsTitles || File.Exists(e.TitleClipPath))
             return File.Exists(e.TitleClipPath);
         string work = Path.Combine(ProfileStore.LauncherFolder, "title-clip");
         var psi = new ProcessStartInfo(Path.Combine(Folder, ExeName))

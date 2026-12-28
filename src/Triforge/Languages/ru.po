@@ -204,8 +204,8 @@ msgid "Drop your ROM here"
 msgstr "Перетащите сюда ваш ROM"
 
 #. the launcher
-msgid ".sfc or .smc"
-msgstr ".sfc или .smc"
+msgid ".sfc, .smc or .nes"
+msgstr ".sfc, .smc или .nes"
 
 #. the launcher
 msgid "Choose the file…"
@@ -252,8 +252,8 @@ msgid "✓ Added: {0}"
 msgstr "✓ Добавлено: {0}"
 
 #. the launcher
-msgid "This file is not a ROM of A Link to the Past."
-msgstr "Этот файл не похож на ROM игры A Link to the Past."
+msgid "This file is not a ROM of a game Triforge plays."
+msgstr "Этот файл не похож на ROM игры, которую запускает Triforge."
 
 #. the launcher
 msgid "Which game?"
@@ -560,8 +560,8 @@ msgid "Game data"
 msgstr "Данные игры"
 
 #. the launcher
-msgid "Game data is the game itself as Triforge plays it, made from your own ROM of A Link to the Past. Each profile plays one."
-msgstr "Данные игры — это сама игра в том виде, в каком её запускает Triforge. Они создаются из вашего ROM A Link to the Past. Каждый профиль использует одни данные."
+msgid "Game data is the game itself as Triforge plays it, made from your own ROM. Each profile plays one."
+msgstr "Данные игры — это сама игра в том виде, в каком её запускает Triforge. Они создаются из вашего ROM. Каждый профиль использует одни данные."
 
 #. the launcher
 msgid "Add a shared game…"
@@ -2556,8 +2556,8 @@ msgid "Remove from this phone…"
 msgstr "Удалить с этого телефона…"
 
 #. the launcher
-msgid "The game itself, made from your own ROM of A Link to the Past. Each profile plays one."
-msgstr "Сама игра, созданная из вашего ROM A Link to the Past. Каждый профиль использует одни данные."
+msgid "The game itself, made from your own ROM. Each profile plays one."
+msgstr "Сама игра, созданная из вашего ROM. Каждый профиль использует одни данные."
 
 #. the launcher
 msgid "A shared game (.tfgame) is made by someone with the GD Editor: it is played with your own ROM."
@@ -2714,6 +2714,14 @@ msgstr "Не удалось создать данные игры из вашег
 #. the launcher
 msgid "This file is empty: it holds no game."
 msgstr "Этот файл пуст: в нём нет игры."
+
+#. the launcher
+msgid "This is {0} ({1}). Triforge cannot play this version yet."
+msgstr "Это {0} ({1}). Triforge пока не умеет запускать эту версию."
+
+#. the launcher
+msgid "This NES ROM is not one Triforge knows. It needs an unmodified The Legend of Zelda."
+msgstr "Triforge не знает этот ROM для NES. Нужна неизменённая The Legend of Zelda."
 
 #. the launcher
 msgid "This ROM is not one Triforge knows. It needs an unmodified A Link to the Past: {0}."
@@ -2904,12 +2912,12 @@ msgid "The new version could not be put in place: another program may be using T
 msgstr "Новую версию не удалось установить: возможно, файлы Triforge занимает другая программа."
 
 #. the launcher
-msgid "Your A Link to the Past ROM"
-msgstr "Ваш ROM A Link to the Past"
+msgid "Your ROM"
+msgstr "Ваш ROM"
 
 #. the launcher
-msgid "SNES ROM"
-msgstr "ROM для SNES"
+msgid "SNES or NES ROM"
+msgstr "ROM для SNES или NES"
 
 #. the launcher
 msgid "A game shared with the GD Editor"

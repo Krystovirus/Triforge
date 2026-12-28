@@ -49,14 +49,11 @@ internal sealed class ProfileSelectMenu : Menu
     private int _page = 0;
     private int _pageCount = 0;
     private string _pageString = "";
-    private readonly string _menuStr = "press alt for menu";
 
     public ProfileSelectMenu(Game game, List<PlayerProfile> profiles, int page = 0)
     {
         _game = game;
         _profiles = profiles;
-
-        _menuStr = GetCentered(_menuStr);
 
         for (var i = 0; i < _palettes.Length; i++)
         {
@@ -81,7 +78,7 @@ internal sealed class ProfileSelectMenu : Menu
         var page = _page + direction;
         _pageCount = _profiles.Count / SaveFolder.MaxProfiles + 1;
         _page = (int)((uint)page % _pageCount);
-        _pageString = GetCentered($"< Page {_page + 1}/{_pageCount} >");
+        _pageString = GetCentered($"- {Words.Say("page")} {_page + 1} -");
 
         if (!_profiles.GetProfile(_page, _selectedIndex).IsActive())
         {
@@ -136,13 +133,13 @@ internal sealed class ProfileSelectMenu : Menu
         GlobalFunctions.DrawBox(_mainBox);
 
         // JOE: TODO: Use normal strings.
-        GlobalFunctions.DrawString("- s e l e c t -", 0x40, 0x28, 0);
-        GlobalFunctions.DrawString(_pageString, _mainBox.X, _mainBox.Bottom + 4, 0);
-        GlobalFunctions.DrawString(_menuStr, _mainBox.X, _mainBox.Bottom + 16, 0);
-        GlobalFunctions.DrawString(" name ", 0x50, 0x40, 0);
-        GlobalFunctions.DrawString(" life ", 0x98, 0x40, 0);
-        GlobalFunctions.DrawString("register your name", 0x30, 0xA8, 0);
-        GlobalFunctions.DrawString("elimination mode", 0x30, 0xB8, 0);
+        GlobalFunctions.DrawString(Words.Say("- s e l e c t -"), 0x40, 0x28, 0);
+        if (_pageCount > 1)
+            GlobalFunctions.DrawString(_pageString, _mainBox.X, _mainBox.Bottom + 4, 0);
+        GlobalFunctions.DrawString(Words.Say(" name "), 0x50, 0x40, 0);
+        GlobalFunctions.DrawString(Words.Say(" life "), 0x98, 0x40, 0);
+        GlobalFunctions.DrawString(Words.Say("register your name"), 0x30, 0xA8, 0);
+        GlobalFunctions.DrawString(Words.Say("elimination mode"), 0x30, 0xB8, 0);
 
         var y = 0x58;
         for (var i = 0; i < 3; i++)
@@ -256,8 +253,8 @@ internal sealed class EliminateMenu : Menu
         Graphics.Clear(Colours.Black);
 
         const char hor = (char)StringChar.BoxHorizontal;
-        GlobalFunctions.DrawString($"{hor}{hor}{hor}Elimination  Mode{hor}{hor}{hor}", 0x20, 0x18, 0);
-        GlobalFunctions.DrawString("Elimination End", 0x50, 0x78, 0);
+        GlobalFunctions.DrawString($"{hor}{hor}{hor}{Words.Say("Elimination  Mode")}{hor}{hor}{hor}", 0x20, 0x18, 0);
+        GlobalFunctions.DrawString(Words.Say("Elimination End"), 0x50, 0x78, 0);
 
         var y = 0x30;
         for (var i = 0; i < 3; i++)
@@ -287,24 +284,11 @@ internal sealed class EliminateMenu : Menu
 
 internal sealed class RegisterMenu : Menu
 {
-    private const string Quest2Name = "zelda";
+    private const string Quest2Name = "zelda", Quest2RussianName = "зельда";
     private const string RegisterEndStr = "Press Start To Register";
 
     private const string CharSetStrBlank = "                     ";
-    private const string CharSetStr0 = "A B C D E F G H I J K";
-    private const string CharSetStr1 = "L M N O P Q R S T U V";
-    private const string CharSetStr2 = "W X Y Z - . , ! ' & .";
-    private const string CharSetStr3 = "0 1 2 3 4 5 6 7 8 9  ";
-
-    private static readonly ImmutableArray<string> _charSetStrs = [
-        CharSetStr0,
-        CharSetStrBlank,
-        CharSetStr1,
-        CharSetStrBlank,
-        CharSetStr2,
-        CharSetStrBlank,
-        CharSetStr3,
-    ];
+    private static readonly ImmutableArray<string> _charSetStrs = [.. Words.Letters.SelectMany(row => new[] { row, CharSetStrBlank }).SkipLast(1)];
 
     private readonly Game _game;
     private readonly List<PlayerProfile> _profiles;
@@ -322,24 +306,13 @@ internal sealed class RegisterMenu : Menu
         _profile.Initialize();
     }
 
-    private void MoveNextNamePosition()
-    {
-        _namePos++;
-        if (_namePos >= PlayerProfile.MaxNameLength)
-        {
-            _namePos = 0;
-        }
-    }
-
     private void AddCharToName(char ch)
     {
-        if (_profile.Name == null)
-        {
-            _profile.Name = "";
-            _profile.Hearts = PlayerProfile.DefaultHearts;
-        }
+        _profile.Name ??= "";
+        if (_profile.Name.Length >= PlayerProfile.MaxNameLength)
+            return;
         _profile.Name += ch;
-        MoveNextNamePosition();
+        _namePos = Math.Min(_profile.Name.Length, PlayerProfile.MaxNameLength - 1);
     }
 
     private char GetSelectedChar()
@@ -349,7 +322,7 @@ internal sealed class RegisterMenu : Menu
 
     private void MoveCharSetCursorH(int dir)
     {
-        var fullSize = CharSetStr0.Length * _charSetStrs.Length;
+        var fullSize = CharSetStrBlank.Length * _charSetStrs.Length;
 
         for (var i = 0; i < fullSize; i++)
         {
@@ -357,10 +330,10 @@ internal sealed class RegisterMenu : Menu
 
             if (_charPosCol < 0)
             {
-                _charPosCol = CharSetStr0.Length - 1;
+                _charPosCol = CharSetStrBlank.Length - 1;
                 MoveCharSetCursorV(-1, false);
             }
-            else if (_charPosCol >= CharSetStr0.Length)
+            else if (_charPosCol >= CharSetStrBlank.Length)
             {
                 _charPosCol = 0;
                 MoveCharSetCursorV(1, false);
@@ -391,15 +364,14 @@ internal sealed class RegisterMenu : Menu
 
     private void CommitFiles()
     {
+        if (string.IsNullOrWhiteSpace(_profile.Name))
+            _profile.Name = Words.Say("link");
         _profiles.Add(_profile);
-        // JOE: TODO: Move to be profile method.
-        if (_profile.Name.IEquals(Quest2Name))
+        if (_profile.Name.IEquals(Quest2Name) || _profile.Name.IEquals(Quest2RussianName))
         {
             _profile.Quest = 1;
         }
 
-        _profile.Name = _profile.Name ?? throw new Exception("name missing."); // JOE: TODO: Uhhh :)
-        _profile.Quest = _profile.Quest;
         SaveFolder.SaveProfiles();
     }
 
@@ -409,6 +381,7 @@ internal sealed class RegisterMenu : Menu
         {
             CommitFiles();
             _game.World.GotoFileMenu(_profiles);
+            return;
         }
 
         if (_game.Input.IsButtonPressing(GameButton.A))
@@ -418,8 +391,15 @@ internal sealed class RegisterMenu : Menu
         }
         else if (_game.Input.IsButtonPressing(GameButton.B))
         {
-            // JOE: I hate this :)
-            // MoveNextNamePosition();
+            // the last letter taken back; with none, no new game after all
+            if (string.IsNullOrEmpty(_profile.Name))
+            {
+                _game.World.GotoFileMenu(_profiles);
+                return;
+            }
+            _profile.Name = _profile.Name[..^1];
+            _namePos = _profile.Name.Length;
+            _game.Sound.PlayEffect(SoundEffect.Cursor);
         }
         else if (_game.Input.IsButtonPressing(GameButton.Right))
         {
@@ -465,7 +445,7 @@ internal sealed class RegisterMenu : Menu
         }
 
         GlobalFunctions.DrawBox(0x28, 0x80, 0xB8, 0x48);
-        GlobalFunctions.DrawString(RegisterEndStr, 0x28, 0x78, 0);
+        GlobalFunctions.DrawString(Words.Say(RegisterEndStr), 0x28, 0x78, 0);
 
         y = 0x88;
         for (var i = 0; i < _charSetStrs.Length; i++, y += 8)

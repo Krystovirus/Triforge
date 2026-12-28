@@ -16,7 +16,7 @@ public enum ZeldaGameId
 }
 
 /// <summary>A version of one of the two NES games, known by its cartridge's CRC-32 (the file without its 16-byte header).</summary>
-public sealed record NesVersion(uint Crc32, ZeldaGameId Game, string Language, string Label);
+public sealed record NesVersion(uint Crc32, ZeldaGameId Game, string Language, string Label, bool Playable = false);
 
 /// <summary>
 /// An NES ROM file (.nes): its iNES header taken away, so that a file with another header is still the same cartridge.
@@ -28,9 +28,9 @@ public sealed class NesRom
     /// <summary>The cartridges known by name.</summary>
     public static readonly IReadOnlyList<NesVersion> Known = new NesVersion[]
     {
-        new(0x3FE272FB, ZeldaGameId.Zelda1, "us", "USA"),
+        new(0x3FE272FB, ZeldaGameId.Zelda1, "us", "USA", Playable: true),
         new(0xEAF7ED72, ZeldaGameId.Zelda1, "us", "USA, Rev 1"),
-        new(0xC452304E, ZeldaGameId.Zelda1, "ru", "Russian translation"),
+        new(0xC452304E, ZeldaGameId.Zelda1, "ru", "Russian translation", Playable: true),
         new(0xBA322865, ZeldaGameId.Zelda2, "us", "USA"),
     };
 

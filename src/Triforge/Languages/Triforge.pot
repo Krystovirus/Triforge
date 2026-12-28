@@ -204,7 +204,7 @@ msgid "Drop your ROM here"
 msgstr ""
 
 #. the launcher
-msgid ".sfc or .smc"
+msgid ".sfc, .smc or .nes"
 msgstr ""
 
 #. the launcher
@@ -252,7 +252,7 @@ msgid "✓ Added: {0}"
 msgstr ""
 
 #. the launcher
-msgid "This file is not a ROM of A Link to the Past."
+msgid "This file is not a ROM of a game Triforge plays."
 msgstr ""
 
 #. the launcher
@@ -556,7 +556,7 @@ msgid "Game data"
 msgstr ""
 
 #. the launcher
-msgid "Game data is the game itself as Triforge plays it, made from your own ROM of A Link to the Past. Each profile plays one."
+msgid "Game data is the game itself as Triforge plays it, made from your own ROM. Each profile plays one."
 msgstr ""
 
 #. the launcher
@@ -2552,7 +2552,7 @@ msgid "Remove from this phone…"
 msgstr ""
 
 #. the launcher
-msgid "The game itself, made from your own ROM of A Link to the Past. Each profile plays one."
+msgid "The game itself, made from your own ROM. Each profile plays one."
 msgstr ""
 
 #. the launcher
@@ -2709,6 +2709,14 @@ msgstr ""
 
 #. the launcher
 msgid "This file is empty: it holds no game."
+msgstr ""
+
+#. the launcher
+msgid "This is {0} ({1}). Triforge cannot play this version yet."
+msgstr ""
+
+#. the launcher
+msgid "This NES ROM is not one Triforge knows. It needs an unmodified The Legend of Zelda."
 msgstr ""
 
 #. the launcher
@@ -2900,11 +2908,11 @@ msgid "The new version could not be put in place: another program may be using T
 msgstr ""
 
 #. the launcher
-msgid "Your A Link to the Past ROM"
+msgid "Your ROM"
 msgstr ""
 
 #. the launcher
-msgid "SNES ROM"
+msgid "SNES or NES ROM"
 msgstr ""
 
 #. the launcher

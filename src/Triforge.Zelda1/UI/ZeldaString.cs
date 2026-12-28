@@ -16,7 +16,7 @@ internal static class ZeldaString
     public static IEnumerable<int> EnumerateText(IEnumerable<char> text) => text.Select(ByteFromChar);
 
     // The top bit is used to indicate we should pass the rest of the bytes through untouched.
-    public static int ByteFromChar(char c) => c switch {
+    public static int ByteFromChar(char c) => Words.Tile(c) ?? c switch {
         >= (char)0x80 => (byte)(c & ~0x80),
         ' ' => 0x24,
         ',' => 0x28,

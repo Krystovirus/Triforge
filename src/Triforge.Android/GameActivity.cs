@@ -21,7 +21,7 @@ public sealed class GameActivity : AndroidGameActivity
 {
     public const string Arguments = "args";
 
-    private TriforgeEngine _engine;
+    private Microsoft.Xna.Framework.Game _engine;
     private SecondDisplay _second;
     private KeptSurface _surface;
 
@@ -43,7 +43,8 @@ public sealed class GameActivity : AndroidGameActivity
                 return;
             }
             TriforgeEngine.Ended = () => RunOnUiThread(Finish);
-            _engine = new TriforgeEngine();
+            // (a profile whose ROM is an NES game's: that game's engine)
+            _engine = Host.Classic.ClassicStart.Is(ZeldaGame.GameFolders.AssetsFile) ? new Host.Classic.ClassicEngine() : new TriforgeEngine();
             _engine.Content = new EsContent(_engine.Services, _engine.Content.RootDirectory);
             Presentation.Hd.ShaderFx.Prepared = EsContent.ForPhones;   // (the mods' shaders too)
             var view = (View)_engine.Services.GetService(typeof(View));
@@ -262,7 +263,11 @@ public sealed class GameActivity : AndroidGameActivity
     protected override void OnPause()
     {
         _surface?.Watch(false);
-        try { _engine?.SaveNow(); }
+        try
+        {
+            (_engine as TriforgeEngine)?.SaveNow();
+            (_engine as Host.Classic.ClassicEngine)?.SaveNow();
+        }
         catch (Exception ex) { TriforgeApp.Note(ex); }
         base.OnPause();
     }

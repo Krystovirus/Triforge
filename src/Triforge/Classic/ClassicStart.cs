@@ -26,9 +26,9 @@ public static class ClassicStart
     internal static IClassicGame Make(string file, string saves, int soundRate)
     {
         var rom = new NesRom(File.ReadAllBytes(file));
-        return rom.Version?.Game switch
+        return (rom.Version is { Playable: true } v ? v.Game : ZeldaGameId.LinkToThePast) switch
         {
-            ZeldaGameId.Zelda1 => new Zelda1Game(rom.Prg, saves, soundRate),
+            ZeldaGameId.Zelda1 => new Zelda1Game(rom.Prg, rom.Version.Language, saves, soundRate),
             _ => throw new InvalidDataException("This NES ROM is not one Triforge plays."),
         };
     }

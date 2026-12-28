@@ -11,10 +11,12 @@ public sealed class Zelda1Game : IClassicGame
     private readonly ClassicPicture _own = new();
 
     /// <param name="prg">the cartridge's program (NesRom.Prg), of a version Triforge plays</param>
+    /// <param name="language">the language of its letters (NesVersion.Language)</param>
     /// <param name="saves">the folder of the game files (null: nothing kept)</param>
     /// <param name="soundRate">samples a second (0: no sound)</param>
-    public Zelda1Game(byte[] prg, string? saves, int soundRate)
+    public Zelda1Game(byte[] prg, string language, string? saves, int soundRate)
     {
+        UI.Words.Use(language);
         SaveFolder.Use(saves);
         Asset.Load(prg);
         Graphics.Picture = _own;

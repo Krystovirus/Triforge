@@ -383,7 +383,7 @@ function phVersions() {
 function phData() {
   const rows = S.data.roms.map(r => `<div class="m-line" role="button" tabindex="0" data-act="dataMore" data-r="${esc(r.sha1)}">${flag(r.language)}<span class="tx"><b>${esc(r.name)}</b>
       <small>${txt(dataKind(r))} · ${esc(langName(r.language))} · ${size(r.bytes)}</small><small>${r.usedBy.length ? `Played by ${r.usedBy.map(esc).join(', ')}` : 'In no profile'}</small></span><span class="mr">${PI.more}</span></div>`).join('');
-  return phPage('Game data', `<p class="muted m-say">The game itself, made from your own ROM of A Link to the Past. Each profile plays one.</p><div class="m-lines">${rows}</div>
+  return phPage('Game data', `<p class="muted m-say">The game itself, made from your own ROM. Each profile plays one.</p><div class="m-lines">${rows}</div>
     <button class="btn gold wide" data-act="dataAdd">${PI.plus} Add game data</button><button class="btn wide" data-act="dataShared">Add a shared game…</button>
     <p class="muted m-say">A shared game (.tfgame) is made by someone with the GD Editor: it is played with your own ROM.</p>`);
 }

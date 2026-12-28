@@ -62,17 +62,6 @@ internal sealed class SubmenuType
     ];
 
     private static readonly ImmutableArray<TileInst> _uiTiles = [
-        // INVENTORY
-        new(0x12, 0x20, 0x10, 1),
-        new(0x17, 0x28, 0x10, 1),
-        new(0x1F, 0x30, 0x10, 1),
-        new(0x0E, 0x38, 0x10, 1),
-        new(0x17, 0x40, 0x10, 1),
-        new(0x1D, 0x48, 0x10, 1),
-        new(0x18, 0x50, 0x10, 1),
-        new(0x1B, 0x58, 0x10, 1),
-        new(0x22, 0x60, 0x10, 1),
-
         // Item B Box
         new(0x69, 0x38, 0x20, 0),
         new(0x6A, 0x40, 0x20, 0),
@@ -86,29 +75,6 @@ internal sealed class SubmenuType
         new(0x6A, 0x40, 0x38, 0),
         new(0x6A, 0x48, 0x38, 0),
         new(0x6D, 0x50, 0x38, 0),
-
-        // USE B BUTTON FOR THIS
-        new(0x1E, 0x10, 0x40, 0),
-        new(0x1C, 0x18, 0x40, 0),
-        new(0x0E, 0x20, 0x40, 0),
-
-        new(0x0B, 0x30, 0x40, 0),
-
-        new(0x0B, 0x40, 0x40, 0),
-        new(0x1E, 0x48, 0x40, 0),
-        new(0x1D, 0x50, 0x40, 0),
-        new(0x1D, 0x58, 0x40, 0),
-        new(0x18, 0x60, 0x40, 0),
-        new(0x17, 0x68, 0x40, 0),
-
-        new(0x0F, 0x20, 0x48, 0),
-        new(0x18, 0x28, 0x48, 0),
-        new(0x1B, 0x30, 0x48, 0),
-
-        new(0x1D, 0x40, 0x48, 0),
-        new(0x11, 0x48, 0x48, 0),
-        new(0x12, 0x50, 0x48, 0),
-        new(0x1C, 0x58, 0x48, 0),
 
         // Inventory Box
         new(0x69, 0x78, 0x20, 0),
@@ -386,6 +352,9 @@ internal sealed class SubmenuType
         {
             GlobalFunctions.DrawChar(tileInst.Id, tileInst.X, tileInst.Y + top, tileInst.Palette);
         }
+        GlobalFunctions.DrawString(Words.Say("inventory"), 0x20, 0x10 + top, (Palette)1);
+        GlobalFunctions.DrawString(Words.Say("use b button"), 0x10, 0x40 + top, 0);
+        GlobalFunctions.DrawString(Words.Say("for this"), 0x20, 0x48 + top, 0);
     }
 
     private void DrawActiveInventory(int top)
@@ -471,8 +440,6 @@ internal sealed class SubmenuType
         new(0x80, 0x80, [[0x24, 0x24], [0x24, 0x24]], [[0x24, 0xE7], [0xE7, 0xF5]])
     ];
 
-    private static readonly ImmutableArray<byte> _triforce = [0x1D, 0x1B, 0x12, 0x0F, 0x18, 0x1B, 0x0C, 0x0E];
-
     private void DrawTriforce(int top)
     {
         GlobalFunctions.DrawChar(0xED, 0x78, 0x68 + top, Palette.RedBgPalette);
@@ -489,7 +456,7 @@ internal sealed class SubmenuType
         GlobalFunctions.DrawChar(0xF0, 0xA0, 0x90 + top, Palette.RedBgPalette);
         GlobalFunctions.DrawChar(0xEC, 0xA8, 0x90 + top, Palette.RedBgPalette);
 
-        GlobalFunctions.DrawString(_triforce.AsSpan(), 0x60, 0xA0 + top, Palette.RedBgPalette);
+        GlobalFunctions.DrawString(Words.Say("triforce"), 0x60, 0xA0 + top, Palette.RedBgPalette);
 
         var x = 0x60;
         for (var i = 0; i < 8; i++, x += 8)
@@ -536,8 +503,8 @@ internal sealed class SubmenuType
 
     private unsafe void DrawMap(int top)
     {
-        GlobalFunctions.DrawString("map", 0x28, 0x58 + top, (Palette)1);
-        GlobalFunctions.DrawString("compass", 0x18, 0x80 + top, (Palette)1);
+        GlobalFunctions.DrawString(Words.Say("map"), 0x28, 0x58 + top, (Palette)1);
+        GlobalFunctions.DrawString(Words.Say("compass"), 0x18, 0x80 + top, (Palette)1);
         GlobalFunctions.DrawString(_topMapLine.AsSpan(), 0x60, 0x50 + top, (Palette)1);
         GlobalFunctions.DrawString(_bottomMapLine.AsSpan(), 0x60, 0x98 + top, (Palette)1);
 

@@ -225,7 +225,7 @@ internal sealed class Bridge
             // ------------------------------------------------------------ a profile's ROM (GameData)
             case "rom.pick":
             {
-                return Chosen(_window.OpenFiles(Language.Say("Your A Link to the Past ROM"), false, (Language.Say("SNES ROM"), new[] { "*.sfc", "*.smc" })));
+                return Chosen(_window.OpenFiles(Language.Say("Your ROM"), false, (Language.Say("SNES or NES ROM"), new[] { "*.sfc", "*.smc", "*.nes" })));
             }
             case "rom.add":
             {
@@ -236,7 +236,7 @@ internal sealed class Bridge
             {
                 byte[] bytes = Str(a, "file") is { Length: > 0 } ? File.ReadAllBytes(ChosenFile(a, MaxRom, s_romExtensions)) : FromBase64(Str(a, "data"));
                 var (name, label, language) = GameData.Recognise(bytes);
-                return new { name, label, language };
+                return new { name, label, language, game = GameData.GameOf(bytes) };
             }
             case "rom.drop":
             {
@@ -805,7 +805,7 @@ internal sealed class Bridge
     {
         // (a ROM is 1 MB, 2 at most with a header: nothing bigger is even decoded)
         if (data != null && data.Length > MaxRom * 4 / 3 + 16)
-            throw new InvalidDataException("This file is not a ROM of A Link to the Past.");
+            throw new InvalidDataException("This file is not a ROM of a game Triforge plays.");
         try { return Convert.FromBase64String(data ?? ""); }
         catch (FormatException) { throw new InvalidDataException("This file could not be read."); }
     }

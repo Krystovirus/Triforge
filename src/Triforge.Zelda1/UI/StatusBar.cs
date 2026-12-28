@@ -74,14 +74,6 @@ internal sealed class StatusBar
         new(0x6E, 120+24, 48, 0),
         new(0x6A, 128+24, 48, 0),
         new(0x6D, 136+24, 48, 0),
-
-        // -LIFE-
-        new(0x62, 184, 24, 1),
-        new(0x15, 192, 24, 1),
-        new(0x12, 200, 24, 1),
-        new(0x0F, 208, 24, 1),
-        new(0x0E, 216, 24, 1),
-        new(0x62, 224, 24, 1),
     ];
 
     private readonly World _world;
@@ -113,11 +105,10 @@ internal sealed class StatusBar
             DrawTile(tileInst.Id, tileInst.X, tileInst.Y + baseY, tileInst.Palette);
         }
 
+        GlobalFunctions.DrawString(Words.Say("-life-"), HeartsX, 24 + baseY, (Palette)1);
         DrawMiniMap(baseY);
         DrawItems(baseY);
     }
-
-    private static readonly byte[] _levelStr = [0x15, 0x0E, 0x1F, 0x0E, 0x15, 0x62, 0];
 
     private void DrawMiniMap(int baseY)
     {
@@ -139,8 +130,7 @@ internal sealed class StatusBar
         {
             var levelInfo = _world.GetLevelInfo();
 
-            _levelStr[6] = levelInfo.LevelNumber;
-            GlobalFunctions.DrawString(_levelStr, LevelNameX, baseY + LevelNameY, 0);
+            GlobalFunctions.DrawString(Words.Say("level-") + levelInfo.LevelNumber, LevelNameX, baseY + LevelNameY, 0);
             DrawUWMiniMap(baseY);
 
             col = (col + levelInfo.DrawnMapOffset) & 0x0F;
