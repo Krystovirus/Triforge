@@ -27,19 +27,32 @@ A Link to the Past's path is not touched. Its engine, its API and its mods share
 | | A Link to the Past | The Legend of Zelda | Zelda II |
 | --- | --- | --- | --- |
 | Profiles, saves, backups, languages, controls | yes | yes | yes |
-| Wide screen | yes | the neighbouring screens outside; dungeons keep their walls | the level goes on to both sides |
+| Wide screen | yes | the neighbouring screens outside; dungeons keep their walls | the level goes on to both sides, with the enemies there; the whole map |
 | Second screen, touch | yes | map, items | map, spells, levels |
-| Third tab of the second screen: the Start menu, the achievements | yes | yes, 40 achievements of its own | with the game |
+| Third tab of the second screen: the Start menu, the achievements | yes | yes, 40 achievements of its own | yes, 34 of its own |
 | Filters, speed | yes | yes | yes |
+| HD water, light, cloud shadows, contact shadows | yes | yes, over a land painted anew | yes, over a map and places painted anew |
 | Save states, rewind | yes | not yet | not yet |
-| Mods, GD Editor, Randomizer, HD effects, multiplayer | yes | no: written for A Link to the Past's memory | no |
+| Mods, GD Editor, Randomizer, multiplayer | yes | no: written for A Link to the Past's memory | no |
+
+## The new pictures
+
+*Options, HD effects, Original pictures* puts the pictures of 1986 and 1987 back. Without it nothing of the logic changes, only what is drawn:
+
+- Where a cliff, a wood, water or a stone is comes from the cartridge's own maps; how it looks is painted by the program (`Triforge.Classic/Paint.cs`,
+  `Zelda1/Art/LandArt.cs`, `Zelda2/Art/`). No picture is in the repository. Each place is painted once, those around it beside the game.
+- The original's own tiles and sprites get their light, a grain and an outline (`ClassicPicture.Finish`).
+- A game says what is water, what burns, where feet stand (`ClassicScene`); `ClassicHd` gives that to the shaders of A Link to the Past, unchanged.
+
+## Zelda II's checks
+
+`Zelda2Code.Bank*.cs` was played beside the original program, by random buttons, all of its memory, its screen and its save compared after each
+frame: 100 games of 9000 frames, no difference. The great palace was not reached by them.
 
 ## Order
 
-1. The launcher knows the three games. *(done for the first two; Zelda II's ROM is named, not played)*
+1. The launcher knows the three games. *(done)*
 2. The Legend of Zelda plays: picture, sound, controls, saves. *(done; its title screen and its story are still to make)*
 3. Its wide screen, its second screen, its menus. *(done)*
-4. Zelda II. Its logic is C# (`tools/zelda2/translate.py` makes `Triforge.Zelda2/Code/Zelda2Code.Bank*.cs` from the disassembly's text) and it
-   builds; its picture, its sound and its memory are written by hand beside it. *Not run yet*: next it is played against a cartridge, compared
-   frame by frame with the original program, then given its wide screen, its panel, its Start page and its achievements. Nothing uses it so far.
+4. Zelda II, the same. *(done)*
 5. The three checked on Windows, Linux and Android, and the change proposed.
