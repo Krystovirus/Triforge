@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The mod loading screen's text (Segoe UI, Latin letters with accents). -->
+<!-- The mod loading screen's text (Segoe UI, Latin letters with accents, Cyrillic). -->
 <XnaContent xmlns:Graphics="Microsoft.Xna.Framework.Content.Pipeline.Graphics">
   <Asset Type="Graphics:FontDescription">
     <FontName>Inter.ttf</FontName>
@@ -12,9 +12,12 @@
       <CharacterRegion><Start>&#32;</Start><End>&#126;</End></CharacterRegion>
       <CharacterRegion><Start>&#160;</Start><End>&#383;</End></CharacterRegion>
       <CharacterRegion><Start>&#536;</Start><End>&#539;</End></CharacterRegion>
+      <CharacterRegion><Start>&#1024;</Start><End>&#1119;</End></CharacterRegion>
+      <CharacterRegion><Start>&#1168;</Start><End>&#1169;</End></CharacterRegion>
       <CharacterRegion><Start>&#8211;</Start><End>&#8222;</End></CharacterRegion>
       <CharacterRegion><Start>&#8226;</Start><End>&#8226;</End></CharacterRegion>
       <CharacterRegion><Start>&#8230;</Start><End>&#8230;</End></CharacterRegion>
+      <CharacterRegion><Start>&#8470;</Start><End>&#8470;</End></CharacterRegion>
       <CharacterRegion><Start>&#8592;</Start><End>&#8595;</End></CharacterRegion>
       <CharacterRegion><Start>&#8249;</Start><End>&#8250;</End></CharacterRegion>
       <CharacterRegion><Start>&#9670;</Start><End>&#9670;</End></CharacterRegion>

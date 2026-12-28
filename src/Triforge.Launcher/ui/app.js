@@ -1339,7 +1339,7 @@ const systemCalm = window.matchMedia ? window.matchMedia('(prefers-reduced-motio
 // the language spoken, by its own name; those there are, English first
 const languages = () => [{ code: 'en', name: 'English' }, ...S.lang.choices];
 const languageName = () => languages().find(l => l.code === S.lang.code)?.name || 'English';
-function speak(l) { S.lang = l; Lang.speak(l.words.length ? l : null); }
+function speak(l) { S.lang = l; Lang.speak(l.words.length ? l : null); if (l.words.some(w => /[\u0400-\u04ff]/.test(w[1]))) cyrillicTitles(); }
 async function setLanguage(what, args) { const l = await run(what, args); if (l) { speak(l); S.keepScroll = true; render(); } }
 function applyLauncher() { document.body.classList.toggle('calm', systemCalm.matches || !!(S.data && S.data.launcher && S.data.launcher.reduceMotion)); }
 if (systemCalm.addEventListener) systemCalm.addEventListener('change', applyLauncher);
@@ -2085,6 +2085,18 @@ async function loadAssets() {
       document.fonts.add(await face.load());
     } catch (e) { /* the page still works with the system's font */ }
   }));
+}
+
+// The titles' font has no Cyrillic letters: those of the nearest one take their place in it, asked for once a language needs them.
+let cyrillicAsked = false;
+async function cyrillicTitles() {
+  if (cyrillicAsked || !(window.external && typeof window.external.sendMessage === 'function')) return;
+  cyrillicAsked = true;
+  try {
+    const font = await Bridge.call('asset', { name: 'fonts/Vollkorn-Bold.ttf' });
+    const face = new FontFace('Fraunces', fromBase64(font.base64).buffer, { weight: '100 1000', unicodeRange: 'U+0400-04FF' });
+    document.fonts.add(await face.load());
+  } catch (e) { cyrillicAsked = false; }
 }
 
 // Every picture of a part of the page decoded and every clip able to play, or a few seconds at most.

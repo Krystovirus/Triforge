@@ -295,8 +295,9 @@ the mods' texts, the GD Editor, the news, the logs and what the team reads in a 
 - The page is translated as it is drawn (`Lang` in `ui/app.js`: a watcher over the texts and names that appear), so its code stays in English.
 - The language: the player's choice (Settings, Language; `LauncherSettings.Language`), else the system's when there is a file for it
   ("pt-BR", else "pt", else another "pt-..."). A `.po` dropped on the window is kept in `LauncherData/Languages` and chosen: it goes
-  before the delivered one of the same code. The game is given the file (`--language`); its font has Europe's Latin letters
-  (`Content/Fonts/*.spritefont`), no other alphabet.
+  before the delivered one of the same code. The game is given the file (`--language`); its fonts have Europe's Latin letters
+  and Cyrillic (`Content/Fonts/*.spritefont`), no other alphabet. Fraunces, the titles' font, has no Cyrillic: a language written with it
+  has its titles in Vollkorn (`UiTheme.Load`; in the page, its Cyrillic letters alone, `cyrillicTitles` in `ui/app.js`).
 - Tests: `SelfTestLanguage`; `bash tools/launcher-shots.sh --language=FILE.po ...` for the pictures.
 
 ## Accessibility

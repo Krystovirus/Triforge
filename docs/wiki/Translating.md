@@ -32,8 +32,8 @@ msgstr "Volver a la pantalla de título"
 - Leave empty what you do not know: it is shown in English.
 - Buttons and names of options have little room: short words are best.
 
-The game's menus have the letters of the languages of Europe written as English is, accents included, and Turkish's. In
-other alphabets (Greek, Cyrillic, Japanese...), only the launcher can be translated for now.
+The game's menus have the letters of the languages of Europe written as English is, accents included, Turkish's, and Cyrillic.
+In other alphabets (Greek, Japanese...), only the launcher can be translated for now.
 
 ## 3. Try it
 Drop your file on the launcher's window: it changes at once, and so do the game's menus the next time you press **Play**.

@@ -11,6 +11,8 @@
     <CharacterRegions>
       <CharacterRegion><Start>&#32;</Start><End>&#126;</End></CharacterRegion>
       <CharacterRegion><Start>&#160;</Start><End>&#383;</End></CharacterRegion>
+      <CharacterRegion><Start>&#1024;</Start><End>&#1119;</End></CharacterRegion>
+      <CharacterRegion><Start>&#1168;</Start><End>&#1169;</End></CharacterRegion>
     </CharacterRegions>
   </Asset>
 </XnaContent>

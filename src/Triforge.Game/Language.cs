@@ -36,6 +36,9 @@ internal static class Language
     /// <summary>The same; in English when it is not translated. (tools/texts.py gathers the texts given to it.)</summary>
     public static string Say(string english) => Of(english) ?? english;
 
+    /// <summary>The player's language is written with letters of that range ("Ѐ" to "ӿ": Cyrillic).</summary>
+    public static bool Writes(char first, char last) => s_words != null && s_words.Values.Any(t => t.Any(c => c >= first && c <= last));
+
     /// <summary>The languages of these folders, by name; of two files of one code, the first folder's.</summary>
     public static List<Choice> In(params string[] folders)
     {

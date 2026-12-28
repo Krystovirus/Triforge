@@ -53,7 +53,7 @@ Titles and tabs: a bold serif (Fraunces without its soft and wonky axes). Text: 
 - Launcher: `src/Triforge.Launcher/ui/app.css`, its last section "THE TRIFORGE LOOK" (done 2026-11-14).
 - Engine menus (done 2026-11-14): `src/Triforge.Presentation/Ui/UiTheme.cs` (the colours), `UiPainter` (flat background,
   square shapes, `Ringed`, `Triangle`), `OptionsScreen` (tab bar, rows, two cases, help), `PauseScreen`; titles in
-  Fraunces (`Content/Fonts/LoadingTitle.spritefont`, OFL beside it), text in Inter. Check: `TF_OPEN=options` / `pause:N`.
+  Fraunces (`Content/Fonts/LoadingTitle.spritefont`, OFL beside it; Vollkorn in a language with Cyrillic letters), text in Inter. Check: `TF_OPEN=options` / `pause:N`.
 - Map editor: since 2026-11-16 (its overhaul, the owner's choice) the launcher's "Evening" instead (plum, honey, cream,
   rounded): `src/Triforge.Editor/Theme.axaml`, `Views/Ui.cs`, `Program.cs` (docs/dev/editor.md, Layout).
 - Dev panel (`src/Triforge.DevPanel`, WPF): the same colours in App.xaml; the title bar is the gold bar (#B28C57, dark text), the state pill a #583B1D case; titles in "Triforge Serif" (`Assets/Fonts/TriforgeSerif.ttf`, a fixed instance of Fraunces, renamed as its OFL asks: WPF does not read the variable font); square corners.

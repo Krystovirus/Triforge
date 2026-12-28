@@ -52,6 +52,13 @@
 /processorParam:TextureFormat=Color
 /build:Fonts/LoadingTitle.spritefont
 
+#begin Fonts/LoadingTitleCyrillic.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/LoadingTitleCyrillic.spritefont
+
 #begin Fonts/MapNames.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor

@@ -111,7 +111,8 @@ public static class UiTheme
         if (Ready)
             return;
         TextFont = content.Load<SpriteFont>("Fonts/LoadingText");
-        TitleFont = content.Load<SpriteFont>("Fonts/LoadingTitle");
+        // (Fraunces has no Cyrillic letters: with them, every title is in the other font, never half in each)
+        TitleFont = content.Load<SpriteFont>(Language.Writes('\u0400', '\u04FF') ? "Fonts/LoadingTitleCyrillic" : "Fonts/LoadingTitle");
         Pixel = new Texture2D(gd, 1, 1);
         Pixel.SetData(new[] { Color.White });
         Dot = MakeDot(gd, 64);
