@@ -179,7 +179,7 @@ public sealed class HdPrep
         p["Indoors"]?.SetValue(HdScene.Indoors ? 1f : 0f);
         p["WaterOnBg1"]?.SetValue(HdScene.WaterOnBg1 ? 1f : 0f);
         p["Chests"]?.SetValue(HdScene.Chests ? 1f : 0f);
-        p["InWorld"]?.SetValue(HdScene.Indoors ? 2f : HdScene.Outdoors && ZeldaRtl.Env.ppu.oamHasFire ? 1f : 0f);   // (the file select's Links are no flames)
+        p["InWorld"]?.SetValue(HdScene.Indoors && !HdScene.OwnFires ? 2f : (HdScene.Outdoors || HdScene.OwnFires) && ZeldaRtl.Env.ppu.oamHasFire ? 1f : 0f);   // (the file select's Links are no flames)
         p["DrawnColumns"]?.SetValue(new Vector2(HdScene.DrawnFrom, HdScene.DrawnTo));
     }
 

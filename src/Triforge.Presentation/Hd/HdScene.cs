@@ -262,6 +262,9 @@ internal static class HdScene
     /// <summary>The lights of a place that is not of A Link to the Past (the NES games'): x, y on the picture, how far, how strong.</summary>
     public static readonly List<(float X, float Y, float Reach, float Strength)> OwnLights = new();
 
+    /// <summary>Such a game says itself what burns (the layer of the fires): nothing of its scenery is taken for a flame by its color.</summary>
+    public static bool OwnFires;
+
     // ---- water
 
     /// <summary>The picture shows water tiles: <see cref="WaterPixels"/> of its pixels (the shore tiles' aside).</summary>

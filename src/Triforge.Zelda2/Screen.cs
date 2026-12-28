@@ -121,58 +121,184 @@ public sealed partial class Screen
     private int SplitLine => Math.Min(240, _sprites[0] + 1 + Tall);
     private int Tall => (_top.Control & 0x20) != 0 ? 16 : 8;
 
-    public void Draw(ClassicPicture picture)
+    /// <summary>What the original's picture is drawn with, or over.</summary>
+    internal sealed class Look
+    {
+        /// <summary>Behind it, where the original has its one flat colour.</summary>
+        public Art.SideArt.Behind Behind;
+        /// <summary>All of its ground is drawn by another (the map); its sprites and its counters go over it.</summary>
+        public Action<ClassicPicture>? Ground;
+        public uint Frame;
+        public bool OnMap;
+        public Place? Place;
+        /// <summary>The place's ground painted anew.</summary>
+        public Art.SideLand? Land;
+        /// <summary>The sprites past the left side and the right, their places counted from there.</summary>
+        public byte[]? Left, Right;
+        public int Moved;
+    }
+
+    /// <summary>
+    /// A place whole, as the game keeps it: four screens of 16 x 13 squares, each a number for four pictures. The two screens the console draws hold only
+    /// what is near the view: a wide picture's sides are drawn from this.
+    /// </summary>
+    internal sealed class Place
+    {
+        public byte[] Squares = [];
+        public int From, To;                              // its first column of points, and the one after its last
+        public int View;                                  // where the view is in it
+        public readonly byte[] Pictures = new byte[4 * 64 * 4];
+
+        public const int Down = 13, Top = 32, Screens = 4;
+        public byte At(int x, int row) { x = Math.Clamp(x, From, To - 1); return Squares[(x >> 8) * 16 * Down + row * 16 + (x >> 4 & 15)]; }
+    }
+
+    /// <summary>How far the place's view has gone, from its first screen.</summary>
+    internal int ScrollX => _split ? _under.X + (_under.Control & 1) * 256 : _top.X + (_top.Control & 1) * 256;
+    internal int ScrollY => _split && _under.Straight ? _under.Y : _top.Y;
+    /// <summary>The counters are over the place, on their own lines.</summary>
+    internal bool HasCounters => _split;
+    /// <summary>The colour behind all, one of the console's 64.</summary>
+    internal int BackColour => _colours[0];
+    internal ReadOnlySpan<byte> Colours => _colours;
+    /// <summary>The number of the square at a point of the two screens.</summary>
+    internal int SquareAt(int x, int y) => _squares[Square(0x2000 | (x & 256) << 2 | (y >> 3) % 30 << 5 | x >> 3 & 31)];
+    /// <summary>A square with nothing drawn in it.</summary>
+    internal bool IsBlank(int square)
+    {
+        int at = Picture((_top.Control & 16) << 8 | square << 4);
+        for (int i = 0; i < 16; i++) if (_chr[at + i] != 0) return false;
+        return true;
+    }
+    internal int SpriteX(int n) => _sprites[n * 4 + 3];
+    internal int SpriteY(int n) => _sprites[n * 4];
+
+    internal void Draw(ClassicPicture picture, Look look)
     {
         picture.Unclip();
-        uint back = ClassicColours.All[_colours[0]];
-        picture.Fill(back);
+        picture.Into = ClassicLayer.Ground;
+        picture.Fill(ClassicColours.All[_colours[0]]);
+        look.Ground?.Invoke(picture);
+        Span<uint> behind = stackalloc uint[picture.Width];
         Span<bool> solid = stackalloc bool[picture.Width];
         int line = _split ? SplitLine : 240;
         for (int y = 0; y < 240; y++)
         {
             ref Part part = ref y < line ? ref _top : ref _under;
             solid.Clear();
-            int from = y < line || !part.Straight ? _top.Y + y : part.Y + y - line;
-            if ((_show & 8) != 0) Line(picture, y, from, part, solid);
-            if ((_show & 16) != 0) Sprites(picture, y, solid);
+            int from = y < line || !part.Straight ? _top.Y + y : part.Y + y - line, at = y * picture.Width;
+            if (look.Behind != Art.SideArt.Behind.Flat && look.Ground == null)
+            {
+                Art.SideArt.Line(look.Behind, behind, picture.Side, y, ScrollX, look.Frame);
+                picture.Into = ClassicLayer.Ground;
+                for (int i = 0; i < behind.Length; i++) picture.Put(at + i, behind[i], false);
+            }
+            if ((_show & 8) != 0 && (look.Ground == null || _split && y < line))
+                Line(picture, y, from, part, solid, _split && y < line, look);
+            if (look.Place != null && (_show & 8) != 0 && y >= line) Sides(picture, y, look.Place, part.Control, solid, look);
+            if ((_show & 16) == 0) continue;
+            Sprites(picture, y, solid, look.OnMap, _sprites, _split ? 1 : 0, 0, 0, 256);      // (the first is only the mark the game waits for)
+            if (y < line) continue;
+            if (look.Left != null) Sprites(picture, y, solid, false, look.Left, 0, -picture.Side - look.Moved, -picture.Side, 0);
+            if (look.Right != null) Sprites(picture, y, solid, false, look.Right, 0, picture.Side - look.Moved, 256, 256 + picture.Side);
         }
     }
 
-    private void Line(ClassicPicture picture, int y, int from, in Part part, Span<bool> solid)
+    private void Line(ClassicPicture picture, int y, int from, in Part part, Span<bool> solid, bool counters, Look look)
     {
         int tableY = part.Control >> 1 & 1;
         while (from >= 240) { from -= 240; tableY ^= 1; }
         int pictures = (part.Control & 16) << 8, width = picture.Width, to = y * width;
-        for (int i = 0; i < width; i++)
+        // (the counters are a screen's width: nothing of them on its sides)
+        int first = counters || look.Place != null ? picture.Side : 0, last = counters || look.Place != null ? picture.Side + 256 : width;
+        for (int i = first; i < last; i++)
         {
             int x = i - picture.Side + part.X + (part.Control & 1) * 256 & 511;
             int table = 0x2000 | tableY << 11 | (x & 256) << 2;
-            int column = x >> 3 & 31, row = from >> 3;
-            int tile = pictures | _squares[Square(table | row << 5 | column)] << 4 | from & 7;
+            int column = x >> 3 & 31, row = from >> 3, square = _squares[Square(table | row << 5 | column)];
+            if (!counters && look.Land != null && look.Place is { } place && y - Place.Top is >= 0 and < Place.Down * 16)
+            {
+                // the ground painted anew, where the screen shows the square that is there (a window over it does not)
+                int on = i - picture.Side + place.View, code = place.At(on, y - Place.Top >> 4);
+                if (look.Land.Of(code) != Art.SideLand.Kind.Tile && place.Pictures[code << 2 | on >> 2 & 2 | y >> 3 & 1] == square)
+                {
+                    solid[i] = Painted(picture, to + i, on, y - Place.Top, code, look);
+                    continue;
+                }
+            }
+            int tile = pictures | square << 4 | from & 7;
             int bit = 7 - (x & 7), p = _chr[Picture(tile)] >> bit & 1 | (_chr[Picture(tile | 8)] >> bit & 1) << 1;
             if (p == 0) continue;
             int four = _squares[Square(table | 0x3C0 | row >> 2 << 3 | column >> 2)] >> ((row & 2) << 1 | column & 2) & 3;
-            picture.Pixels[to + i] = ClassicColours.Swapped[_colours[four << 2 | p]];
+            uint c = ClassicColours.Swapped[_colours[four << 2 | p]];
+            picture.Into = counters ? ClassicLayer.Sign : ClassicLayer.Ground;
+            picture.Put(to + i, c, true);
             solid[i] = true;
         }
     }
 
-    private void Sprites(ClassicPicture picture, int y, Span<bool> solid)
+    // A point of the place's painted ground; whether something is there.
+    private static bool Painted(ClassicPicture picture, int at, int x, int y, int code, Look look)
+    {
+        var kind = look.Land!.Of(code);
+        bool burns = false;
+        uint c = kind is Art.SideLand.Kind.Water or Art.SideLand.Kind.WaterTop ? look.Land.WaterAt(x, y, code, kind == Art.SideLand.Kind.WaterTop, look.Frame, out burns)
+            : kind == Art.SideLand.Kind.Gone ? 0 : look.Land.ColourAt(x, y, code);
+        if (c == 0) return false;
+        picture.Into = burns ? ClassicLayer.Fire : ClassicLayer.Ground;
+        picture.Put(at, c, false);
+        return true;
+    }
+
+    // A flame, a ball of fire: those give light (the ball's number is another's picture in some places).
+    private const int Flame = 0x52, FireBall = 0xCE;
+
+    private bool Burning(int tile) => tile == Flame || tile == FireBall && _chr.AsSpan(Picture(FireBall << 4), 16).SequenceEqual(_chr.AsSpan(FireBall << 4, 16));
+
+    // A line of the place on both sides of the screen.
+    private void Sides(ClassicPicture picture, int y, Place place, int control, Span<bool> solid, Look look)
+    {
+        int row = y - Place.Top >> 4;
+        if ((uint)row >= Place.Down) return;
+        int pictures = (control & 16) << 8, to = y * picture.Width, side = picture.Side;
+        for (int i = 0; i < picture.Width; i++)
+        {
+            if (i == side) i += 256;
+            if (i >= picture.Width) break;
+            int x = i - side + place.View, code = place.At(x, row), square = place.Pictures[code << 2 | x >> 2 & 2 | y >> 3 & 1], tile = pictures | square << 4 | y & 7;
+            if (look.Land != null && look.Land.Of(code) != Art.SideLand.Kind.Tile)
+            {
+                solid[i] = Painted(picture, to + i, x, y - Place.Top, code, look);
+                continue;
+            }
+            int bit = 7 - (x & 7), p = _chr[Picture(tile)] >> bit & 1 | (_chr[Picture(tile | 8)] >> bit & 1) << 1;
+            if (p == 0) continue;
+            picture.Into = ClassicLayer.Ground;
+            picture.Put(to + i, ClassicColours.Swapped[_colours[code >> 6 << 2 | p]], true);
+            solid[i] = true;
+        }
+    }
+
+    private void Sprites(ClassicPicture picture, int y, Span<bool> solid, bool map, byte[] sprites, int first, int along, int from, int to)
     {
         int tall = Tall, width = picture.Width;
-        for (int n = 63; n >= 0; n--)
+        picture.Into = ClassicLayer.Being;
+        for (int n = 63; n >= first; n--)
         {
-            int row = y - _sprites[n * 4] - 1;
+            int row = y - sprites[n * 4] - 1;
             if ((uint)row >= (uint)tall) continue;
-            int tile = _sprites[n * 4 + 1], how = _sprites[n * 4 + 2], x = _sprites[n * 4 + 3];
+            int tile = sprites[n * 4 + 1], how = sprites[n * 4 + 2], x = sprites[n * 4 + 3];
+            if (map && x >= 248) continue;                // (the original hides so the edge its map comes in by)
             if ((how & 0x80) != 0) row = tall - 1 - row;
             int at = tall == 16 ? (tile & 1) << 12 | (tile & 0xFE | row >> 3) << 4 | row & 7 : (_top.Control & 8) << 9 | tile << 4 | row;
             int low = _chr[Picture(at)], high = _chr[Picture(at | 8)];
-            for (int i = 0; i < 8 && x + i < 256; i++)
+            picture.Into = tall == 16 && Burning(tile) ? ClassicLayer.Fire : ClassicLayer.Being;
+            for (int i = 0; i < 8; i++)
             {
-                int bit = (how & 0x40) != 0 ? i : 7 - i, p = low >> bit & 1 | (high >> bit & 1) << 1, on = x + i + picture.Side;
+                if (x + i + along < from || x + i + along >= to) continue;
+                int bit = (how & 0x40) != 0 ? i : 7 - i, p = low >> bit & 1 | (high >> bit & 1) << 1, on = x + i + along + picture.Side;
                 if (p == 0 || (how & 0x20) != 0 && solid[on]) continue;
-                picture.Pixels[y * width + on] = ClassicColours.Swapped[_colours[16 | (how & 3) << 2 | p]];
+                picture.Put(y * width + on, ClassicColours.Swapped[_colours[16 | (how & 3) << 2 | p]], true);
             }
         }
     }

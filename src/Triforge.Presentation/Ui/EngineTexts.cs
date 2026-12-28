@@ -492,7 +492,6 @@ internal static class EngineTexts
     public static readonly EngineText PanelItems = Add("panel.items", "Items", "the lower screen (or the part under the game on a phone held upright): its page of items");
     public static readonly EngineText PanelMap = Add("panel.map", "Map", "the lower screen: its page of the map");
     public static readonly EngineText PanelMenus = Add("panel.menus", "Menus", "the lower screen: its page of the mods' menus, while none is chosen");
-    public static readonly EngineText PanelChoose = Add("panel.choose", "Which menu to show here?", "the lower screen: the list of the mods' menus");
     public static readonly EngineText StartMenu = Add("start.menu", "Start menu", "the lower screen: the page with the menu the game opens with Start");
     public static readonly EngineText StartTriforce = Add("start.triforce", "Triforce", "the lower screen: The Legend of Zelda's item menu there");
     public static readonly EngineText StartItems = Add("start.items", "Items", "the lower screen: the game's item menu there");
@@ -503,6 +502,19 @@ internal static class EngineTexts
     public static readonly EngineText StartEquipment = Add("start.equipment", "Equipment", "the lower screen: the game's item menu there");
     public static readonly EngineText StartDungeon = Add("start.dungeon", "Dungeon", "the lower screen: the game's item menu there");
     public static readonly EngineText StartHearts = Add("start.hearts", "Pieces of heart", "the lower screen: the game's item menu there");
+    public static readonly EngineText StartSpells = Add("start.spells", "Spells", "the lower screen: Zelda II's Start menu there");
+    public static readonly EngineText StartLevels = Add("start.levels", "Levels", "the lower screen: Zelda II's Start menu there (attack, magic, life)");
+    public static readonly EngineText LevelAttack = Add("level.attack", "Attack", "the lower screen: one of Link's levels in Zelda II, before its number");
+    public static readonly EngineText LevelMagic = Add("level.magic", "Magic", "the lower screen: one of Link's levels in Zelda II, before its number");
+    public static readonly EngineText LevelLife = Add("level.life", "Life", "the lower screen: one of Link's levels in Zelda II, before its number");
+    public static readonly EngineText SpellShield = Add("spell.shield", "Shield", "a spell of Zelda II");
+    public static readonly EngineText SpellJump = Add("spell.jump", "Jump", "a spell of Zelda II");
+    public static readonly EngineText SpellLife = Add("spell.life", "Life", "a spell of Zelda II");
+    public static readonly EngineText SpellFairy = Add("spell.fairy", "Fairy", "a spell of Zelda II");
+    public static readonly EngineText SpellFire = Add("spell.fire", "Fire", "a spell of Zelda II");
+    public static readonly EngineText SpellReflect = Add("spell.reflect", "Reflect", "a spell of Zelda II");
+    public static readonly EngineText SpellSpell = Add("spell.spell", "Spell", "a spell of Zelda II");
+    public static readonly EngineText SpellThunder = Add("spell.thunder", "Thunder", "a spell of Zelda II");
     public static readonly EngineText StartNothing = Add("start.nothing", "Nothing", "the lower screen: the game's item menu there");
     private static readonly EngineText[] s_startCan = { Add("start.lift", "Lift", "the lower screen: the game's item menu there: what Link can do"), Add("start.read", "Read", "the lower screen: the game's item menu there: what Link can do"), Add("start.talk", "Talk", "the lower screen: the game's item menu there: what Link can do"),
         Add("start.pull", "Pull", "the lower screen: the game's item menu there: what Link can do"), Add("start.run", "Run", "the lower screen: the game's item menu there: what Link can do"), Add("start.swim", "Swim", "the lower screen: the game's item menu there: what Link can do") };

@@ -31,7 +31,8 @@ public sealed class NesRom
         new(0x3FE272FB, ZeldaGameId.Zelda1, "us", "USA", Playable: true),
         new(0xEAF7ED72, ZeldaGameId.Zelda1, "us", "USA, Rev 1"),
         new(0xC452304E, ZeldaGameId.Zelda1, "ru", "Russian translation", Playable: true),
-        new(0xBA322865, ZeldaGameId.Zelda2, "us", "USA"),
+        new(0xBA322865, ZeldaGameId.Zelda2, "us", "USA", Playable: true),
+        new(0x65D372E6, ZeldaGameId.Zelda2, "ru", "Russian translation", Playable: true),
     };
 
     /// <summary>The cartridge's program, in 16 KB banks.</summary>

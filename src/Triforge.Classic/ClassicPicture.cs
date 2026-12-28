@@ -119,7 +119,8 @@ public sealed class ClassicPicture
             }
     }
 
-    private void Put(int at, uint c, bool plain)
+    /// <summary>A point of <see cref="Into"/>, at that place of the picture (its own columns); <paramref name="plain"/>: of the original's flat tiles, to be grained.</summary>
+    public void Put(int at, uint c, bool plain)
     {
         switch (Into)
         {

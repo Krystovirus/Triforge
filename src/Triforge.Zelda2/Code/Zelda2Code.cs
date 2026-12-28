@@ -77,6 +77,58 @@ public sealed partial class Zelda2Code
             throw new InvalidOperationException($"Zelda II: a routine ended at {_to:X4} (mode {R[0x736]}, bank {Bank}).");
     }
 
+    /// <summary>Where the three game files are in <see cref="Kept"/> (from $6000), with their copies.</summary>
+    public const int Files = 0x7400, FilesSize = 0x400;
+    /// <summary>The game wrote in its files since this was last put back to false.</summary>
+    public bool KeptChanged { get; set; }
+
+    /// <summary>The game's own saving of the file being played, asked for between two frames.</summary>
+    public void SaveGame()
+    {
+        var before = R[..0x10];
+        (byte a, byte x, byte y, int bank) = (A, X, Y, Bank);
+        Bank = 5;
+        Outside(SaveFile);
+        before.CopyTo(R, 0);
+        (A, X, Y, Bank) = (a, x, y, bank);
+    }
+
+    // ---- What is past the sides
+
+    private readonly byte[] _keptR = new byte[0x800], _keptKept = new byte[0x2000];
+
+    /// <summary>
+    /// The sprites of the enemies and the things that are in the place but past the screen's sides: the game's own routine for them, once more, as if the view
+    /// were <paramref name="by"/> points farther along; then all is put back as it was. The game goes on with nothing of it.
+    /// </summary>
+    /// <returns>false: it could not be asked now</returns>
+    internal bool Beside(int by, Span<byte> sprites)
+    {
+        R.CopyTo(_keptR, 0);
+        Kept.CopyTo(_keptKept, 0);
+        var (a, x, y, s, t, c, v, _c1, n, z, to, bank, told, bits, changed) = (A, X, Y, S, T, C, V, _c, _n, _z, _to, Bank, _told, _bits, KeptChanged);
+        bool done = true;
+        try
+        {
+            int at = (R[0x72A] << 8 | R[0x72C]) + by;
+            (R[0x72A], R[0x72C]) = ((byte)(at >> 8), (byte)at);
+            R.AsSpan(0x200, 0x100).Fill(0xF8);
+            Bank = R[0x769] & 7;
+            _beside = true;
+            From(0xFFFE);
+            At_7D5A7();
+            R.AsSpan(0x200, 0x100).CopyTo(sprites);
+        }
+        catch (Exception e) when (e is InvalidOperationException or IndexOutOfRangeException) { done = false; }
+        _beside = false;
+        _keptR.CopyTo(R, 0);
+        _keptKept.CopyTo(Kept, 0);
+        (A, X, Y, S, T, C, V, _c, _n, _z, _to, Bank, _told, _bits, KeptChanged) = (a, x, y, s, t, c, v, _c1, n, z, to, bank, told, bits, changed);
+        return done;
+    }
+
+    private bool _beside;
+
     // ---- Calls
 
     // A call keeps where it comes from in the game's own memory, as the console does: some routines take it away, to end the one that called them too.
@@ -129,7 +181,7 @@ public sealed partial class Zelda2Code
         if (at >= 0x8000) return _prg[Bank << 14 | at & 0x3FFF];
         if (at >= 0x6000) return Kept[at & 0x1FFF];
         if (at < 0x2000) return R[at & 0x7FF];
-        if (at < 0x4000) return Screen.Read(at & 7);
+        if (at < 0x4000) return _beside ? (byte)0 : Screen.Read(at & 7);
         if (at != 0x4016) return 0;
         return (byte)(0x40 | (_padAt < 8 ? Pad >> 7 - _padAt++ & 1 : 1));
     }
@@ -138,8 +190,13 @@ public sealed partial class Zelda2Code
     {
         at &= 0xFFFF;
         if (at >= 0x8000) Mapper(at, v);
-        else if (at >= 0x6000) Kept[at & 0x1FFF] = v;
+        else if (at >= 0x6000)
+        {
+            KeptChanged |= at is >= Files and < Files + FilesSize && Kept[at & 0x1FFF] != v;
+            Kept[at & 0x1FFF] = v;
+        }
         else if (at < 0x2000) R[at & 0x7FF] = v;
+        else if (_beside) { }
         else if (at < 0x4000) Screen.Write(at & 7, v);
         else if (at == 0x4014) Screen.TakeSprites(R.AsSpan(v << 8 & 0x7FF, 0x100));
         else if (at == 0x4016) _padAt = 0;
@@ -156,6 +213,7 @@ public sealed partial class Zelda2Code
         if (++_bits < 5) return;
         switch (at >> 13 & 3)
         {
+            case 0 or 1 or 2 when _beside: break;
             case 0: Screen.Mirroring = _told & 3; Screen.Halves = (_told & 16) != 0; break;
             case 1: Screen.LowPictures = _told; break;
             case 2: Screen.HighPictures = _told; break;

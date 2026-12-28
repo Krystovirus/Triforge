@@ -1,0 +1,327 @@
+using Triforge.Classic;
+using Triforge.Zelda2.Art;
+
+namespace Triforge.Zelda2;
+
+/// <summary>Zelda II: The Adventure of Link (1987), as the engine plays it.</summary>
+public sealed partial class Zelda2Game : IClassicGame
+{
+    private readonly Zelda2Code _code;
+    private readonly byte[] _prg, _chr;
+    private readonly string? _file;
+    private uint _frame;
+
+    /// <param name="prg">the cartridge's program (NesRom.Prg)</param>
+    /// <param name="chr">its pictures (NesRom.Chr)</param>
+    /// <param name="saves">the folder of the game files (null: nothing kept)</param>
+    /// <param name="soundRate">samples a second (0: no sound)</param>
+    public Zelda2Game(byte[] prg, byte[] chr, string? saves, int soundRate)
+    {
+        (_prg, _chr) = (prg, chr);
+        _code = new Zelda2Code(prg, chr, soundRate);
+        if (saves != null)
+        {
+            Directory.CreateDirectory(saves);
+            _file = Path.Combine(saves, "zelda2.sav");
+            if (System.IO.File.Exists(_file) && System.IO.File.ReadAllBytes(_file) is { Length: 0x2000 } kept)
+                kept.CopyTo(_code.Kept, 0);
+        }
+    }
+
+    public string Name => "Zelda II: The Adventure of Link";
+
+    /// <summary>The game's own logic and memory.</summary>
+    public Zelda2Code Code => _code;
+
+    internal byte[] R => _code.R;
+
+    // ---- What the game is doing: its own number (Mode), and where Link is
+
+    private int Mode => R[0x736];
+    private bool OnMap => Mode == 5;
+    /// <summary>A place seen from its side: a field, a cave, a town, a palace.</summary>
+    private bool InPlace => Mode is >= 0x09 and <= 0x0D;
+    private int World => R[0x707];
+    private int Region => R[0x706];
+
+    public bool Playing => R[0x76C] == 1 && Mode is >= 5 and < 0x15 || OnMap;
+
+    public void Frame(ClassicButtons buttons)
+    {
+        _code.Pad = (byte)((buttons.HasFlag(ClassicButtons.A) ? 0x80 : 0) | (buttons.HasFlag(ClassicButtons.B) ? 0x40 : 0) | (buttons.HasFlag(ClassicButtons.Select) ? 0x20 : 0)
+            | (buttons.HasFlag(ClassicButtons.Start) ? 0x10 : 0) | (buttons.HasFlag(ClassicButtons.Up) ? 8 : 0) | (buttons.HasFlag(ClassicButtons.Down) ? 4 : 0)
+            | (buttons.HasFlag(ClassicButtons.Left) ? 2 : 0) | (buttons.HasFlag(ClassicButtons.Right) ? 1 : 0));
+        NextSpell(buttons);
+        BeforeFrame();
+        _code.Frame();
+        AfterFrame();
+        _frame++;
+        if (_code.KeptChanged && _frame % 60 == 0)
+            WriteFile();
+    }
+
+    // ---- What is past the screen's sides: the enemies there (asked of the game's own routine, before it moves them itself)
+
+    /// <summary>How far past the original's screen the picture goes on each side.</summary>
+    private int _side;
+    private readonly byte[][] _beside = [new byte[0x100], new byte[0x100], new byte[0x100], new byte[0x100]];
+    private int _asked, _moved, _movedNow;
+    private bool _besideNow, _besideNext, _gone;
+
+    private void BeforeFrame()
+    {
+        // (the sprites shown are those of the frame before, as the console's)
+        (_besideNow, _movedNow) = (_besideNext, _moved);
+        if (_besideNext) (_beside[0], _beside[1], _beside[2], _beside[3]) = (_beside[2], _beside[3], _beside[0], _beside[1]);
+        _asked = R[0x485] << 16 | R[0x72A] << 8 | R[0x72C];
+        _gone = _side > 0 && Mode == 0x0B && R[0xB5] != 0 && _code.Beside(-_side, _beside[2]) && _code.Beside(_side, _beside[3]);
+    }
+
+    private void AfterFrame()
+    {
+        if (Mode != 0x0B || _side == 0) { _besideNext = false; return; }
+        // the game stands still (a window open): what was there stays
+        if (R[0x485] == _asked >> 16 || !_gone)
+        {
+            _beside[0].CopyTo(_beside[2], 0); _beside[1].CopyTo(_beside[3], 0);
+            (_besideNext, _moved) = (_besideNow, _movedNow);
+            return;
+        }
+        (_besideNext, _moved) = (true, (short)((R[0x72A] << 8 | R[0x72C]) - (_asked & 0xFFFF)));
+    }
+
+    private readonly SideLand _land = new();
+    private byte[]? _west;
+
+    // The four pictures of each square, in one of the program's banks: four tables, one for each group of colours.
+    private byte[] PicturesOf(int bank)
+    {
+        var pictures = new byte[4 * 64 * 4];
+        for (int group = 0; group < 4; group++)
+        {
+            int at = _prg[bank << 14 | 0x500 + group * 2] | _prg[bank << 14 | 0x501 + group * 2] << 8;
+            int from = at >= 0xC000 ? 0x1C000 | at & 0x3FFF : bank << 14 | at & 0x3FFF;
+            for (int i = 0; i < 256; i++) pictures[group << 8 | i] = _prg[Math.Min(from + i, _prg.Length - 1)];
+        }
+        return pictures;
+    }
+
+    // The place Link is in, for the picture's sides.
+    private readonly Screen.Place _place = new();
+    private int _placeBank = -1;
+
+    private Screen.Place PlaceNow()
+    {
+        int bank = R[0x769] & 7, width = R[0xD1] & 3, page = R[0x72A] & 3;
+        if (bank != _placeBank)
+        {
+            _placeBank = bank;
+            PicturesOf(bank).CopyTo(_place.Pictures, 0);
+        }
+        int first = width == 0 ? page : Math.Min(_code.Kept[0x9C1 + width] & 3, page), last = width == 0 ? page : Math.Max(_code.Kept[0x9C4 + width] & 3, page);
+        int about = (short)(R[0x72A] << 8 | R[0x72C]);
+        (_place.Squares, _place.From, _place.To) = (_code.Kept, first << 8, last + 1 << 8);
+        _place.View = about + ((_code.Screen.ScrollX - about) % 512 + 512 + 256) % 512 - 256;
+        return _place;
+    }
+
+    // L and R: the spell before the one chosen, the one after it, among those Link knows.
+    private ClassicButtons _before;
+
+    private void NextSpell(ClassicButtons buttons)
+    {
+        var pressed = buttons & ~_before;
+        _before = buttons;
+        int way = pressed.HasFlag(ClassicButtons.ItemAfter) ? 1 : pressed.HasFlag(ClassicButtons.ItemBefore) ? -1 : 0;
+        if (way == 0 || !InPlace)
+            return;
+        for (int n = 1; n < Spells; n++)
+        {
+            int spell = (R[SpellChosen] + way * n % Spells + Spells) % Spells;
+            if (R[SpellsKnown + spell] == 0) continue;
+            R[SpellChosen] = (byte)spell;
+            return;
+        }
+    }
+
+    public void Sound(short[] to, int frames, int channels) => _code.Sound.Take(to, frames, channels);
+
+    // ---- The game files
+
+    public bool CanSave => Playing && (OnMap || InPlace);
+
+    public void Save()
+    {
+        if (CanSave) _code.SaveGame();
+        WriteFile();
+    }
+
+    private void WriteFile()
+    {
+        _code.KeptChanged = false;
+        if (_file == null) return;
+        // (written beside, then put in its place: never half of it)
+        System.IO.File.WriteAllBytes(_file + ".new", _code.Kept);
+        System.IO.File.Move(_file + ".new", _file, true);
+    }
+
+    public void Reset()
+    {
+        if (_code.KeptChanged) WriteFile();
+        _code.Start();
+    }
+
+    public int File => Playing ? R[0x772] + 1 : 0;
+
+    public bool Begun => R[0x777] + R[0x778] + R[0x779] == 3 && R[0x775] + R[0x776] == 0 && Enumerable.Range(SpellsKnown, Spells).All(at => R[at] == 0) && World == 0 && Region == 0 && !OnMap;
+
+    // (the game keeps its three files' places: one erased leaves its own empty)
+    public event Action<int>? Erased { add { } remove { } }
+
+    // ---- The picture
+
+    public ClassicScene Scene { get; } = new();
+    public bool Modern { get; set; } = true;
+
+    private readonly Dictionary<int, WorldArt> _maps = new();
+    private readonly Screen.Look _look = new();
+
+    /// <summary>The map of the land Link is in.</summary>
+    private WorldArt Map
+    {
+        get
+        {
+            // the lands of the west in one bank, those of the east in the other; the mountain of the south and the island of the maze second in each
+            int bank = _code.Kept.Length > 0 && Region == 2 || Region == 1 && R[0x70A] == 2 ? 2 : 1, second = Region == 1 ? 2 : 0, key = bank * 4 + second;
+            if (!_maps.TryGetValue(key, out var map))
+            {
+                int table = bank << 14 | 0x508 + second, at = (_prg[table] | _prg[table + 1] << 8) & 0x3FFF;
+                _maps[key] = map = new WorldArt(_prg, bank << 14 | at, key);
+            }
+            return map;
+        }
+    }
+
+    // Where the view is on the map: Link's square says about where, how far the picture has gone says it to the point.
+    private (int X, int Y) MapView()
+    {
+        int Near(int about, int scroll, int round) => about + ((scroll - about) % round + round + round / 2) % round - round / 2;
+        return (Near(R[0x74] * 16 - 128, _code.Screen.ScrollX, 512), Near((R[0x73] - 30) * 16 - 112, _code.Screen.ScrollY, 240));
+    }
+
+    public void Draw(ClassicPicture picture)
+    {
+        var screen = _code.Screen;
+        bool map = OnMap && !screen.HasCounters;
+        picture.Modern = Modern && Playing;
+        _look.Frame = _frame;
+        _look.Behind = !Modern || !InPlace ? SideArt.Behind.Flat : BehindPlace(screen.BackColour);
+        _look.Ground = null;
+        _look.OnMap = map;
+        _side = picture.Side;
+        _look.Place = InPlace && screen.HasCounters && (_side > 0 || Modern) ? PlaceNow() : null;
+        _look.Land = null;
+        if (Modern && _look.Place != null)
+        {
+            _land.Take(_placeBank, _place.Pictures, _west ??= PicturesOf(1));
+            _land.Update(_place);
+            _land.Colours(screen.Colours);
+            _look.Land = _land;
+        }
+        (_look.Left, _look.Right, _look.Moved) = _besideNow && _look.Place != null ? (_beside[0], _beside[1], _movedNow) : (null, null, 0);
+        var (x, y) = map ? MapView() : (screen.ScrollX, 0);
+        (picture.WorldX, picture.WorldY) = (x, y);
+        if (map)
+        {
+            Compare(x, y);
+            if (Modern) _look.Ground = p => Map.Draw(p, x - p.Side, y);
+        }
+        screen.Draw(picture, _look);
+        picture.Finish();
+        Describe(map, x, y);
+    }
+
+    // A dark place with nothing over it is under the sky, at night; a cave has its rock there.
+    private bool OpenAbove()
+    {
+        var place = PlaceNow();
+        int empty = 0, all = 0;
+        for (int x = place.From; x < place.To; x += 16, all++)
+        {
+            int code = place.At(x, 0);
+            if (_code.Screen.IsBlank(place.Pictures[code << 2]) && _code.Screen.IsBlank(place.Pictures[code << 2 | 3])) empty++;
+        }
+        return empty * 3 > all;
+    }
+
+    private bool UnderLeaves()
+    {
+        var place = PlaceNow();
+        _land.Take(_placeBank, place.Pictures, _west ??= PicturesOf(1));
+        return _land.Of(place.At(place.From, 0)) == SideLand.Kind.Leaves || _land.Of(place.At(place.To - 1, 0)) == SideLand.Kind.Leaves;
+    }
+
+    private SideArt.Behind BehindPlace(int colour) => (colour & 15) is 1 or 2 or 12 && colour >= 0x10 ? SideArt.Behind.Sky : colour is 0x0F or 0x0E or 0x1D or 0x0D ? World >= 3 || World == 0 && Region == 0 && R[0x561] == 0 ? SideArt.Behind.Wall : World != 0 ? SideArt.Behind.Rock : OpenAbove() ? SideArt.Behind.Night : UnderLeaves() ? SideArt.Behind.Wood : SideArt.Behind.Rock : SideArt.Behind.Flat;
+
+    // The squares the game shows, against those of the cartridge: what a hammer broke, a palace turned to stone, a town found. Which square's picture is
+    // which land is learned from the map itself.
+    private readonly Dictionary<int, int[]> _seen = new();
+
+    private void Compare(int left, int top)
+    {
+        if ((left | top) % 16 != 0 || _frame % 8 != 0) return;
+        var map = Map;
+        for (int sy = 1; sy < 14; sy++)
+            for (int sx = 1; sx < 15; sx++)
+            {
+                int wx = left + sx * 16, wy = top + sy * 16, cx = wx >> 4, cy = wy >> 4;
+                if (cx < 0 || cy < 0 || cx >= WorldArt.Across || cy >= WorldArt.Down) continue;
+                int square = _code.Screen.SquareAt(wx, (wy % 240 + 240) % 240) | _code.Screen.SquareAt(wx + 8, ((wy + 8) % 240 + 240) % 240) << 8, land = (int)map.LandOf(cx, cy);
+                if (!_seen.TryGetValue(square, out var counts)) _seen[square] = counts = new int[16];
+                if (counts[land] < 1000) counts[land]++;
+                int most = Array.IndexOf(counts, counts.Max());
+                if (most != land && counts[most] > 24 && counts[most] > 6 * counts[land]) map.Change(cx, cy, (Land)most);
+            }
+    }
+
+    private void Describe(bool map, int left, int top)
+    {
+        Scene.Clear();
+        if (!Playing || !map && !InPlace) return;
+        Scene.Shown = true;
+        Scene.Place = Region << 16 | World << 12 | (map ? 0xFFF : R[0x561]);
+        if (map)
+        {
+            Scene.Outdoors = true;
+            if (Modern)
+            {
+                var art = Map;
+                Scene.Water = art.Water;
+                Scene.WaterColours.Add(WorldArt.WaterColour);
+            }
+            Scene.Feet.Add((_code.Screen.SpriteX(LinkOnMap()) + 8, _code.Screen.SpriteY(LinkOnMap()) + 16));
+            return;
+        }
+        Scene.FromAbove = false;
+        Scene.Outdoors = _look.Behind == SideArt.Behind.Sky || !Modern && BehindPlace(_code.Screen.BackColour) == SideArt.Behind.Sky;
+        if (Scene.Outdoors) return;
+        int x = R[0xCC], y = R[0x29];
+        bool cave = World == 0, candle = R[0x785] != 0;
+        Scene.Ambient = cave ? candle ? 0.6f : 0.34f : 0.64f;
+        Scene.Lights.Add((x + 8, y + 14, cave && !candle ? 64 : 104, 1f));
+    }
+
+    // Link is the first of the sprites in the middle of the map.
+    private int LinkOnMap()
+    {
+        for (int n = 0; n < 64; n++)
+            if (Math.Abs(_code.Screen.SpriteX(n) - 120) <= 8 && Math.Abs(_code.Screen.SpriteY(n) - 111) <= 8) return n;
+        return 0;
+    }
+
+    public void Visit(int place)
+    {
+        // a place of the map (its number among the map's 63), entered at the next step on it
+        if (OnMap && place < 63) { R[0x748] = (byte)place; R[0x736] = 6; }
+    }
+}

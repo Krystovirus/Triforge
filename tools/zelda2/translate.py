@@ -15,7 +15,7 @@ MENDED = {(7, 0xC181): 0xF5}
 # Numbers a translated cartridge has others of (the Russian one: a taller box for what the people say): read from the cartridge
 FROM_CARTRIDGE = {(3, 0xB0D7), (3, 0xB0DC), (3, 0xB0E1), (3, 0xB0E6), (3, 0xB103)}
 # What the console runs between the frames is written by hand (Zelda2Code.Start and Frame); it calls these.
-STARTS = {(5, 0xA6A0): "ResetMemory", (7, 0xC4CB): "LoadPlace"}
+STARTS = {(5, 0xA6A0): "ResetMemory", (7, 0xC4CB): "LoadPlace", (5, 0xB9CA): "SaveFile"}
 
 # What is known of the enemies, a table for each kind of place, copied to $6D00 as Link comes in: where in it the addresses of their routines are
 ENEMIES = [(1, 0x9400), (2, 0x9400), (3, 0x9400), (4, 0x9400), (4, 0xA900), (5, 0x9400)]

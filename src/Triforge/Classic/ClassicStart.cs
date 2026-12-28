@@ -3,6 +3,7 @@ using System.IO;
 using Triforge.Classic;
 using Triforge.RomData;
 using Triforge.Zelda1;
+using Triforge.Zelda2;
 
 namespace Triforge.Host.Classic;
 
@@ -29,6 +30,7 @@ public static class ClassicStart
         return (rom.Version is { Playable: true } v ? v.Game : ZeldaGameId.LinkToThePast) switch
         {
             ZeldaGameId.Zelda1 => new Zelda1Game(rom.Prg, rom.Version.Language, saves, soundRate),
+            ZeldaGameId.Zelda2 => new Zelda2Game(rom.Prg, rom.Chr, saves, soundRate),
             _ => throw new InvalidDataException("This NES ROM is not one Triforge plays."),
         };
     }

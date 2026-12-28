@@ -33,6 +33,7 @@ internal static class ClassicHd
         HdScene.Indoors = scene.Shown && !scene.Outdoors;
         HdScene.DarkRoom = HdScene.Indoors && scene.Ambient < 1 && Config.Instance.EnhAmbience;
         HdScene.Ambience = false;
+        HdScene.OwnFires = true;
         (HdScene.WorldLeft, HdScene.WorldTop) = (picture.WorldX - side, picture.WorldY);
         (HdScene.DrawnFrom, HdScene.DrawnTo) = (0, w);
         HdScene.HasWater = false;

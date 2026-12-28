@@ -241,7 +241,7 @@ internal sealed class ClassicSidePanel
         _touch.Add((r, open));
     }
 
-    private static readonly Color kHeart = new(228, 60, 48), kNoHeart = new(92, 60, 56);
+    private static readonly Color kHeart = new(228, 60, 48), kNoHeart = new(92, 60, 56), kMagic = new(56, 176, 80), kNoMagic = new(44, 72, 52);
 
     // A heart of the panel's own, 7 x 6 points: how much of it is full, by halves.
     private static readonly string[] kHeartShape = { ".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..." };
@@ -265,11 +265,21 @@ internal sealed class ClassicSidePanel
 
         const int kRow = 8;
         int x0 = box.Right + (int)(14 * S), point = Math.Max(1, (int)(3 * S)), rows = (panel.MostHearts + kRow - 1) / kRow;
-        int high = r.Height / 2, top = r.Y + (rows < 2 ? (r.Height - 6 * point) / 2 : (high - 6 * point) / 2);
+        int high = r.Height / 2, top = r.Y + (rows < 2 && panel.MostMagic == 0 ? (r.Height - 6 * point) / 2 : (high - 6 * point) / 2);
         for (int i = 0; i < panel.MostHearts; i++)
         {
             int left = panel.Hearts - i * 256;
             Heart(p, x0 + i % kRow * 8 * point, top + i / kRow * high, point, left >= 128 ? 2 : left > 0 ? 1 : 0);
+        }
+
+        if (panel.MostMagic > 0)
+        {
+            // the magic under the hearts, a bar with a mark at each of its wells
+            int wide = kRow * 8 * point - point, tall = 4 * point, by = r.Y + high + (high - tall) / 2, one = wide / kRow;
+            p.Fill(new Rectangle(x0, by, one * panel.MostMagic, tall), kNoMagic);
+            p.Fill(new Rectangle(x0, by, one * panel.Magic / 256, tall), kMagic);
+            for (int i = 1; i < panel.MostMagic; i++)
+                p.Fill(new Rectangle(x0 + i * one, by, Math.Max(1, point / 2), tall), UiTheme.Top);
         }
 
         float cx = x0 + kRow * 8 * point + 18 * S, cw = (r.Right - cx) / 3, line = p.LineHeight(UiTextSize.Large);
@@ -321,10 +331,32 @@ internal sealed class ClassicSidePanel
                 Picture(p, g.Picture, new Rectangle((int)x, (int)(r.Bottom - size), (int)size, (int)size), 1);
             x += size;
         }
+        if (panel.MostCrystals > 0)
+        {
+            Crystals(p, new Rectangle((int)(r.Right - panel.MostCrystals * 22 * S), (int)(r.Bottom - size), (int)(panel.MostCrystals * 22 * S), (int)size), panel);
+            return;
+        }
         const int kPieces = 8;
         float side = 22 * S;
         for (int i = 0; i < kPieces; i++)
             Piece(p, r.Right - (kPieces - i - 0.5f) * side, r.Bottom - size * 0.7f, side * 0.86f, i < panel.Triforce ? UiTheme.Gold : UiTheme.PanelLine);
+    }
+
+    /// <summary>The palaces' crystals, those set in their statues in colour.</summary>
+    internal static void Crystals(UiPainter p, Rectangle r, ClassicPanel panel)
+    {
+        float one = r.Width / (float)panel.MostCrystals, high = Math.Min(r.Height * 0.8f, one * 1.3f), half = high * 0.32f;
+        for (int i = 0; i < panel.MostCrystals; i++)
+        {
+            bool set = i < panel.Crystals;
+            float x = r.X + (i + 0.5f) * one, y = r.Center.Y - high / 2;
+            for (int j = 0; j < (int)high; j++)
+            {
+                float at = j / high, w = half * (at < 0.3f ? at / 0.3f : at > 0.7f ? (1 - at) / 0.3f : 1);
+                p.Fill(new Rectangle((int)(x - w), (int)y + j, Math.Max(1, (int)w), 1), set ? new Color(232, 112, 96) : UiTheme.PanelLine);
+                p.Fill(new Rectangle((int)x, (int)y + j, Math.Max(1, (int)w), 1), set ? new Color(184, 48, 56) : UiTheme.PanelLine);
+            }
+        }
     }
 
     // One of the Triforce's pieces: a triangle, its top at (x, y).

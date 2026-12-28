@@ -6060,10 +6060,10 @@ public sealed partial class Zelda2Code
         _n = _z = (byte)(A - 0xBB);
         if (A == 0xBB) goto LB99D;
         if (A != 0xBB) goto LB9B1;
-        At_5B9CA(); return;
+        SaveFile(); return;
     }
 
-    private void At_5B9CA()
+    private void SaveFile()
     {
         From(0xB9CC); At_5BA6C(); if (_to != 0xB9CC) return;
         Y = 0x00;
@@ -6464,7 +6464,7 @@ public sealed partial class Zelda2Code
             case 0xB8D2: At_5B8D2(); return true;
             case 0xB911: At_5B911(); return true;
             case 0xB960: At_5B960(); return true;
-            case 0xB9CA: At_5B9CA(); return true;
+            case 0xB9CA: SaveFile(); return true;
             case 0xBA13: At_5BA13(); return true;
             case 0xBA18: At_5BA18(); return true;
             case 0xBA40: At_5BA40(); return true;

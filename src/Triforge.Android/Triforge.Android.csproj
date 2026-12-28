@@ -37,6 +37,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Triforge.Api\Triforge.Api.csproj" />
     <ProjectReference Include="..\Triforge.Zelda1\Triforge.Zelda1.csproj" />
+    <ProjectReference Include="..\Triforge.Zelda2\Triforge.Zelda2.csproj" />
     <ProjectReference Include="..\Triforge.RomData\Triforge.RomData.csproj" />
     <ProjectReference Include="LauncherCore\Triforge.Launcher.Core.csproj" />
     <PackageReference Include="MonoGame.Framework.Android" Version="3.8.*" />

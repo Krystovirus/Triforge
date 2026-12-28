@@ -95,6 +95,10 @@ public sealed class ClassicPanel
     public float MapX, MapY;
     /// <summary>The dungeon's number; 0: outside.</summary>
     public int Level;
+    /// <summary>The magic, counted as the hearts are; MostMagic 0: the game has none.</summary>
+    public int Magic, MostMagic;
+    /// <summary>The crystals set in the palaces' statues, of so many (0: the game has none), and Link's levels.</summary>
+    public int Crystals, MostCrystals, Attack, MagicLevel, LifeLevel;
     public int Triforce;
     /// <summary>Which of its pieces: a bit each.</summary>
     public int TriforcePieces;
