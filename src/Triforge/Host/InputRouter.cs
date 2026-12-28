@@ -47,6 +47,9 @@ public sealed class InputRouter
         _stateSlot = stateSlot;
     }
 
+    /// <summary>The game's moments can be kept and taken up again (its states: F1 to F10, the player's own).</summary>
+    public bool HasStates { get; init; } = true;
+
     /// <summary>The P key's pause (the dev panel's too).</summary>
     public bool Paused { get; set; }
 
@@ -105,7 +108,7 @@ public sealed class InputRouter
             PictureWanted = true;   // (Cmd+G on a Mac too, whose system keeps F11 for itself)
             Presentation.Ui.QuickNote.Hide();
         }
-        bool playing = listens && !Presentation.Ui.UiScreens.IsOpen && !Api.ModScreens.Instance.IsOpen;
+        bool playing = listens && HasStates && !Presentation.Ui.UiScreens.IsOpen && !Api.ModScreens.Instance.IsOpen;
         if (Shortcut(Presentation.Input.Shortcut.SaveState, playing, kb))
         {
             _stateSlot(ZeldaRtl.kSaveLoad_Save, OwnSlot);
@@ -138,7 +141,7 @@ public sealed class InputRouter
         if (keysFree && Pressed(kb, Keys.F12))
             _toggleAutoTest();
 
-        for (int i = 0; i < 10 && keysFree; i++)
+        for (int i = 0; i < 10 && keysFree && HasStates; i++)
         {
             if (Pressed(kb, Keys.F1 + i))
             {

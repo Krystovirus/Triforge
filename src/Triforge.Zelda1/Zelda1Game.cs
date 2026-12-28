@@ -31,7 +31,6 @@ public sealed class Zelda1Game : IClassicGame
     {
         _game.Input.Set((int)buttons);
         _game.Update();
-        _game.Sound.Update();
     }
 
     public void Draw(ClassicPicture picture)
@@ -50,6 +49,13 @@ public sealed class Zelda1Game : IClassicGame
     public void Save() => SaveFolder.SaveProfiles();
     public void Reset() => _game.World.LeaveToFiles();
 
-    public ClassicPanel? Panel => null;
-    public void Choose(int item) { }
+    public ClassicPanel? Panel => Playing ? _game.World.MakePanel() : null;
+
+    public void Choose(int item)
+    {
+        if (!Playing)
+            return;
+        _game.World.Menu.SelectItem((ItemSlot)item);
+        _game.Sound.PlayEffect(SoundEffect.Cursor);
+    }
 }

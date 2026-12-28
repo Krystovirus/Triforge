@@ -16,7 +16,15 @@ namespace Triforge.Presentation.Ui;
 /// </summary>
 internal sealed class PauseScreen : UiScreen
 {
-    private const int Save = 3, ToTitle = 4, Quit = 5, Report = 6;
+    private const int Continue = 0, Options = 1, Achievements = 2, Save = 3, ToTitle = 4, Quit = 5, Report = 6;
+
+    /// <summary>What a game other than A Link to the Past says of the game file played; null: A Link to the Past.</summary>
+    public static Func<string> OtherGame { get; set; }
+
+    // the lines there are: a game without achievements nor bug reports has neither line
+    private static readonly int[] kAll = { Continue, Options, Achievements, Save, ToTitle, Quit, Report }, kOther = { Continue, Options, Save, ToTitle, Quit };
+    private static int[] Lines => OtherGame == null ? kAll : kOther;
+    private int LineAt(int i) => _confirm == null && i < Lines.Length ? Lines[i] : -1;
 
     /// <summary>Marks this moment for a bug report (the program sets it).</summary>
     public static Action MarkBug;
@@ -53,11 +61,11 @@ internal sealed class PauseScreen : UiScreen
         _askedAt = Age;
     }
 
-    private string[] Items => _confirm == null ? MenuItems
+    private string[] Items => _confirm == null ? Lines.Select(l => MenuItems[l]).ToArray()
         : _unsaved ? new[] { _confirm == "Reset" ? EngineTexts.PauseSaveAndReset.Text : EngineTexts.PauseSaveAndQuit.Text, _confirm == "Reset" ? EngineTexts.PauseResetNoSave.Text : EngineTexts.PauseQuitNoSave.Text, EngineTexts.PauseBack.Text }
         : new[] { _confirm == "Reset" ? EngineTexts.PauseYesReset.Text : EngineTexts.PauseYesQuit.Text, EngineTexts.PauseBack.Text };
 
-    private bool Enabled(int i) => _confirm != null || i != Save || _canSave();
+    private bool Enabled(int i) => _confirm != null || LineAt(i) != Save || _canSave();
 
     private bool Settled => _confirm == null || Age - _askedAt >= 0.3;
 
@@ -82,7 +90,7 @@ internal sealed class PauseScreen : UiScreen
             do _cursor = Math.Min((_cursor + n - down) % n, items.Length - 1); while (!Enabled(_cursor));
         if (input.Down)
             do _cursor = Math.Min((_cursor + down) % n, items.Length - 1); while (!Enabled(_cursor));
-        if (_pairs && (input.Left || input.Right) && _cursor != Report && Enabled(_cursor ^ 1))
+        if (_pairs && (input.Left || input.Right) && (_cursor ^ 1) < items.Length && Enabled(_cursor ^ 1))
             _cursor ^= 1;
         for (int i = 0; i < _rects.Count && i < items.Length; i++)
             if (_rects[i].Contains(input.Mouse) && Enabled(i))
@@ -96,7 +104,7 @@ internal sealed class PauseScreen : UiScreen
 
     private void Back()
     {
-        _cursor = _confirm == "Reset" ? ToTitle : Quit;
+        _cursor = Array.IndexOf(Lines, _confirm == "Reset" ? ToTitle : Quit);
         _confirm = null;
     }
 
@@ -111,16 +119,16 @@ internal sealed class PauseScreen : UiScreen
             if (what == "Reset") _reset(); else _quit();
             return;
         }
-        switch (_cursor)
+        switch (LineAt(_cursor))
         {
-            case 0: Close(); break;
-            case 1: UiScreens.Open(new OptionsScreen()); break;
-            case 2: UiScreens.Open(new AchievementsScreen()); break;
+            case Continue: Close(); break;
+            case Options: UiScreens.Open(new OptionsScreen()); break;
+            case Achievements: UiScreens.Open(new AchievementsScreen()); break;
             case Save: _save(); _savedAt = Age; break;
             case Report: MarkBug?.Invoke(); break;
             case ToTitle:
             case Quit:
-                Ask(_cursor == ToTitle ? "Reset" : "Quit");
+                Ask(LineAt(_cursor) == ToTitle ? "Reset" : "Quit");
                 break;
         }
     }
@@ -128,6 +136,8 @@ internal sealed class PauseScreen : UiScreen
     // The game file played and its time, or that none is.
     private static string FileLine()
     {
+        if (OtherGame != null)
+            return OtherGame();
         int file = SettingsStore.CurrentFile;
         if (file == 0)
             return EngineTexts.PauseNoFile.Text;
@@ -204,9 +214,9 @@ internal sealed class PauseScreen : UiScreen
         _rects.Clear();
         for (int i = 0; i < items.Length; i++)
         {
-            float colW = _pairs && (_confirm != null || i != Report) ? (box.Width - 2 * pad - 14 * S) / 2 : box.Width - 2 * pad;
+            float colW = _pairs && (i < items.Length - 1 || i % 2 == 1) ? (box.Width - 2 * pad - 14 * S) / 2 : box.Width - 2 * pad;
             bool second = _pairs && i % 2 == 1;
-            if (_confirm == null && i is ToTitle or Report)
+            if (_confirm == null && !second && LineAt(i) is ToTitle or Report)
             {
                 // the ways out, then the report, apart from the rest
                 float ly = y - rowGap / 2 + groupGap / 2 - S;
@@ -221,7 +231,7 @@ internal sealed class PauseScreen : UiScreen
             float ty = r.Y + (r.Height - lineH) / 2;
             p.Text(p.Ellipsis(items[i], r.Width - 44 * S, UiTextSize.Normal), r.X + 22 * S, ty,
                 !on ? UiTheme.Faint : sel ? UiTheme.ChosenText : UiTheme.Text, UiTextSize.Normal);
-            if (!_pairs || second || i == Report)
+            if (!_pairs || second || i == items.Length - 1)
                 y += rowH + rowGap;
         }
         y -= rowGap;

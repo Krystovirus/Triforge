@@ -86,7 +86,13 @@ internal static class GameSettings
     public const string GameFileTab = "GAME FILE";
 
     /// <summary>Menu tabs; MODS only shows when there are mods in the Mods folder.</summary>
-    public static string[] Tabs => s_modLines.Count != 0 ? kTabsWithMods : kTabs;
+    public static string[] Tabs => Only != null ? s_tabsOfOnly ??= kTabs.Where(t => All.Any(s => s.Tab == t && Only.Contains(s.Key))).ToArray()
+        : s_modLines.Count != 0 ? kTabsWithMods : kTabs;
+    private static string[] s_tabsOfOnly;
+
+    /// <summary>The settings the game played has (their keys), where it is not A Link to the Past; null: all of them.</summary>
+    public static IReadOnlySet<string> Only { get; set; }
+
     private static readonly string[] kTabs = Input.TouchPad.Exists
         ? new[] { GameFileTab, "TOUCH", "VIDEO", "HD EFFECTS", "AUDIO", "CONTROLS", "SYSTEM" }
         : new[] { GameFileTab, "VIDEO", "HD EFFECTS", "AUDIO", "CONTROLS", "SYSTEM" };
@@ -114,7 +120,7 @@ internal static class GameSettings
         string name = Tabs[tab];
         if (name == "MODS")
             return new List<Setting>(s_modLines);
-        var l = All.Concat(s_modOptions).Where(s => s.Tab == name && (OriginalGame || !s.OriginalGameOnly) && (hidden || DebugMenu || !s.InDebugMenu)).ToList();
+        var l = All.Concat(s_modOptions).Where(s => s.Tab == name && (Only == null || Only.Contains(s.Key)) && (OriginalGame || !s.OriginalGameOnly) && (hidden || DebugMenu || !s.InDebugMenu)).ToList();
         if (name != "TOUCH")   // (the original game had none of it)
             l.Add(ResetLine(tab));
         return l;

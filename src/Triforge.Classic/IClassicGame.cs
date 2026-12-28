@@ -55,6 +55,8 @@ public sealed class ClassicPanel
     public int Hearts, MostHearts;
     public int Rupees, Keys, Bombs, MostBombs;
     public bool AnyKey;
+    /// <summary>The counters' pictures.</summary>
+    public ClassicImage? RupeePicture, BombPicture, KeyPicture;
     public IReadOnlyList<ClassicItem> Items = [];
     /// <summary>What is always worn or carried (sword, shield, ring...).</summary>
     public IReadOnlyList<ClassicItem> Gear = [];

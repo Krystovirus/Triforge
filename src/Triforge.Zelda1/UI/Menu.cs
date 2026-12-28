@@ -117,7 +117,7 @@ internal sealed class ProfileSelectMenu : Menu
             SetPage(1);
             _game.Sound.PlayEffect(SoundEffect.Cursor);
         }
-        else if (_game.Input.IsButtonPressing(GameButton.Start))
+        else if (_game.Input.IsAnyButtonPressing(GameButton.Start, GameButton.A))
         {
             switch (_selectedIndex)
             {
@@ -234,12 +234,12 @@ internal sealed class EliminateMenu : Menu
 
     public override void Update()
     {
-        if (_game.Input.IsButtonPressing(GameButton.Select))
+        if (_game.Input.IsAnyButtonPressing(GameButton.Select, GameButton.Down))
         {
             SelectNext();
             _game.Sound.PlayEffect(SoundEffect.Cursor);
         }
-        else if (_game.Input.IsButtonPressing(GameButton.Start))
+        else if (_game.Input.IsAnyButtonPressing(GameButton.Start, GameButton.A))
         {
             switch (_selectedIndex)
             {

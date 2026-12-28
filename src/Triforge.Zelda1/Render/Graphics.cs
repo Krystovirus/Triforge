@@ -176,6 +176,9 @@ internal static class Graphics
         UpdatePalettes();
     }
 
+    /// <summary>The colours are the game's, not the grey ones of a stopped moment.</summary>
+    public static bool IsColoured => _activeSystemPalette == _systemPalette;
+
     public static void EnableGrayscale()
     {
         SwitchSystemPalette(_grayscalePalette);

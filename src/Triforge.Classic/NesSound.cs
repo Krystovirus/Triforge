@@ -35,17 +35,30 @@ public abstract class NesSound : Processor
         Frame();
     }
 
-    /// <summary>Takes the sound made, the same for each channel; what is missing is silence.</summary>
+    /// <summary>
+    /// Takes that much sound, the same for each channel. It is made as it is taken, a frame of it whenever there is not enough:
+    /// the music keeps its pace however the game's frames come.
+    /// </summary>
     public void Take(short[] to, int frames, int channels)
     {
+        while (_made.Count < frames)
+            NextFrame();
         for (int i = 0; i < frames; i++)
         {
-            short v = _made.Count > 0 ? _made.Dequeue() : (short)0;
+            short v = _made.Dequeue();
             for (int c = 0; c < channels; c++)
                 to[i * channels + c] = v;
         }
-        while (_made.Count > Rate / 20)   // (never late: a twentieth of a second at most waits)
-            _made.Dequeue();
+    }
+
+    /// <summary>What the game asked is given to the music program, then its frame of sound (<see cref="PlayFrame"/>, or silence).</summary>
+    protected abstract void NextFrame();
+
+    /// <summary>A frame of silence.</summary>
+    protected void SilentFrame()
+    {
+        Silence();
+        Frame();
     }
 
     // The console's own filters, then the sample.
@@ -174,7 +187,7 @@ public abstract class NesSound : Processor
     private double _sum, _part;
 
     // One frame of sound. The music program sets the chip's own clock anew each frame: its ticks fall at the same places in each.
-    protected void Frame()
+    private void Frame()
     {
         _due += ClockRate / FramesPerSecond;
         double each = ClockRate / Rate;

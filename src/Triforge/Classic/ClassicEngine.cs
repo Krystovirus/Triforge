@@ -1,0 +1,358 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Triforge.Classic;
+using Triforge.Diagnostics;
+using Triforge.Host.DevTools;
+using Triforge.Host.Rendering;
+using Triforge.Presentation;
+using Triforge.Presentation.Input;
+using Triforge.Presentation.Settings;
+using Triforge.Presentation.Ui;
+using Triforge.ZeldaGame;
+
+namespace Triforge.Host.Classic;
+
+/// <summary>
+/// The engine of the two NES games: the same window, pace, sound output, controls, menus, filters, touch buttons and second screen as
+/// A Link to the Past's (<see cref="TriforgeEngine"/>), around a game that draws its picture itself (<see cref="IClassicGame"/>).
+/// What is written for A Link to the Past's memory (the mods, the HD effects, the achievements) is not there.
+/// </summary>
+public sealed class ClassicEngine : Game
+{
+    // The settings these games have; the others are A Link to the Past's.
+    private static readonly HashSet<string> s_settings = new()
+    {
+        "TouchButtons", "TouchOpacity", "TouchSize", "TouchLayout", "TouchFollow", "TouchVibration", "TouchFast",
+        "Fullscreen", "WindowSize", "Orientation", "SecondScreen", "FillScreen", "RenderLines", "FpsLimit", "VSync",
+        "ExtendedAspectRatio", "Filter", "ScreenEffect", "Brightness", "MenuTextSize", "ShowFps", "ShowUps",
+        "Volume", "AudioFrequency", "Buttons", "GameSpeed", "TurboKey", "TurboSpeed",
+        "PadLayout", "SwapButtons", "StickAsDpad", "Deadzone", "ControllerInBackground", "Vibration",
+    };
+
+    private readonly GraphicsDeviceManager _graphics;
+    private readonly IClassicGame _game;
+    private readonly Display _display;
+    private readonly FrameClock _clock = new();
+    private readonly AudioOutput _audio;
+    private readonly InputRouter _input;
+    private readonly TestRun _testRun = new();
+    private readonly ClassicSidePanel _sidePanel;
+    private readonly ClassicPicture _picture = new();
+
+    private SpriteBatch _spriteBatch;
+    private Texture2D _pixel, _texture;
+    private HudLayer _noHud;
+    private ShaderPipeline _shaders;
+    private Overlays _overlays;
+    private uint _frame;
+    private bool _drawn, _exitConfirmed, _over;
+
+    /// <summary>The Android app's way out, as <see cref="TriforgeEngine.Ended"/>.</summary>
+    public static Action Ended { get => TriforgeEngine.Ended; set => TriforgeEngine.Ended = value; }
+
+    public ClassicEngine()
+    {
+        _graphics = new GraphicsDeviceManager(this);
+        WindowPicture.Prepare(_graphics);
+        Content.RootDirectory = OperatingSystem.IsAndroid() ? "Content" : System.IO.Path.Combine(AppContext.BaseDirectory, "Content");
+        IsMouseVisible = false;
+        IsFixedTimeStep = false;
+
+        GameLog.Initialize();
+        // (the filters ask A Link to the Past's picture chip whether the HUD is drawn apart: one at rest says it is not)
+        ZeldaRtl.Env = new ZeldaEnv { ppu = new Snes.Ppu() };
+        ZeldaRtl.Env.ppu.Reset();
+        var cfg = GameStartup.LoadSettings();
+        int rate = cfg.AudioFreq is >= 11025 and <= 48000 ? cfg.AudioFreq : 44100;
+        _game = ClassicStart.Make(GameFolders.AssetsFile, GameFolders.Saves, rate);
+        _display = new Display(_graphics, Window) { Title = _game.Name };
+        _audio = new AudioOutput { Source = _game.Sound };
+        _input = new InputRouter(OpenPauseMenu, SaveAndQuit, () => { }, () => { }, (_, _) => { }) { HasStates = false };
+        _sidePanel = new ClassicSidePanel(_game);
+        GameSettings.Only = s_settings;
+        PauseScreen.OtherGame = () => _game.Name;
+    }
+
+    protected override void Initialize()
+    {
+        HiddenRun.BeforeShown(Window);
+        GameStartup.FineTimer();
+        GameSettings.Changed += ApplyLiveSettings;
+        UiScreens.Host = new Modding.ModUiHost();
+        QuickNote.Install();
+        ApplyShape();
+        _display.ApplyMode();
+        _display.UpdateTitle(false);
+        Window.AllowUserResizing = true;
+#if !ANDROID
+        Window.TextInput += (_, e) => UiScreens.Typed(e.Character);
+#endif
+        base.Initialize();
+    }
+
+    protected override void LoadContent()
+    {
+        _spriteBatch = new SpriteBatch(GraphicsDevice);
+        _pixel = new Texture2D(GraphicsDevice, 1, 1, false, SurfaceFormat.Color);
+        _pixel.SetData(new[] { Color.White });
+        _noHud = new HudLayer(GraphicsDevice);
+        _shaders = new ShaderPipeline(GraphicsDevice, Content, _spriteBatch, new HdLayers(GraphicsDevice, Content));
+        _overlays = new Overlays(GraphicsDevice, _spriteBatch, _pixel);
+        _audio.Start(Config.Instance);
+        UiTheme.Load(GraphicsDevice, Content);
+        _testRun.Start(() => _frame);
+        switch (_testRun.TakeOpenAtStart())
+        {
+            case "pause": OpenPauseMenu(null); break;
+            case "quit": OpenPauseMenu("Quit"); break;
+            case "options": UiScreens.Open(new OptionsScreen()); break;
+        }
+    }
+
+    // The picture is the NES's 240 lines, as wide as the player's aspect ratio makes it.
+    private void ApplyShape()
+    {
+        var cfg = Config.Instance;
+        cfg.ExtendedAspectRatio = 0;
+        cfg.AutoAspect = false;
+        Config.Apply(new[] { Engine.Settings.ConfigTranslation.PictureShape(Engine.Settings.SettingsStore.General) });
+        double ratio = (cfg.ExtendedAspectRatio * 2 + 256) / (cfg.ExtendY ? 240.0 : 224.0);
+        cfg.ExtendY = true;
+        bool wide = cfg.AutoAspect || cfg.ExtendedAspectRatio != 0;
+        Display.ResolveAutoAspect(cfg);
+        if (!cfg.AutoAspect)
+            cfg.ExtendedAspectRatio = wide ? Math.Max(0, (int)Math.Round((ratio * ClassicPicture.NesHeight - ClassicPicture.NesWidth) / 2)) : 0;
+        _display.SetPictureSize(cfg);
+        _picture.Shape(cfg.ExtendedAspectRatio);
+        _drawn = false;
+    }
+
+    private void ApplyLiveSettings()
+    {
+        ApplyShape();
+        _display.ApplyLiveChanges(GraphicsDevice);
+    }
+
+    private void OpenPauseMenu(string ask) => UiScreens.Open(new PauseScreen(() => _game.CanSave, () => _game.CanSave,
+        save: _game.Save, reset: () => { _game.Reset(); _drawn = false; }, quit: Leave, ask));
+
+    // The inputs that save and quit: saved, then the choice of the game file.
+    private bool SaveAndQuit(bool lastTime)
+    {
+        if (!_game.Playing || UiScreens.IsOpen && !UiScreens.OnlyMenus)
+            return true;
+        UiScreens.CloseAll();
+        _game.Save();
+        _game.Reset();
+        _input.ScreenOpen();
+        _clock.Hold();
+        return true;
+    }
+
+    // The SNES's buttons the player set, for the NES's: B and A strike as in A Link to the Past, Y and X use the item, L and R change it.
+    private static ClassicButtons ButtonsOf(int snes)
+    {
+        var b = ClassicButtons.None;
+        void On(int from, ClassicButtons to) { if ((snes & from) != 0) b |= to; }
+        On(JoypadButtons.B | JoypadButtons.A, ClassicButtons.A);
+        On(JoypadButtons.Y | JoypadButtons.X, ClassicButtons.B);
+        On(JoypadButtons.Start, ClassicButtons.Start);
+        On(JoypadButtons.Select, ClassicButtons.Select);
+        On(JoypadButtons.L, ClassicButtons.ItemBefore);
+        On(JoypadButtons.R, ClassicButtons.ItemAfter);
+        On(JoypadButtons.Up, ClassicButtons.Up);
+        On(JoypadButtons.Down, ClassicButtons.Down);
+        On(JoypadButtons.Left, ClassicButtons.Left);
+        On(JoypadButtons.Right, ClassicButtons.Right);
+        return b;
+    }
+
+    protected override void Update(GameTime gameTime)
+    {
+        if (_over)
+            return;
+        bool scriptedKeys = _testRun.HoldKeys(_frame);
+        PlayerKeys.Update();
+        TouchPad.Update(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height, needed: false);
+        if (_display.Turned(GraphicsDevice.Viewport))
+            ApplyLiveSettings();
+        _sidePanel.Update(GraphicsDevice.Viewport, _display.SnesWidth, _display.SnesHeight);
+        if (_testRun.OpenDue(_frame, UiScreens.IsOpen, out string ask))
+            OpenPauseMenu(ask);
+        _input.Update(IsActive || scriptedKeys, _testRun.Active ? _testRun.HeldButtons(_frame) : 0);
+        if (!_testRun.Active && !HiddenRun.Active || LaunchArgs.Has("TF_PADASK"))
+            PadLayoutScreen.AskOnce();
+        IsMouseVisible = UiScreens.IsOpen;
+
+        if (UiScreens.IsOpen)
+            UpdateScreens(gameTime);
+        else
+            UpdateGame();
+        Rumble.Update(false);
+        PadsAwake.Update();
+        base.Update(gameTime);
+    }
+
+    private void UpdateScreens(GameTime gameTime)
+    {
+        int scripted = 0;
+        if (_testRun.Active)
+        {
+            scripted = _testRun.HeldButtons(_frame);
+            _testRun.InjectPresses(_frame);
+            _frame++;   // (a test's frames count under a screen too)
+        }
+        UiScreens.Update(gameTime.ElapsedGameTime.TotalSeconds, IsActive || PlayerKeys.Scripted != null, scripted);
+        _input.ScreenOpen();
+        _clock.Hold();
+        _clock.Speed = 1;
+    }
+
+    // The frames due by the clock, then whether a picture is due.
+    private void UpdateGame()
+    {
+        if (_display.TitleOutOfDate(PerfCounter.Tick()))
+            _display.UpdateTitle(false);
+        if (_input.Paused)
+        {
+            _clock.Hold();
+            Thread.Sleep(10);
+            return;
+        }
+        var cfg = Config.Instance;
+        _clock.WaitToBegin(cfg.FpsLimit);
+        if (_testRun.Active)
+            _testRun.InjectPresses(_frame);
+        int buttons = _input.GameButtons(_testRun.HeldButtons(_frame));
+        double now = _clock.Now;
+        int speed = _input.Turbo ? Math.Max(2, (int)cfg.TurboSpeed) : cfg.GameSpeed >= 2 ? 2 : 1;
+        _clock.Behind(!IsActive);
+        _display.FollowScreen(GraphicsDevice, byClock: _testRun.Active || _clock.GaveUp);
+        _clock.FollowScreen(_display.FollowedRate, now);
+        _clock.Advance(now, speed, false);
+        int most = 4 * speed, ran = 0;
+        while (_clock.GameFrames >= 1 && ran < most)
+        {
+            _clock.GameFrames -= 1;
+            ran++;
+            if (ran > 1 && _testRun.Active)
+                buttons = _input.GameButtons(_testRun.HeldButtons(_frame));
+            _game.Frame(ButtonsOf(buttons));
+            _frame++;
+            _audio.AfterGameFrame(speed);
+        }
+        if (ran == most && _clock.GameFrames > 1)
+            _clock.GameFrames = 1;   // too slow to keep up: the rest is dropped
+        if (ran != 0)
+            _drawn = false;
+        if (!_clock.PictureDue(now, cfg.FpsLimit, false))
+            SuppressDraw();
+    }
+
+    protected override void Draw(GameTime gameTime)
+    {
+        if (_over)
+            return;
+        WindowPicture.Begin(GraphicsDevice);
+        try
+        {
+            int w = _display.SnesWidth, h = _display.SnesHeight;
+            _sidePanel.Prepare(GraphicsDevice, _spriteBatch);
+            var picture = _display.PictureRect(GraphicsDevice.Viewport, out _);
+            _shaders.Draw(Picture(), picture, _frame, w, h, _noHud);
+            _sidePanel.Show(GraphicsDevice, _spriteBatch);
+            _overlays.Draw(picture, w, h, _testRun.Active ? 1 : _clock.Speed, _input.Paused);
+            _overlays.DrawTouchPad();
+        }
+        catch (Exception ex)
+        {
+            GameLog.LogOnce("draw_crash", $"Draw CRASH: {ex.GetType().Name}: {ex.Message}\n{ex.StackTrace}");
+            try { _spriteBatch.End(); }   // the next pictures start clean
+            catch (Exception) { }
+            WindowPicture.Set(GraphicsDevice);
+        }
+        if (_input.PictureWanted)
+        {
+            _input.PictureWanted = false;
+            ScreenPicture.Take(GraphicsDevice);
+        }
+        if (_testRun.SaveShot(GraphicsDevice, _frame))
+        {
+            _exitConfirmed = true;
+            Exit();
+        }
+        base.Draw(gameTime);
+    }
+
+    private Texture2D Picture()
+    {
+        if (_texture == null || _texture.Width != _picture.Width || _texture.Height != _picture.Height)
+        {
+            _texture?.Dispose();
+            _texture = new Texture2D(GraphicsDevice, _picture.Width, _picture.Height, false, SurfaceFormat.Color);
+            _drawn = false;
+        }
+        if (!_drawn)
+        {
+            _game.Draw(_picture);
+            GraphicsDevice.Textures[0] = null;   // (a texture in use cannot be written)
+            _texture.SetData(_picture.Pixels);
+            _drawn = true;
+        }
+        return _texture;
+    }
+
+    protected override void EndDraw()
+    {
+        WindowPicture.End(GraphicsDevice, _spriteBatch);
+        _clock.WaitToShow(Config.Instance.FpsLimit);
+        base.EndDraw();
+        _clock.Shown(UiScreens.IsOpen || _input.Paused ? -1 : Config.Instance.FpsLimit);
+    }
+
+    // ---------------------------------------------------------------- leaving
+
+    protected override void OnExiting(object sender, ExitingEventArgs args)
+    {
+        if (!_exitConfirmed && !_testRun.Active && _game.Playing && UiScreens.TopName != nameof(PauseScreen))
+        {
+            args.Cancel = true;
+            OpenPauseMenu("Quit");
+            return;
+        }
+        End();
+        base.OnExiting(sender, args);
+    }
+
+    private void Leave()
+    {
+        _exitConfirmed = true;
+        if (Ended == null)
+        {
+            Exit();
+            return;
+        }
+        if (_over)
+            return;
+        End();
+        Ended();
+    }
+
+    /// <summary>The player left for another app, which may be stopped there without a word: what changed is written.</summary>
+    public void SaveNow() => GameSettings.SaveIfChanged();
+
+    private void End()
+    {
+        if (_over)
+            return;
+        _over = true;
+        GameSettings.SaveIfChanged();
+        GameLog.Close();
+        _audio.Dispose();
+        _pixel?.Dispose();
+        _texture?.Dispose();
+    }
+}

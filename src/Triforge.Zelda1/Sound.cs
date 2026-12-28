@@ -53,7 +53,7 @@ internal sealed class Sound
     private bool _paused;
 
     /// <summary>The cartridge's program, its sound made at that rate (null: a game nobody hears).</summary>
-    public void Start(byte[] prg, int rate) => _program = new Program(prg, rate);
+    public void Start(byte[] prg, int rate) => _program = new Program(this, prg, rate);
 
     public void Take(short[] to, int frames, int channels)
     {
@@ -110,43 +110,44 @@ internal sealed class Sound
     public void Pause() => _paused = true;
     public void Unpause() => _paused = false;
 
-    /// <summary>One frame of the game: its sound made.</summary>
-    public void Update()
+    // One frame of sound, as it is taken: what must go on is asked for again.
+    private void MakeFrame(Program program)
     {
-        if (_program == null)
-            return;
         if (_paused)
         {
-            _program.PlaySilence();
+            program.PlaySilence();
             return;
         }
-        if (_ambient is { } always && !_program.Plays(s_effects[(int)always].Where))
+        if (_ambient is { } always && !program.Plays(s_effects[(int)always].Where))
             Ask(s_effects[(int)always]);
-        if (_event is { } over && !_program.Plays(s_songs[(int)over].Where))
+        if (_event is { } over && !program.Plays(s_songs[(int)over].Where))
         {
             _event = null;
             if (_main is { } song)
                 Ask(s_songs[(int)song]);
         }
-        else if (_event == null && _mainLoops && _main is { } again && !_program.Plays(s_songs[(int)again].Where))
+        else if (_event == null && _mainLoops && _main is { } again && !program.Plays(s_songs[(int)again].Where))
             Ask(s_songs[(int)again]);
-        _program.PlayFrame();
+        program.PlayFrame();
     }
 
     private void Ask((int Where, int What) sound) => _program?.Ask(sound.Where, sound.What);
 
     private sealed class Program : NesSound
     {
+        private readonly Sound _sound;
         private const int Begin = 0x9825, Asked = 0x600;
         // where the program says what it plays, of each kind asked for
         private static readonly int[] s_plays = { 0x609, 0x608, 0x607, 0x606, 0x605 };
 
-        public Program(byte[] prg, int rate) : base(Begin, rate)
+        public Program(Sound sound, byte[] prg, int rate) : base(Begin, rate)
         {
+            _sound = sound;
             Array.Copy(prg, 0, _m, 0x8000, 0x4000);              // the bank with the music, and the one always there
             Array.Copy(prg, 0x1C000, _m, 0xC000, 0x4000);
         }
 
+        protected override void NextFrame() => _sound.MakeFrame(this);
         public new void PlayFrame() => base.PlayFrame();
         public void Ask(int where, int what) => _m[Asked + where] = (byte)what;
         public bool Plays(int where) => _m[s_plays[where]] != 0 || _m[Asked + where] != 0;
@@ -170,10 +171,6 @@ internal sealed class Sound
             StopEffects();
             _m[Asked] = _m[s_plays[Songs]] = 0;
         }
-        public void PlaySilence()
-        {
-            Silence();
-            base.Frame();
-        }
+        public void PlaySilence() => SilentFrame();
     }
 }

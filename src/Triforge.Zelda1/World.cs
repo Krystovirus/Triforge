@@ -1959,10 +1959,7 @@ internal sealed unsafe partial class World
         AddRoomToHistory();
         MoveRoomItem();
 
-        if (!IsOverworld())
-        {
-            GetCurrentRoomFlags().VisitState = true;
-        }
+        GetCurrentRoomFlags().VisitState = true;   // (outside too: the panel's map shows the places seen)
     }
 
     private void Pause()

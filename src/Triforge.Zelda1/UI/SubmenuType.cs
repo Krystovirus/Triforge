@@ -299,6 +299,22 @@ internal sealed class SubmenuType
         profile.SelectedItem = _activeSlots[_activeUISlot];
     }
 
+    /// <summary>The items for the B button, in the menu's order, as the panel beside the game shows them.</summary>
+    public IEnumerable<Triforge.Classic.ClassicItem> PanelItems()
+    {
+        var profile = _game.World.Profile;
+        for (var i = 0; i < ActiveItems; i++)
+        {
+            ItemSlot slot = 0;
+            var item = GetItemIdForUISlot(i, ref slot);
+            if (item == ItemId.None)
+                yield return new Triforge.Classic.ClassicItem((int)_inventoryOrder[i], null, null, false, false);
+            else
+                yield return new Triforge.Classic.ClassicItem((int)_inventoryOrder[i], _game.World.ItemPicture(item),
+                    slot == ItemSlot.Bombs ? profile.Items[slot] : null, profile.SelectedItem == slot, slot != ItemSlot.Letter || profile.Items[slot] == 1);
+        }
+    }
+
     public void SelectItem(ItemSlot slot)
     {
         UpdateActiveItems();
