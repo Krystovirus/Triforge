@@ -320,6 +320,8 @@ public static class GameData
     {
         if (file.Length == 0)
             throw new InvalidDataException("This file is empty: it holds no game.");
+        if (NesRom.Is(file))
+            throw new InvalidDataException(NesProblem(new NesRom(file)));
         if (file.Length < 0x80000 || file.Length > 0x800000)
             throw new InvalidDataException("This file is not a ROM of A Link to the Past.");
         var v = new Rom(file).Version;
@@ -329,6 +331,14 @@ public static class GameData
             throw new InvalidDataException($"This is A Link to the Past ({v.Label}). Triforge cannot play this version yet: choose {PlayableText}.");
         return v;
     }
+
+    /// <summary>
+    /// What to tell the player who chose an NES ROM. The two NES games are known by name; none of them has its engine
+    /// yet (docs/dev/three-games.md): when one does, its ROMs are added like the others.
+    /// </summary>
+    private static string NesProblem(NesRom rom) => rom.Version is { } v
+        ? $"This is {NesRom.NameOf(v.Game)} ({v.Label}). Triforge cannot play this game yet."
+        : "This NES ROM is not one Triforge knows.";
 
     /// <summary>Gives a data the name the player chose (empty: its version's).</summary>
     public static Entry Rename(string sha1, string name)
