@@ -299,7 +299,7 @@ public static class GameData
         lock (s_lock)
         {
             string sha = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(
-                (file.Length & 0xfffff) == 0x200 ? file.AsSpan(0x200) : file.AsSpan()));
+                (file.Length & 0x7fff) == 0x200 ? file.AsSpan(0x200) : file.AsSpan()));
             existed = Find(sha) != null;
             return Make(file, progress);
         }

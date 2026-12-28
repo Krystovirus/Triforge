@@ -11,7 +11,11 @@ namespace Triforge.RomData;
 internal sealed class TextLanguage
 {
     public string[] Alphabet { get; init; }
-    public string[] Dictionary { get; init; }
+    public string[] Dictionary { get; set; }
+    /// <summary>Where the ROM keeps its dictionary's pointers (words, the text's bank) and how many words, for a language whose
+    /// words are read from it (<see cref="Text.ReadDictionary"/>); 0: <see cref="Dictionary"/> is given.</summary>
+    public int DictionaryPointers { get; init; }
+    public int DictionaryCount { get; init; }
     public int[] CommandLengths { get; init; }
     public string[] CommandNames { get; init; }
     public int[] RomAddrs { get; init; }
@@ -37,6 +41,8 @@ internal static class Text
     public static List<string> ReadStrings(Rom rom, string lang)
     {
         var info = TextLanguages.All[lang];
+        if (info.DictionaryPointers != 0)
+            info.Dictionary = ReadDictionary(rom, info);
         int p = info.RomAddrs[0], romIdx = 1;
         var result = new List<string>();
         while (true)
@@ -95,6 +101,15 @@ internal static class Text
         foreach (int id in missing)
             result.Insert(id, id == 4 ? "[Speed 00]0- [Number 00]. 1- [Number 01][2]2- [Number 02]. 3- [Number 03]" : "");
         return result;
+    }
+
+    /// <summary>The dictionary's words of a ROM: each from its pointer up to the next one's, in the language's letters.</summary>
+    private static string[] ReadDictionary(Rom rom, TextLanguage info)
+    {
+        int bank = info.DictionaryPointers & 0xff0000;
+        int At(int i) => bank | rom.GetWord(info.DictionaryPointers + i * 2);
+        return Enumerable.Range(0, info.DictionaryCount)
+            .Select(i => string.Concat(rom.GetBytes(At(i), At(i + 1) - At(i)).Select(c => info.Alphabet[c]))).ToArray();
     }
 
     /// <summary>

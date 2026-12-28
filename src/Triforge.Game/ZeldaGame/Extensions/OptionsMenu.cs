@@ -63,7 +63,15 @@ public static class OptionsMenu
                 for (int i = 0; i < rows[r].Length; i++)
                     PutTile(kBg3Map, 20 + r, 6 + i, rows[r][i]);
             int len = Math.Max(rows[0].Length, rows[2].Length);
-            PutBig(24, 6, "OPTIONS".PadRight(len), kPalBig);
+            // (a version whose letters are not the USA's writes the word its own way: the dialogue's codes)
+            byte[] word = VersionTables.Bytes("kFileSelect_Options", null);
+            PutBig(24, 6, (word == null ? "OPTIONS" : "").PadRight(len), kPalBig);
+            for (int i = 0; word != null && i < word.Length; i++)
+            {
+                int code = (word[i] & 0xf0) << 1 | word[i] & 0x0f;
+                PutTile(kBg3Map, 24, 6 + i, (ushort)(kPalBig | code));
+                PutTile(kBg3Map, 25, 6 + i, (ushort)(kPalBig | code + 0x10));
+            }
             return;
         }
         PutBig(20, 6, "COPY  PLAYER", kPalBig);

@@ -403,5 +403,6 @@ internal static partial class TextLanguages
         ["redux"] = LangUS,
         ["nl"] = LangNL,
         ["sv"] = LangSV,
+        ["ru"] = LangRU,
     };
 }

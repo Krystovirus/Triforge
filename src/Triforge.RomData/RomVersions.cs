@@ -41,6 +41,9 @@ public static class RomVersions
         V("9325C22EB0A2A1F0017157C8B620BC3A605CEDE1", "redux", "English Redux - https://www.romhacking.net/hacks/2594/", "English Redux"),
         V("FA8ADFDBA2697C9A54D583A1284A22AC764C7637", "nl", "Dutch - https://www.romhacking.net/translations/1124/", "Dutch translation"),
         V("43CD3438469B2C3FE879EA2F410B3EF3CB3F1CA4", "sv", "Swedish - https://www.romhacking.net/translations/982/", "Swedish translation"),
+        // not in the asset tool's list: the Chief-Net Russian translation of the USA version ([T+Rus]). The USA's code and
+        // places; its own letters in the text's font, its own text and drawn words
+        V("4A9ABC4A40A5B1B0D18E92D3976DE3AB54561E38", "ru", "Russian - Chief-Net", "Russian translation", RomLayout.Ru),
         // not in the asset tool's list: the speedrunners' version (TASVideos: Zelda no Densetsu - Kamigami no Triforce
         // (J) (V1.0) [!], MD5 03A63945398191337E896E5771F77173, CRC32 3322EFFC); its code is the game's CodeRevision
         // jp10, its text its own (RomLayout.OwnText)

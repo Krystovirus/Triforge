@@ -23,6 +23,7 @@ internal static class Font
         ["redux"] = (0x8e8000, 256, 0x8ECADF, 99),
         ["nl"] = (0x8e8000, 256, 0x8ECADF, 99),
         ["sv"] = (0x8e8000, 256, 0x8ECADF, 99),
+        ["ru"] = (0x8e8000, 256, 0x8ECADF, 99),
     };
 
     private const int W = 128 + 15;

@@ -31,6 +31,14 @@ Eight official versions, each unmodified.
 "Version" is the name the launcher gives it. "Shown as" is the code in the Language column of the launcher's
 [Game data](Game-Data) page.
 
+### A fan translation
+
+One fan translation is playable as the USA version, with its own letters, texts and drawn words:
+
+| Version | Language | Shown as | SHA-1 of the ROM |
+|---|---|---|---|
+| Russian translation (Chief-Net) | Russian | RU | `4A9ABC4A40A5B1B0D18E92D3976DE3AB54561E38` |
+
 ## Recognised, not playable
 
 Seven ROMs of fan translations, named as the launcher names them:

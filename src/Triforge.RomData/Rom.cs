@@ -24,8 +24,8 @@ public sealed class Rom
     public Rom(byte[] file)
     {
         byte[] rom = file;
-        // Remove the SMC header?
-        if ((rom.Length & 0xfffff) == 0x200)
+        // Remove the SMC header? (a ROM is whole 32 KB banks: a translation may be larger than 1 MB, 1.5 MB)
+        if ((rom.Length & 0x7fff) == 0x200)
             rom = rom.AsSpan(0x200).ToArray();
         string hash = Convert.ToHexString(SHA1.HashData(rom));
         RomVersion version = RomVersions.Find(hash);
