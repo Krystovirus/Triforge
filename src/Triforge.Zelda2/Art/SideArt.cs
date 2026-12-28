@@ -9,7 +9,7 @@ namespace Triforge.Zelda2.Art;
 /// </summary>
 internal static class SideArt
 {
-    public enum Behind { Flat, Sky, Night, Wood, Rock, Wall }
+    public enum Behind { Flat, Sky, Night, Title, Wood, Rock, Wall }
 
     private static readonly uint[] s_sky = [Hex(0x3C78D8), Hex(0x4C8CE4), Hex(0x60A0EC), Hex(0x78B4F2), Hex(0x94C8F6), Hex(0xB0D8F8), Hex(0xCCE8F8)];
     private static readonly uint[] s_cloud = [Hex(0xA8C8F0), Hex(0xC8DCF8), Hex(0xE4F0FC), Hex(0xFFFFFF)];
@@ -70,6 +70,13 @@ internal static class SideArt
                 s_cloudsNear.Lay(to, y, (int)(scroll * 0.22f + frame * 0.03f) - side);
                 s_hillsFar.Lay(to, y, (int)(scroll * 0.30f) - side + Before);
                 s_hillsNear.Lay(to, y, (int)(scroll * 0.48f) - side + Before);
+                break;
+            case Behind.Title:
+                // (over the sea of the title; under it the ruins are on black)
+                if (y >= 144) { to.Fill(0xFF000000); break; }
+                Fade(to, side, y, (y - 4) / 170f, s_dusk);
+                for (int i = 0; i < to.Length; i++)
+                    if (Chance(i - side, y, 231) is var far && far % 397 == 0) to[i] = (far >> 12 & 63) > (frame >> 2 & 63) ? Hex(0xD0D8FF) : Hex(0x687098);
                 break;
             case Behind.Night:
                 Fade(to, side, y, (y - 8) / 180f, s_dusk);

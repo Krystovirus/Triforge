@@ -41,6 +41,13 @@ internal sealed class Game
         Input.Update();
     }
 
+    /// <summary>A frame goes by without the game (the title).</summary>
+    public void Pass()
+    {
+        ++FrameCounter;
+        Input.Update();
+    }
+
     public void Draw() => World.Draw();
 
     // JOE: TODO: Move to TryShoot pattern?

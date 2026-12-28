@@ -54,11 +54,27 @@ public sealed partial class Zelda2Game : IClassicGame
             | (buttons.HasFlag(ClassicButtons.Left) ? 2 : 0) | (buttons.HasFlag(ClassicButtons.Right) ? 1 : 0));
         NextSpell(buttons);
         BeforeFrame();
-        _code.Frame();
+        Step();
         AfterFrame();
         _frame++;
         if (_code.KeptChanged && _frame % 60 == 0)
             WriteFile();
+    }
+
+    // The game's own frame. Should it ever come where none of its routines is (the original would run into nonsense there and hang), it is again where it was
+    // two seconds before.
+    private byte[]? _good, _better;
+    private uint _lost;
+
+    private void Step()
+    {
+        if (_frame % 120 == 0) (_good, _better) = (_better, TakeState());
+        try { _code.Frame(); }
+        catch (InvalidOperationException) when (_good != null && (_lost == 0 || _frame - _lost > 600))
+        {
+            _lost = _frame;
+            GiveState(_good, back: false);
+        }
     }
 
     // ---- What is past the screen's sides: the enemies there (asked of the game's own routine, before it moves them itself)
@@ -237,9 +253,12 @@ public sealed partial class Zelda2Game : IClassicGame
     {
         var screen = _code.Screen;
         bool map = OnMap && !screen.HasCounters;
-        picture.Modern = Modern && Playing;
+        // (before the game: its title and its story, then the choice of the game file, which is not a picture)
+        bool title = R[0x76C] == 0 && Mode is >= 1 and <= 4;
+        picture.Modern = Modern && (Playing || title);
+        _look.Past = title ? Screen.Sides.Turned : OnMap || screen.HasCounters ? Screen.Sides.More : Screen.Sides.Nothing;
         _look.Frame = _frame;
-        _look.Behind = !Modern || !InPlace ? SideArt.Behind.Flat : BehindPlace(screen.BackColour);
+        _look.Behind = Modern && title ? SideArt.Behind.Title : !Modern || !InPlace ? SideArt.Behind.Flat : BehindPlace(screen.BackColour);
         _look.Ground = null;
         _look.OnMap = map;
         _side = picture.Side;

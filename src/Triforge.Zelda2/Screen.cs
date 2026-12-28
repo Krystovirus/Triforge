@@ -132,6 +132,8 @@ public sealed partial class Screen
     private int SplitLine => Math.Min(240, _sprites[0] + 1 + Tall);
     private int Tall => (_top.Control & 0x20) != 0 ? 16 : 8;
 
+    internal enum Sides { More, Turned, Nothing }
+
     /// <summary>What the original's picture is drawn with, or over.</summary>
     internal sealed class Look
     {
@@ -141,6 +143,8 @@ public sealed partial class Screen
         public Action<ClassicPicture>? Ground;
         public uint Frame;
         public bool OnMap;
+        /// <summary>What a picture of one screen's width has on its sides: what the console has there, itself turned over, nothing.</summary>
+        public Sides Past;
         public Place? Place;
         /// <summary>The place's ground painted anew.</summary>
         public Art.SideLand? Land;
@@ -206,7 +210,7 @@ public sealed partial class Screen
             }
             if ((_show & 8) != 0 && (look.Ground == null || _split && y < line))
                 Line(picture, y, from, part, solid, _split && y < line, look);
-            if (look.Place != null && (_show & 8) != 0 && y >= line) Sides(picture, y, look.Place, part.Control, solid, look);
+            if (look.Place != null && (_show & 8) != 0 && y >= line) Beyond(picture, y, look.Place, part.Control, solid, look);
             if ((_show & 16) == 0) continue;
             Sprites(picture, y, solid, look.OnMap, _sprites, _split ? 1 : 0, 0, 0, 256);      // (the first is only the mark the game waits for)
             if (y < line) continue;
@@ -224,7 +228,13 @@ public sealed partial class Screen
         int first = counters || look.Place != null ? picture.Side : 0, last = counters || look.Place != null ? picture.Side + 256 : width;
         for (int i = first; i < last; i++)
         {
-            int x = i - picture.Side + part.X + (part.Control & 1) * 256 & 511;
+            int inside = i - picture.Side;
+            if ((uint)inside > 255 && look.Past != Sides.More && !counters)
+            {
+                if (look.Past == Sides.Nothing) continue;
+                inside = inside < 0 ? -1 - inside : 511 - inside;
+            }
+            int x = inside + part.X + (part.Control & 1) * 256 & 511;
             int table = 0x2000 | tableY << 11 | (x & 256) << 2;
             int column = x >> 3 & 31, row = from >> 3, square = _squares[Square(table | row << 5 | column)];
             if (!counters && look.Land != null && look.Place is { } place && y - Place.Top is >= 0 and < Place.Down * 16)
@@ -267,7 +277,7 @@ public sealed partial class Screen
     private bool Burning(int tile) => tile == Flame || tile == FireBall && _chr.AsSpan(Picture(FireBall << 4), 16).SequenceEqual(_chr.AsSpan(FireBall << 4, 16));
 
     // A line of the place on both sides of the screen.
-    private void Sides(ClassicPicture picture, int y, Place place, int control, Span<bool> solid, Look look)
+    private void Beyond(ClassicPicture picture, int y, Place place, int control, Span<bool> solid, Look look)
     {
         int row = y - Place.Top >> 4;
         if ((uint)row >= Place.Down) return;

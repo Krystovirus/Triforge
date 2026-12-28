@@ -32,7 +32,8 @@ A Link to the Past's path is not touched. Its engine, its API and its mods share
 | Third tab of the second screen: the Start menu, the achievements | yes | yes, 40 achievements of its own | yes, 34 of its own |
 | Filters, speed | yes | yes | yes |
 | HD water, light, cloud shadows, contact shadows | yes | yes, over a land painted anew | yes, over a map and places painted anew |
-| Save states, rewind | yes | not yet | not yet |
+| Save states, going back in time | yes | yes | yes |
+| Title, story | yes | read from the cartridge (`Zelda1/UI/TitleScreen.cs`) | the cartridge's own logic |
 | Mods, GD Editor, Randomizer, multiplayer | yes | no: written for A Link to the Past's memory | no |
 
 ## The new pictures
@@ -47,12 +48,22 @@ A Link to the Past's path is not touched. Its engine, its API and its mods share
 ## Zelda II's checks
 
 `Zelda2Code.Bank*.cs` was played beside the original program, by random buttons, all of its memory, its screen and its save compared after each
-frame: 100 games of 9000 frames, no difference. The great palace was not reached by them.
+frame: 100 games of 9000 frames, no difference. So were the great palace (its 55 areas, 60 games),
+the east and the ending.
+
+## States
+
+`IClassicGame.TakeState` gives the whole game as bytes, `GiveState` puts it back; `zelda1-state10.sav` is the player's own, 0 to 9 are F1 to F10's.
+
+- Zelda II is its memory, its screen and its registers. Its three game files are left as they are.
+- The Legend of Zelda is made of objects: `Triforge.Classic/StateKeeper.cs` writes every object that can be reached from the game, field by field. A field that is
+  not of the game (a picture worked out, the sound) is marked `[Unkept]`. Its chance is its own (`Dice`), so that a moment plays on as it did.
+- `ClassicRewind` keeps one state a second and the buttons of each frame: a frame between two is played again up to there.
 
 ## Order
 
 1. The launcher knows the three games. *(done)*
-2. The Legend of Zelda plays: picture, sound, controls, saves. *(done; its title screen and its story are still to make)*
+2. The Legend of Zelda plays: picture, sound, controls, saves. *(done)*
 3. Its wide screen, its second screen, its menus. *(done)*
 4. Zelda II, the same. *(done)*
 5. The three checked on Windows, Linux and Android, and the change proposed.

@@ -2542,6 +2542,93 @@ public sealed partial class Zelda2Code
         return;
     }
 
+    private void At_59CCE()
+    {
+        From(0x9CD0); At_59D18(); if (_to != 0x9CD0) return;
+        A = R[0x45E + X];
+        _n = _z = A;
+        if (A == 0) goto L9CFA;
+        Y = R[0x44C + X];
+        C = Y >= 0x20;
+        if (Y >= 0x20) goto L9CEB;
+        A = R[0x12];
+        A &= 0x02;
+        if (A == 0) goto L9CEB;
+        Y = R[(byte)(0x97 + X)];
+        A = 0xF8;
+        _n = _z = A;
+        R[0x200 + Y] = A;
+        Back();
+        return;
+    L9CEB:
+        Y = R[(byte)(0x97 + X)];
+        A = R[0x202 + Y];
+        A &= 0x43;
+        R[0x202 + Y] = A;
+        A = 0x52;
+        _n = _z = A;
+        R[0x201 + Y] = A;
+    L9CFA:
+        Back();
+        return;
+    }
+
+    private void At_59CFB()
+    {
+        A = R[0x12];
+        A &= 0x03;
+        A |= R[0x202 + Y];
+        _n = _z = A;
+        R[0x202 + Y] = A;
+        Back();
+        return;
+    }
+
+    private void At_59D06()
+    {
+        A = R[(byte)(0x66 + X)];
+        C = (A & 1) != 0;
+        A = (byte)(A >> 1);
+        A = 0x00;
+        A = (byte)(A >> 1 | (C ? 0x80 : 0));
+        Push(A);
+        A = R[0x12];
+        A = (byte)(A >> 1);
+        A = (byte)(A >> 1);
+        C = (A & 1) != 0;
+        A = (byte)(A >> 1);
+        A = Pull();
+        _c = (A & 1) != 0;
+        A = (byte)(A >> 1 | (C ? 0x80 : 0));
+        C = _c;
+        A |= 0x01;
+        _n = _z = A;
+        if (A != 0) { At_59D22(); return; }
+        At_59D18(); return;
+    }
+
+    private void At_59D18()
+    {
+        A = R[0x12];
+        A = (byte)(A << 1);
+        A = (byte)(A << 1);
+        A = (byte)(A << 1);
+        C = true;
+        A = (byte)(A << 1 | (C ? 1 : 0));
+        C = (A & 0x80) != 0;
+        A = (byte)(A << 1);
+        A &= 0xC3;
+        _n = _z = A;
+        At_59D22(); return;
+    }
+
+    private void At_59D22()
+    {
+        R[0x202 + Y] = A;
+        Back();
+        return;
+    }
+
     private void EnemyRoutines1Fokka_59D2C()
     {
         From(0x9D2E); Display_7EF11(); if (_to != 0x9D2E) return;
@@ -6362,6 +6449,11 @@ public sealed partial class Zelda2Code
             case 0x9C5F: At_59C5F(); return true;
             case 0x9C69: At_59C69(); return true;
             case 0x9C99: At_59C99(); return true;
+            case 0x9CCE: At_59CCE(); return true;
+            case 0x9CFB: At_59CFB(); return true;
+            case 0x9D06: At_59D06(); return true;
+            case 0x9D18: At_59D18(); return true;
+            case 0x9D22: At_59D22(); return true;
             case 0x9D2C: EnemyRoutines1Fokka_59D2C(); return true;
             case 0x9D54: At_59D54(); return true;
             case 0x9E42: At_59E42(); return true;

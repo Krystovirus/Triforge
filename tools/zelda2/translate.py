@@ -19,7 +19,7 @@ STARTS = {(5, 0xA6A0): "ResetMemory", (7, 0xC4CB): "LoadPlace", (5, 0xB9CA): "Sa
 
 # What is known of the enemies, a table for each kind of place, copied to $6D00 as Link comes in: where in it the addresses of their routines are
 ENEMIES = [(1, 0x9400), (2, 0x9400), (3, 0x9400), (4, 0x9400), (4, 0xA900), (5, 0x9400)]
-ENEMY_ROUTINES = [(0x00, 11), (0x45, 36), (0x8D, 36), (0x165, 36)]     # what they throw; as they come; each frame; their picture
+ENEMY_ROUTINES = [(0x00, 11), (0x45, 36), (0x8D, 36), (0x165, 36), (0x1C0, 10)]     # what they throw; as they come; each frame; their picture; the picture of what they throw
 
 BRANCH = {"BEQ": ("Z", True), "BNE": ("Z", False), "BMI": ("N", True), "BPL": ("N", False), "BCS": ("C", True), "BCC": ("C", False), "BVS": ("V", True), "BVC": ("V", False)}
 IMPLIED_NZ = {"TAX": ("X", "A"), "TAY": ("Y", "A"), "TXA": ("A", "X"), "TYA": ("A", "Y"), "TSX": ("X", "S"), "INX": ("X", "(byte)(X + 1)"), "DEX": ("X", "(byte)(X - 1)"),

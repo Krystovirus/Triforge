@@ -145,6 +145,7 @@ Close the game first: it writes `settings.json` again when its options close.
 | `keyboardSaveQuit`, `gamepadSaveQuit` | Save and quit: two to four inputs held together, written the same way; `none` for nothing | L, R, Start and Select, wherever they are |
 | `keyboardTurbo`, `gamepadTurbo` | The turbo: one input, or two to four held together; `none` for nothing | The key left of `1` |
 | `keyboardSaveState`, `gamepadSaveState`, `keyboardLoadState`, `gamepadLoadState` | Your own save state, kept and gone back to, written the same way | Nothing |
+| `keyboardRewind`, `gamepadRewind` | The game goes back while it is held, over the last half minute at most | Nothing |
 | `keyboardScreenshot`, `gamepadScreenshot` | The picture of the screen, written the same way | `F11` |
 | `keyboardInMenus`, `gamepadInMenus` | What confirms and what goes back in the menus, in that order, separated by a comma (`A, B`) | The game's A and B |
 

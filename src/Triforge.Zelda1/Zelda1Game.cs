@@ -2,6 +2,7 @@ using Triforge.Classic;
 using Triforge.Zelda1.Actors;
 using Triforge.Zelda1.IO;
 using Triforge.Zelda1.Render;
+using Triforge.Zelda1.UI;
 
 namespace Triforge.Zelda1;
 
@@ -10,6 +11,7 @@ public sealed class Zelda1Game : IClassicGame
 {
     private readonly Game _game;
     private readonly ClassicPicture _own = new();
+    private TitleScreen? _title;       // (null: past it)
 
     /// <param name="prg">the cartridge's program (NesRom.Prg), of a version Triforge plays</param>
     /// <param name="language">the language of its letters (NesVersion.Language)</param>
@@ -24,6 +26,8 @@ public sealed class Zelda1Game : IClassicGame
         _game = new Game();
         if (soundRate > 0)
             _game.Sound.Start(prg, soundRate);
+        if (TitleScreen.IsIn(prg))
+            _title = new TitleScreen(_game, prg);
     }
 
     public string Name => "The Legend of Zelda";
@@ -33,6 +37,15 @@ public sealed class Zelda1Game : IClassicGame
     public void Frame(ClassicButtons buttons)
     {
         _game.Input.Set((int)buttons);
+        if (_title != null)
+        {
+            _title.Frame();
+            _game.Pass();
+            if (!_title.Over) return;
+            _title = null;
+            _game.World.LeaveToFiles();
+            return;
+        }
         _game.Update();
     }
 
@@ -44,9 +57,12 @@ public sealed class Zelda1Game : IClassicGame
         picture.Modern = Graphics.Modern;
         (picture.WorldX, picture.WorldY) = _game.World.Origin;
         picture.Fill(Colours.Black);
-        _game.Draw();
+        if (_title != null) (picture.WorldX, picture.WorldY) = (0, 0);
+        if (_title != null) _title.Draw(picture);
+        else _game.Draw();
         picture.Finish();
-        _game.World.Describe(Scene);
+        if (_title != null) Scene.Clear();
+        else _game.World.Describe(Scene);
         Graphics.Picture = _own;
     }
 
@@ -78,6 +94,7 @@ public sealed class Zelda1Game : IClassicGame
         if (file >= 0) files[file] = played;
         else if (files.Count < SaveFolder.MaxProfiles) files.Add(played);
         else if (now != null) { Keeper.Give(now); return false; }
+        _title = null;
         _game.World.TakenUp();
         if (!back) _game.Sound.TakenUp();
         return true;

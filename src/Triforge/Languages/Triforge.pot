@@ -4912,6 +4912,18 @@ msgid "Screenshot"
 msgstr ""
 
 #. the buttons (options, Controls, Change buttons)
+msgid "Back in time"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "While held"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "The game goes back while it is held, over the last half minute at most. You play on from where you let go."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
 msgid "Faster while held"
 msgstr ""
 
