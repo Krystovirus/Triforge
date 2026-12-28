@@ -3603,7 +3603,7 @@ msgstr ""
 msgid "Blue potion"
 msgstr ""
 
-#. the game
+#. the game; a spell of Zelda II
 msgid "Fairy"
 msgstr ""
 
@@ -4607,10 +4607,6 @@ msgstr ""
 msgid "Menus"
 msgstr ""
 
-#. the lower screen: the list of the mods' menus
-msgid "Which menu to show here?"
-msgstr ""
-
 #. the lower screen: the page with the menu the game opens with Start
 msgid "Start menu"
 msgstr ""
@@ -4645,6 +4641,50 @@ msgstr ""
 
 #. the lower screen: the game's item menu there
 msgid "Pieces of heart"
+msgstr ""
+
+#. the lower screen: Zelda II's Start menu there
+msgid "Spells"
+msgstr ""
+
+#. the lower screen: Zelda II's Start menu there (attack, magic, life)
+msgid "Levels"
+msgstr ""
+
+#. the lower screen: one of Link's levels in Zelda II, before its number
+msgid "Attack"
+msgstr ""
+
+#. the lower screen: one of Link's levels in Zelda II, before its number; a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Magic"
+msgstr ""
+
+#. the lower screen: one of Link's levels in Zelda II, before its number; a spell of Zelda II; a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Life"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Shield"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Jump"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Fire"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Reflect"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Spell"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Thunder"
 msgstr ""
 
 #. the lower screen: the game's item menu there
@@ -4704,10 +4744,6 @@ msgid "Put all back"
 msgstr ""
 
 #. a piece of the HUD, its name (options, Video, Move the HUD)
-msgid "Magic"
-msgstr ""
-
-#. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Item"
 msgstr ""
 
@@ -4721,10 +4757,6 @@ msgstr ""
 
 #. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Keys"
-msgstr ""
-
-#. a piece of the HUD, its name (options, Video, Move the HUD)
-msgid "Life"
 msgstr ""
 
 #. a piece of the HUD, its name: a dungeon's floor, the big bomb's countdown (options, Video, Move the HUD)
@@ -6411,6 +6443,14 @@ msgstr ""
 msgid "Enhancement. With HD water, faint moving patterns of light play on the bottom of shallow water."
 msgstr ""
 
+#. the options, tab HD EFFECTS, "Original pictures"
+msgid "Original pictures"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Original pictures"
+msgid "The Legend of Zelda and Zelda II are drawn anew, with cliffs, grass and shaded characters like those of A Link to the Past. On, they have the pictures they had in 1986 and 1987."
+msgstr ""
+
 #. the options, tab HD EFFECTS, "Torches and lamps light"
 msgid "Enhancement. Torches, flames and fire glow softly. In dark rooms, the lantern casts a smooth flickering light around Link, toward where he looks, instead of the hard cone."
 msgstr ""
@@ -7103,7 +7143,7 @@ msgstr ""
 msgid "Get the Quake medallion."
 msgstr ""
 
-#. an achievement
+#. an achievement; an achievement of Zelda II
 msgid "Let There Be Light"
 msgstr ""
 
@@ -7767,7 +7807,7 @@ msgstr ""
 msgid "Get the blue ring."
 msgstr ""
 
-#. an achievement of The Legend of Zelda
+#. an achievement of The Legend of Zelda; an achievement of Zelda II
 msgid "Red Tunic"
 msgstr ""
 
@@ -7775,7 +7815,7 @@ msgstr ""
 msgid "Get the red ring."
 msgstr ""
 
-#. an achievement of The Legend of Zelda
+#. an achievement of The Legend of Zelda; an achievement of Zelda II
 msgid "Every Door"
 msgstr ""
 
@@ -7847,6 +7887,266 @@ msgstr ""
 msgid "Defeat five hundred enemies."
 msgstr ""
 
+#. an achievement of Zelda II
+msgid "The Sleeping Princess"
+msgstr ""
+
+#. Zelda II: the achievement "The Sleeping Princess"
+msgid "Leave the palace where Zelda sleeps."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Good Day, Stranger"
+msgstr ""
+
+#. Zelda II: the achievement "Good Day, Stranger"
+msgid "Visit a town."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The First Stone"
+msgstr ""
+
+#. Zelda II: the achievement "The First Stone"
+msgid "Enter one of the palaces."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Six Statues"
+msgstr ""
+
+#. Zelda II: the achievement "Six Statues"
+msgid "Set the six crystals in the statues of the palaces."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Valley of Death"
+msgstr ""
+
+#. Zelda II: the achievement "The Valley of Death"
+msgid "Enter the Great Palace."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Princess Wakes"
+msgstr ""
+
+#. Zelda II: the achievement "The Princess Wakes"
+msgid "Win the third Triforce and wake Zelda."
+msgstr ""
+
+#. Zelda II: the achievement "Red Tunic"
+msgid "Learn the Shield spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Over the Wall"
+msgstr ""
+
+#. Zelda II: the achievement "Over the Wall"
+msgid "Learn the Jump spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "A Second Breath"
+msgstr ""
+
+#. Zelda II: the achievement "A Second Breath"
+msgid "Learn the Life spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Through the Keyhole"
+msgstr ""
+
+#. Zelda II: the achievement "Through the Keyhole"
+msgid "Learn the Fairy spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Burning Blade"
+msgstr ""
+
+#. Zelda II: the achievement "Burning Blade"
+msgid "Learn the Fire spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Return to Sender"
+msgstr ""
+
+#. Zelda II: the achievement "Return to Sender"
+msgid "Learn the Reflect spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Say the Word"
+msgstr ""
+
+#. Zelda II: the achievement "Say the Word"
+msgid "Learn the Spell spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Sky Answers"
+msgstr ""
+
+#. Zelda II: the achievement "The Sky Answers"
+msgid "Learn the Thunder spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Magician of Hyrule"
+msgstr ""
+
+#. Zelda II: the achievement "Magician of Hyrule"
+msgid "Learn all eight spells."
+msgstr ""
+
+#. Zelda II: the achievement "Let There Be Light"
+msgid "Find the candle."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Stone Breaker"
+msgstr ""
+
+#. Zelda II: the achievement "Stone Breaker"
+msgid "Find the handy glove."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Across the Sea"
+msgstr ""
+
+#. Zelda II: the achievement "Across the Sea"
+msgid "Find the raft."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Walking on Water"
+msgstr ""
+
+#. Zelda II: the achievement "Walking on Water"
+msgid "Find the boots."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Wake the Spider"
+msgstr ""
+
+#. Zelda II: the achievement "Wake the Spider"
+msgid "Find the flute."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Seeing the Unseen"
+msgstr ""
+
+#. Zelda II: the achievement "Seeing the Unseen"
+msgid "Find the cross."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Moving Mountains"
+msgstr ""
+
+#. Zelda II: the achievement "Moving Mountains"
+msgid "Find the hammer."
+msgstr ""
+
+#. Zelda II: the achievement "Every Door"
+msgid "Find the magical key."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Full Bag"
+msgstr ""
+
+#. Zelda II: the achievement "The Full Bag"
+msgid "Find all eight items."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "From Above"
+msgstr ""
+
+#. Zelda II: the achievement "From Above"
+msgid "Learn the downward thrust."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "From Below"
+msgstr ""
+
+#. Zelda II: the achievement "From Below"
+msgid "Learn the upward thrust."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Master of the Sword"
+msgstr ""
+
+#. Zelda II: the achievement "Master of the Sword"
+msgid "Reach attack level 8."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Master of Magic"
+msgstr ""
+
+#. Zelda II: the achievement "Master of Magic"
+msgid "Reach magic level 8."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Master of Life"
+msgstr ""
+
+#. Zelda II: the achievement "Master of Life"
+msgid "Reach life level 8."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "A Great Heart"
+msgstr ""
+
+#. Zelda II: the achievement "A Great Heart"
+msgid "Have eight heart containers."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Deep Wells"
+msgstr ""
+
+#. Zelda II: the achievement "Deep Wells"
+msgid "Have eight magic containers."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Other Shore"
+msgstr ""
+
+#. Zelda II: the achievement "The Other Shore"
+msgid "Reach eastern Hyrule."
+msgstr ""
+
+#. an achievement of Zelda II; a place's name
+msgid "Death Mountain"
+msgstr ""
+
+#. Zelda II: the achievement "Death Mountain"
+msgid "Reach Death Mountain."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Spare Lives"
+msgstr ""
+
+#. Zelda II: the achievement "Spare Lives"
+msgid "Have five Link dolls."
+msgstr ""
+
 #. a place's name
 msgid "Hyrule Castle"
 msgstr ""
@@ -7901,10 +8201,6 @@ msgstr ""
 
 #. a place's name
 msgid "Lost Woods"
-msgstr ""
-
-#. a place's name
-msgid "Death Mountain"
 msgstr ""
 
 #. a place's name

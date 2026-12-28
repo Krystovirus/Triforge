@@ -9,7 +9,7 @@ namespace Triforge.Zelda2.Art;
 /// </summary>
 internal sealed class SideLand
 {
-    public enum Kind : byte { Tile, Gone, Rock, Grass, Fringe, Leaves, Trunk, Sand, Earth, WaterTop, Water }
+    public enum Kind : byte { Tile, Gone, Rock, Grass, Fringe, Leaves, Trunk, Sand, Earth, Bricks, WaterTop, Water }
 
     // (the ground goes on past the place's two ends, as far as a wide picture shows)
     private const int Beyond = 256, Across = 1024 + 2 * Beyond, Down = 13 * 16, Squares = 4 * 16 * 13;
@@ -27,8 +27,8 @@ internal sealed class SideLand
 
     private static readonly (int Code, Kind What)[] s_fields =
         [(0x42, Kind.Gone), (0x52, Kind.Rock), (0x53, Kind.Rock), (0x55, Kind.Rock), (0x90, Kind.Grass), (0x84, Kind.Fringe), (0x8C, Kind.Leaves), (0x8D, Kind.Leaves), (0x4B, Kind.Trunk), (0x5B, Kind.Trunk), (0x5C, Kind.Trunk), (0x8F, Kind.Sand), (0x80, Kind.WaterTop), (0x89, Kind.Water), (0xC2, Kind.Gone), (0xC3, Kind.Gone), (0xC4, Kind.Gone)],
-        s_towns = [(0x53, Kind.Grass), (0x54, Kind.Grass), (0xC4, Kind.Gone), (0xC5, Kind.Gone), (0xC6, Kind.Gone)],
-        s_palaces = [(0x85, Kind.Earth), (0x83, Kind.WaterTop), (0x84, Kind.Water), (0xC2, Kind.Gone), (0xC3, Kind.Gone), (0xC4, Kind.Gone)];
+        s_towns = [(0x92, Kind.WaterTop), (0x53, Kind.Grass), (0x54, Kind.Grass), (0xC4, Kind.Gone), (0xC5, Kind.Gone), (0xC6, Kind.Gone)],
+        s_palaces = [(0x4B, Kind.Bricks), (0x85, Kind.Earth), (0x83, Kind.WaterTop), (0x84, Kind.Water), (0xC2, Kind.Gone), (0xC3, Kind.Gone), (0xC4, Kind.Gone)];
 
     /// <summary>The squares of the program's bank a place is of; <paramref name="pictures"/>: the four pictures of each square (Screen.Place.Pictures).</summary>
     /// <param name="west">those of the west's fields: the east's are the same ones, some with another number</param>
@@ -77,7 +77,7 @@ internal sealed class SideLand
     }
 
     private Kind At(int x, int y) => _at[(y >> 4) * (Across / 16) + (x >> 4)];
-    private static bool Solid(Kind k) => k is Kind.Rock or Kind.Grass or Kind.Leaves or Kind.Sand or Kind.Earth;
+    private static bool Solid(Kind k) => k is Kind.Rock or Kind.Bricks or Kind.Grass or Kind.Leaves or Kind.Sand or Kind.Earth;
 
     // How far each point of the ground is from the open, in points (to 60): two walks over the picture.
     private void Depths(int from, int to)
@@ -125,6 +125,7 @@ internal sealed class SideLand
             case Kind.Leaves: return Leaves(x, y);
             case Kind.Trunk: return Trunk(x, y);
             case Kind.Sand: return Sand(x, y);
+            case Kind.Bricks: return Bricks(x, y);
             case Kind.Earth: return Earth(x, y);
             default: return Empty;
         }
@@ -252,6 +253,22 @@ internal sealed class SideLand
         if (edge < 0.1f) v = 0.18f;
         v *= Deep(up, 8, 34, 0.55f);
         if (up == 1) v = 0.92f; else if (up == 2) v = 0.76f; else if (up == 3) v = 0.3f;
+        return Tone(v);
+    }
+
+    private byte Bricks(int x, int y)
+    {
+        int depth = _open[y * Across + x], up = Up(x, y, 2), row = y >> 3, on = x + (row & 1) * 8, brick = on >> 4, inX = on & 15, inY = y & 7;
+        uint which = Chance(brick, row, 371);
+        float v = 0.62f + ((int)(which & 15) - 7) / 60f - (inY - 3) * 0.022f + (Noise(x / 2.4f, y / 2.4f, 372) - 0.5f) * 0.16f + (Noise(x / 26f, y / 19f, 373) - 0.5f) * 0.18f;
+        if (inY == 7 || inX == 15) v = 0.16f;
+        else if (inY == 0 || inX == 0) v += 0.15f;
+        else if (inY == 6 || inX == 14) v -= 0.14f;
+        // here and there a crack, a corner gone
+        if (which % 9 == 0 && inX + inY < 4) v = 0.2f;
+        if (which % 7 == 1 && Math.Abs(inX - 7 - (int)(Chance(inY, brick, 374) % 3)) < 1 && inY < 6) v -= 0.3f;
+        v *= Deep(depth, 10, 50, 0.6f);
+        if (up == 1) v = 0.96f; else if (depth == 1) v = Free(x - 1, y) ? 0.8f : 0.2f;
         return Tone(v);
     }
 

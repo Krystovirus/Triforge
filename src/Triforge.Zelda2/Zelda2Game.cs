@@ -19,6 +19,7 @@ public sealed partial class Zelda2Game : IClassicGame
     {
         (_prg, _chr) = (prg, chr);
         _code = new Zelda2Code(prg, chr, soundRate);
+        Task.Run(SideArt.Ready);
         if (saves != null)
         {
             Directory.CreateDirectory(saves);

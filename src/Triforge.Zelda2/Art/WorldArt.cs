@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Triforge.Classic;
 using static Triforge.Classic.Paint;
 
@@ -16,7 +17,8 @@ internal sealed class WorldArt
     private const int Piece = 64;
 
     private readonly Land[] _land = new Land[Across * Down], _ground = new Land[Across * Down];
-    private readonly Dictionary<int, uint[]> _pieces = new();
+    private readonly ConcurrentDictionary<int, uint[]> _pieces = new();
+    private Task _ahead = Task.CompletedTask;
     private readonly byte[] _prg;
     private readonly int _seed;
 
@@ -76,21 +78,41 @@ internal sealed class WorldArt
     public void Draw(ClassicPicture picture, int left, int top)
     {
         picture.Into = ClassicLayer.Ground;
+        int x0 = (int)MathF.Floor(left / (float)Piece), y0 = (int)MathF.Floor(top / (float)Piece), x1 = (left + picture.Width - 1 - x0 * Piece) / Piece + x0, y1 = (top + picture.Height - 1 - y0 * Piece) / Piece + y0;
+        if (_pieces.Count > 400) _pieces.Clear();
+        Missing(x0, y0, x1, y1);
+        // what is one piece past the picture is painted while it is not yet seen
+        if (_ahead.IsCompleted && Lacks(x0 - 1, y0 - 1, x1 + 1, y1 + 1)) _ahead = Task.Run(() => Missing(x0 - 1, y0 - 1, x1 + 1, y1 + 1));
         for (int py = (int)MathF.Floor(top / (float)Piece); py * Piece < top + picture.Height; py++)
             for (int px = (int)MathF.Floor(left / (float)Piece); px * Piece < left + picture.Width; px++)
                 picture.Lay(PieceAt(px, py), Piece, Piece, px * Piece - left - picture.Side, py * Piece - top);
     }
 
+    private static int KeyOf(int px, int py) => (py + 64) * 1024 + px + 512;
+
+    private bool Lacks(int x0, int y0, int x1, int y1)
+    {
+        for (int py = y0; py <= y1; py++) for (int px = x0; px <= x1; px++) if (!_pieces.ContainsKey(KeyOf(px, py))) return true;
+        return false;
+    }
+
+    private void Missing(int x0, int y0, int x1, int y1)
+    {
+        if (!Lacks(x0, y0, x1, y1)) return;
+        int wide = x1 - x0 + 1;
+        Parallel.For(0, wide * (y1 - y0 + 1), i => PieceAt(x0 + i % wide, y0 + i / wide));
+    }
+
     private uint[] PieceAt(int px, int py)
     {
-        int key = (py + 64) * 1024 + px + 512;
+        int key = KeyOf(px, py), version = Version;
         if (_pieces.TryGetValue(key, out var made)) return made;
         made = new uint[Piece * Piece];
         for (int y = 0; y < Piece; y++)
             for (int x = 0; x < Piece; x++)
                 made[y * Piece + x] = Point(px * Piece + x, py * Piece + y);
-        if (_pieces.Count > 400) _pieces.Clear();
-        return _pieces[key] = made;
+        // (the land changed meanwhile: not this picture any more)
+        return version == Version ? _pieces[key] = made : made;
     }
 
     /// <summary>A small picture of all of it, a point for each four of the world's.</summary>

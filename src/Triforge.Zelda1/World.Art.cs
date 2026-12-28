@@ -140,13 +140,50 @@ internal sealed unsafe partial class World
         DrawLand(1000 + near * 4 + (above ? 1 : 0) + (offsetX < 0 ? 2 : 0), made, offsetX, offsetY);
     }
 
+    private static (int, int) LandKey(int room, byte[] tiles)
+    {
+        var hash = new HashCode();
+        hash.AddBytes(tiles);
+        return (room, hash.ToHashCode());
+    }
+
+    // The places around, painted while Link is not there yet: one at a time, beside the game, from what is known of them now.
+    private Task<((int, int) Key, uint[] Picture)>? _landAhead;
+
+    private void PaintAhead()
+    {
+        if (_land == null || _landAhead is { IsCompleted: false } || _landPictures.Count > 90) return;
+        if (_landAhead is { IsFaulted: true }) _landAhead = null;
+        int row = CurRoomId >> 4, col = CurRoomId & 15;
+        for (int r = row - 2; r <= row + 1; r++)
+            for (int c = col - 2; c <= col + 2; c++)
+            {
+                if (r is < 0 or >= WorldHeight || c is < 0 or >= WorldWidth) continue;
+                int room = MakeRoomId(r, c);
+                var tiles = SideRoom(room);
+                var key = LandKey(room, tiles);
+                if (_landPictures.ContainsKey(key)) continue;
+                var around = new Dictionary<int, byte[]>();
+                for (int y = Math.Max(0, r - 1); y <= Math.Min(WorldHeight - 1, r + 1); y++)
+                    for (int x = Math.Max(0, c - 1); x <= Math.Min(WorldWidth - 1, c + 1); x++)
+                        around[y << 4 | x] = SideRoom(MakeRoomId(y, x));
+                var palettes = around.Keys.ToDictionary(k => k, k => (int)_roomAttrs[k].GetOuterPalette());
+                var (points, stride) = Graphics.SheetOf(TileSheet.Background);
+                _landAhead = Task.Run(() => (key, new LandArt(k => around.GetValueOrDefault(k), k => palettes.GetValueOrDefault(k), points, stride).Make(room, tiles)));
+                return;
+            }
+    }
+
     private bool DrawLand(int room, byte[] tiles, int offsetX, int offsetY)
     {
         if (!Graphics.Modern || !IsOverworld())
             return false;
-        var hash = new HashCode();
-        hash.AddBytes(tiles);
-        var key = (room, hash.ToHashCode());
+        var key = LandKey(room, tiles);
+        if (_landAhead is { IsCompletedSuccessfully: true } made)
+        {
+            _landPictures[made.Result.Key] = made.Result.Picture;
+            _landAhead = null;
+        }
         if (!_landPictures.TryGetValue(key, out var picture))
         {
             if (_land == null)
@@ -154,10 +191,11 @@ internal sealed unsafe partial class World
                 var (points, stride) = Graphics.SheetOf(TileSheet.Background);
                 _land = new LandArt(SideRoom, r => (int)_roomAttrs[r].GetOuterPalette(), points, stride);
             }
-            if (_landPictures.Count > 64)
+            if (_landPictures.Count > 96)
                 _landPictures.Clear();
             _landPictures[key] = picture = _land.Make(room >= 1000 ? (room - 1000) / 4 : room, tiles);
         }
+        PaintAhead();
         Graphics.Picture.Into = Classic.ClassicLayer.Ground;
         Graphics.Picture.Lay(picture, TileMapWidth, TileMapHeight, offsetX, TileMapBaseY + offsetY, !Graphics.IsColoured);
         return true;

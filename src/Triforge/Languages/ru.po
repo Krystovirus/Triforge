@@ -3603,7 +3603,7 @@ msgstr "Зелёное зелье"
 msgid "Blue potion"
 msgstr "Синее зелье"
 
-#. the game
+#. the game; a spell of Zelda II
 msgid "Fairy"
 msgstr "Фея"
 
@@ -4607,10 +4607,6 @@ msgstr "Карта"
 msgid "Menus"
 msgstr "Меню"
 
-#. the lower screen: the list of the mods' menus
-msgid "Which menu to show here?"
-msgstr "Какое меню здесь показывать?"
-
 #. the lower screen: the page with the menu the game opens with Start
 msgid "Start menu"
 msgstr "Меню Start"
@@ -4646,6 +4642,50 @@ msgstr "Подземелье"
 #. the lower screen: the game's item menu there
 msgid "Pieces of heart"
 msgstr "Части сердца"
+
+#. the lower screen: Zelda II's Start menu there
+msgid "Spells"
+msgstr "Заклинания"
+
+#. the lower screen: Zelda II's Start menu there (attack, magic, life)
+msgid "Levels"
+msgstr "Уровни"
+
+#. the lower screen: one of Link's levels in Zelda II, before its number
+msgid "Attack"
+msgstr "Атака"
+
+#. the lower screen: one of Link's levels in Zelda II, before its number; a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Magic"
+msgstr "Магия"
+
+#. the lower screen: one of Link's levels in Zelda II, before its number; a spell of Zelda II; a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Life"
+msgstr "Жизнь"
+
+#. a spell of Zelda II
+msgid "Shield"
+msgstr "Щит"
+
+#. a spell of Zelda II
+msgid "Jump"
+msgstr "Прыжок"
+
+#. a spell of Zelda II
+msgid "Fire"
+msgstr "Огонь"
+
+#. a spell of Zelda II
+msgid "Reflect"
+msgstr "Отражение"
+
+#. a spell of Zelda II
+msgid "Spell"
+msgstr "Заклятие"
+
+#. a spell of Zelda II
+msgid "Thunder"
+msgstr "Гром"
 
 #. the lower screen: the game's item menu there
 msgid "Nothing"
@@ -4704,10 +4744,6 @@ msgid "Put all back"
 msgstr "Вернуть всё"
 
 #. a piece of the HUD, its name (options, Video, Move the HUD)
-msgid "Magic"
-msgstr "Магия"
-
-#. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Item"
 msgstr "Предмет"
 
@@ -4722,10 +4758,6 @@ msgstr "Стрелы"
 #. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Keys"
 msgstr "Ключи"
-
-#. a piece of the HUD, its name (options, Video, Move the HUD)
-msgid "Life"
-msgstr "Жизнь"
 
 #. a piece of the HUD, its name: a dungeon's floor, the big bomb's countdown (options, Video, Move the HUD)
 msgid "Floor, big bomb"
@@ -6411,6 +6443,14 @@ msgstr "Каустика"
 msgid "Enhancement. With HD water, faint moving patterns of light play on the bottom of shallow water."
 msgstr "Улучшение. С HD-водой на дне мелководья играют слабые узоры света."
 
+#. the options, tab HD EFFECTS, "Original pictures"
+msgid "Original pictures"
+msgstr "Старая графика"
+
+#. the options, tab HD EFFECTS, "Original pictures"
+msgid "The Legend of Zelda and Zelda II are drawn anew, with cliffs, grass and shaded characters like those of A Link to the Past. On, they have the pictures they had in 1986 and 1987."
+msgstr "The Legend of Zelda и Zelda II нарисованы заново: скалы, трава и объёмные персонажи, как в A Link to the Past. Если включить, они выглядят так, как в 1986 и 1987 годах."
+
 #. the options, tab HD EFFECTS, "Torches and lamps light"
 msgid "Enhancement. Torches, flames and fire glow softly. In dark rooms, the lantern casts a smooth flickering light around Link, toward where he looks, instead of the hard cone."
 msgstr "Улучшение. Факелы и огонь мягко светятся. В тёмных комнатах фонарь даёт вокруг Линка плавный мерцающий свет в ту сторону, куда он смотрит, вместо жёсткого конуса."
@@ -7103,7 +7143,7 @@ msgstr "Сотрясатель земли"
 msgid "Get the Quake medallion."
 msgstr "Получите медальон Квейк."
 
-#. an achievement
+#. an achievement; an achievement of Zelda II
 msgid "Let There Be Light"
 msgstr "Да будет свет"
 
@@ -7767,7 +7807,7 @@ msgstr "Дорогая покупка"
 msgid "Get the blue ring."
 msgstr "Получите синее кольцо."
 
-#. an achievement of The Legend of Zelda
+#. an achievement of The Legend of Zelda; an achievement of Zelda II
 msgid "Red Tunic"
 msgstr "Красная туника"
 
@@ -7775,7 +7815,7 @@ msgstr "Красная туника"
 msgid "Get the red ring."
 msgstr "Получите красное кольцо."
 
-#. an achievement of The Legend of Zelda
+#. an achievement of The Legend of Zelda; an achievement of Zelda II
 msgid "Every Door"
 msgstr "Любая дверь"
 
@@ -7847,6 +7887,266 @@ msgstr "Минус пятьсот"
 msgid "Defeat five hundred enemies."
 msgstr "Победите пятьсот врагов."
 
+#. an achievement of Zelda II
+msgid "The Sleeping Princess"
+msgstr "Спящая принцесса"
+
+#. Zelda II: the achievement "The Sleeping Princess"
+msgid "Leave the palace where Zelda sleeps."
+msgstr "Выйдите из дворца, где спит Зельда."
+
+#. an achievement of Zelda II
+msgid "Good Day, Stranger"
+msgstr "Добрый день, путник"
+
+#. Zelda II: the achievement "Good Day, Stranger"
+msgid "Visit a town."
+msgstr "Побывайте в городе."
+
+#. an achievement of Zelda II
+msgid "The First Stone"
+msgstr "Первый камень"
+
+#. Zelda II: the achievement "The First Stone"
+msgid "Enter one of the palaces."
+msgstr "Войдите в один из дворцов."
+
+#. an achievement of Zelda II
+msgid "Six Statues"
+msgstr "Шесть статуй"
+
+#. Zelda II: the achievement "Six Statues"
+msgid "Set the six crystals in the statues of the palaces."
+msgstr "Вставьте шесть кристаллов в статуи дворцов."
+
+#. an achievement of Zelda II
+msgid "The Valley of Death"
+msgstr "Долина Смерти"
+
+#. Zelda II: the achievement "The Valley of Death"
+msgid "Enter the Great Palace."
+msgstr "Войдите в Великий дворец."
+
+#. an achievement of Zelda II
+msgid "The Princess Wakes"
+msgstr "Принцесса просыпается"
+
+#. Zelda II: the achievement "The Princess Wakes"
+msgid "Win the third Triforce and wake Zelda."
+msgstr "Добудьте третий Трифорс и разбудите Зельду."
+
+#. Zelda II: the achievement "Red Tunic"
+msgid "Learn the Shield spell."
+msgstr "Выучите заклинание «Щит»."
+
+#. an achievement of Zelda II
+msgid "Over the Wall"
+msgstr "Через стену"
+
+#. Zelda II: the achievement "Over the Wall"
+msgid "Learn the Jump spell."
+msgstr "Выучите заклинание «Прыжок»."
+
+#. an achievement of Zelda II
+msgid "A Second Breath"
+msgstr "Новые силы"
+
+#. Zelda II: the achievement "A Second Breath"
+msgid "Learn the Life spell."
+msgstr "Выучите заклинание «Жизнь»."
+
+#. an achievement of Zelda II
+msgid "Through the Keyhole"
+msgstr "Сквозь замочную скважину"
+
+#. Zelda II: the achievement "Through the Keyhole"
+msgid "Learn the Fairy spell."
+msgstr "Выучите заклинание «Фея»."
+
+#. an achievement of Zelda II
+msgid "Burning Blade"
+msgstr "Пылающий клинок"
+
+#. Zelda II: the achievement "Burning Blade"
+msgid "Learn the Fire spell."
+msgstr "Выучите заклинание «Огонь»."
+
+#. an achievement of Zelda II
+msgid "Return to Sender"
+msgstr "Вернуть отправителю"
+
+#. Zelda II: the achievement "Return to Sender"
+msgid "Learn the Reflect spell."
+msgstr "Выучите заклинание «Отражение»."
+
+#. an achievement of Zelda II
+msgid "Say the Word"
+msgstr "Скажи слово"
+
+#. Zelda II: the achievement "Say the Word"
+msgid "Learn the Spell spell."
+msgstr "Выучите заклинание «Заклятие»."
+
+#. an achievement of Zelda II
+msgid "The Sky Answers"
+msgstr "Небо отвечает"
+
+#. Zelda II: the achievement "The Sky Answers"
+msgid "Learn the Thunder spell."
+msgstr "Выучите заклинание «Гром»."
+
+#. an achievement of Zelda II
+msgid "Magician of Hyrule"
+msgstr "Маг Хайрула"
+
+#. Zelda II: the achievement "Magician of Hyrule"
+msgid "Learn all eight spells."
+msgstr "Выучите все восемь заклинаний."
+
+#. Zelda II: the achievement "Let There Be Light"
+msgid "Find the candle."
+msgstr "Найдите свечу."
+
+#. an achievement of Zelda II
+msgid "Stone Breaker"
+msgstr "Крушитель камней"
+
+#. Zelda II: the achievement "Stone Breaker"
+msgid "Find the handy glove."
+msgstr "Найдите перчатку."
+
+#. an achievement of Zelda II
+msgid "Across the Sea"
+msgstr "Через море"
+
+#. Zelda II: the achievement "Across the Sea"
+msgid "Find the raft."
+msgstr "Найдите плот."
+
+#. an achievement of Zelda II
+msgid "Walking on Water"
+msgstr "По воде пешком"
+
+#. Zelda II: the achievement "Walking on Water"
+msgid "Find the boots."
+msgstr "Найдите сапоги."
+
+#. an achievement of Zelda II
+msgid "Wake the Spider"
+msgstr "Разбудить паука"
+
+#. Zelda II: the achievement "Wake the Spider"
+msgid "Find the flute."
+msgstr "Найдите флейту."
+
+#. an achievement of Zelda II
+msgid "Seeing the Unseen"
+msgstr "Видеть невидимое"
+
+#. Zelda II: the achievement "Seeing the Unseen"
+msgid "Find the cross."
+msgstr "Найдите крест."
+
+#. an achievement of Zelda II
+msgid "Moving Mountains"
+msgstr "Сдвинуть горы"
+
+#. Zelda II: the achievement "Moving Mountains"
+msgid "Find the hammer."
+msgstr "Найдите молот."
+
+#. Zelda II: the achievement "Every Door"
+msgid "Find the magical key."
+msgstr "Найдите магический ключ."
+
+#. an achievement of Zelda II
+msgid "The Full Bag"
+msgstr "Полная сумка"
+
+#. Zelda II: the achievement "The Full Bag"
+msgid "Find all eight items."
+msgstr "Найдите все восемь предметов."
+
+#. an achievement of Zelda II
+msgid "From Above"
+msgstr "Сверху"
+
+#. Zelda II: the achievement "From Above"
+msgid "Learn the downward thrust."
+msgstr "Научитесь удару вниз."
+
+#. an achievement of Zelda II
+msgid "From Below"
+msgstr "Снизу"
+
+#. Zelda II: the achievement "From Below"
+msgid "Learn the upward thrust."
+msgstr "Научитесь удару вверх."
+
+#. an achievement of Zelda II
+msgid "Master of the Sword"
+msgstr "Мастер меча"
+
+#. Zelda II: the achievement "Master of the Sword"
+msgid "Reach attack level 8."
+msgstr "Достигните 8-го уровня атаки."
+
+#. an achievement of Zelda II
+msgid "Master of Magic"
+msgstr "Мастер магии"
+
+#. Zelda II: the achievement "Master of Magic"
+msgid "Reach magic level 8."
+msgstr "Достигните 8-го уровня магии."
+
+#. an achievement of Zelda II
+msgid "Master of Life"
+msgstr "Мастер жизни"
+
+#. Zelda II: the achievement "Master of Life"
+msgid "Reach life level 8."
+msgstr "Достигните 8-го уровня жизни."
+
+#. an achievement of Zelda II
+msgid "A Great Heart"
+msgstr "Великое сердце"
+
+#. Zelda II: the achievement "A Great Heart"
+msgid "Have eight heart containers."
+msgstr "Соберите восемь сердец."
+
+#. an achievement of Zelda II
+msgid "Deep Wells"
+msgstr "Глубокие колодцы"
+
+#. Zelda II: the achievement "Deep Wells"
+msgid "Have eight magic containers."
+msgstr "Соберите восемь сосудов магии."
+
+#. an achievement of Zelda II
+msgid "The Other Shore"
+msgstr "Другой берег"
+
+#. Zelda II: the achievement "The Other Shore"
+msgid "Reach eastern Hyrule."
+msgstr "Доберитесь до восточного Хайрула."
+
+#. an achievement of Zelda II; a place's name
+msgid "Death Mountain"
+msgstr "Гора смерти"
+
+#. Zelda II: the achievement "Death Mountain"
+msgid "Reach Death Mountain."
+msgstr "Доберитесь до Горы Смерти."
+
+#. an achievement of Zelda II
+msgid "Spare Lives"
+msgstr "Запасные жизни"
+
+#. Zelda II: the achievement "Spare Lives"
+msgid "Have five Link dolls."
+msgstr "Соберите пять куколок Линка."
+
 #. a place's name
 msgid "Hyrule Castle"
 msgstr "Замок Хайрул"
@@ -7902,10 +8202,6 @@ msgstr "Башня Ганона"
 #. a place's name
 msgid "Lost Woods"
 msgstr "Потерянный лес"
-
-#. a place's name
-msgid "Death Mountain"
-msgstr "Гора смерти"
 
 #. a place's name
 msgid "Kakariko Village"
