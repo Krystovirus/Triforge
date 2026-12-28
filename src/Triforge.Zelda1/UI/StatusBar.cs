@@ -98,7 +98,9 @@ internal sealed class StatusBar
     public void Draw(int baseY, uint backColor)
     {
         using var _ = Graphics.SetClip(0, baseY, StatusBarWidth, StatusBarHeight);
-        Graphics.Clear(backColor);
+        if (!_world.DrawAbove(baseY))
+            Graphics.Clear(backColor);
+        Graphics.OnSigns = true;
 
         foreach (var tileInst in _uiTiles)
         {
@@ -108,6 +110,7 @@ internal sealed class StatusBar
         GlobalFunctions.DrawString(Words.Say("-life-"), HeartsX, 24 + baseY, (Palette)1);
         DrawMiniMap(baseY);
         DrawItems(baseY);
+        Graphics.OnSigns = false;
     }
 
     private void DrawMiniMap(int baseY)
@@ -181,8 +184,14 @@ internal sealed class StatusBar
         GlobalFunctions.DrawChar((byte)tile, x, y, palette);
     }
 
-    private static void DrawOWMiniMap(int baseY)
+    private void DrawOWMiniMap(int baseY)
     {
+        if (Graphics.Modern)
+        {
+            _world.DrawSmallMap(MiniMapX, MiniMapY + baseY);
+            return;
+        }
+
         var y = MiniMapY + baseY;
 
         for (var yi = 0; yi < 4; yi++, y += 8)

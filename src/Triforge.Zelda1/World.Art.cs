@@ -1,0 +1,165 @@
+using Triforge.Classic;
+using Triforge.Zelda1.Actors;
+using Triforge.Zelda1.Art;
+using Triforge.Zelda1.Render;
+
+namespace Triforge.Zelda1;
+
+// The new pictures of the places (Art), in place of the original's tiles.
+internal sealed unsafe partial class World
+{
+    private LandArt? _land;
+    private readonly Dictionary<(int Room, int Tiles), uint[]> _landPictures = new();
+    private readonly byte[] _landTiles = new byte[TileMap.Size];
+
+    /// <summary>Where the picture's first point is in the world (as a place scrolls into the next, on the one that comes).</summary>
+    public (int X, int Y) Origin => ((CurRoomId & 15) * TileMapWidth - (_curMode == GameMode.Scroll ? _state.Scroll.OffsetX : 0),
+        (CurRoomId >> 4) * TileMapHeight - TileMapBaseY - (_curMode == GameMode.Scroll ? _state.Scroll.OffsetY : 0));
+
+    /// <summary>What the light and the water need to know of the picture just drawn.</summary>
+    public void Describe(ClassicScene scene)
+    {
+        scene.Clear();
+        bool cave = IsPlayingCave(), cellar = !IsOverworld() && IsUWCellar(CurRoomId);
+        bool played = _curMode is GameMode.Play or GameMode.Scroll or GameMode.Leave or GameMode.Enter or GameMode.PlayCave or GameMode.PlayCellar or GameMode.PlayShortcuts or GameMode.Stairs or GameMode.EndLevel;
+        if (!played || _submenu != 0)
+            return;
+        scene.Shown = true;
+        scene.Outdoors = IsOverworld() && !cave;
+        scene.Place = (IsOverworld() ? 0 : _infoBlock.LevelNumber) * 256 + (cave ? 0x8000 : 0) + (IsOverworld() ? 0 : 1);
+        if (scene.Outdoors)
+        {
+            scene.Water = WaterAt;
+            scene.WaterColours.Add(LandArt.WaterColour);
+        }
+        else if (!cave && !cellar)
+            scene.Water = DungeonWaterAt;
+        var link = Game.Link;
+        if (_curMode == GameMode.Scroll)
+            return;
+        scene.Feet.Add((link.X + 8, link.Y + 16));
+        foreach (var one in _objects)
+            if (one is { IsDeleted: false } and not (IBlocksPlayer or ItemObjActor) && one.ObjType is > ObjType.None and < ObjType.PersonEnd)
+                scene.Feet.Add((one.X + 8, one.Y + 16));
+        if (scene.Outdoors)
+            return;
+        // a dungeon: half-dark, a light around the hero; its dark rooms, nearly none until the candle burns
+        bool dark = IsUWMain(CurRoomId) && !cave && !cellar && _darkRoomFadeStep > 0;
+        scene.Ambient = dark ? 0.35f : cave ? 0.55f : cellar ? 0.5f : 0.66f;
+        scene.Lights.Add((link.X + 8, link.Y + 8, dark ? 60 : 96, dark ? 0.8f : 1f));
+        foreach (var one in _objects)
+            if (one is { IsDeleted: false } and (FireActor or StandingFireActor or GuardFireActor))
+                scene.Lights.Add((one.X + 8, one.Y + 8, 88, 1f));
+    }
+
+    /// <summary>A place outside (0x00 to 0x7F), or the dungeon of that number (0x101 to 0x109).</summary>
+    public void Visit(int place)
+    {
+        if (place > 0x100) GotoLoadLevel(place & 15, false);
+        else LoadOverworldRoom(place & 15, place >> 4);
+    }
+
+    // The water of a dungeon's room.
+    private const int DungeonWater = 0xF4;
+
+    private int DungeonWaterAt(int x, int y)
+    {
+        x -= (CurRoomId & 15) * TileMapWidth;
+        y -= (CurRoomId >> 4) * TileMapHeight;
+        return x is >= 32 and < TileMapWidth - 32 && y is >= 32 and < TileMapHeight - 32 && _tileMaps[_curTileMapIndex].Refs(y / 8 * Columns + x / 8) == DungeonWater ? 2 : 0;
+    }
+
+    /// <summary>The whole land outside, four points for each place's side, for the counters.</summary>
+    public void DrawSmallMap(int x, int y)
+    {
+        if (_smallMap == null)
+        {
+            const int w = WorldWidth * 4, h = WorldHeight * 4;
+            _smallMap = new uint[w * h];
+            for (int at = 0; at < w * h; at++)
+            {
+                int mx = at % w, my = at / w, room = MakeRoomId(my / 4, mx / 4), r = (my % 4 * 2 + 1) * Rows / 8, c = (mx % 4 * 2 + 1) * Columns / 8;
+                _smallMap[at] = LandArt.MapColour(SideRoom(room)[r * Columns + c], (int)_roomAttrs[room].GetOuterPalette());
+            }
+        }
+        Graphics.Picture.Into = ClassicLayer.Sign;
+        Graphics.Picture.Lay(_smallMap, WorldWidth * 4, WorldHeight * 4, x, y);
+    }
+
+    private uint[]? _smallMap;
+
+    // The water at a point of the world outside: a whole tile of it only (its edges are found by their colour).
+    private int WaterAt(int x, int y)
+    {
+        // (past the world's end, its last tiles go on: DrawLandEdge)
+        if (x < 0 || x >= WorldWidth * TileMapWidth) x = x < 0 ? x & 15 : WorldWidth * TileMapWidth - 16 + (x & 15);
+        if (y < 0) y &= 15;
+        y = Math.Min(y, WorldHeight * TileMapHeight - 1);
+        int room = MakeRoomId(y / TileMapHeight, x / TileMapWidth), at = y % TileMapHeight / 8 * Columns + x % TileMapWidth / 8;
+        int tile = room == CurRoomId ? _tileMaps[_curTileMapIndex].Refs(at) : SideRoom(room)[at];
+        return LandArt.WholeWater(tile) ? 2 : 0;
+    }
+
+    /// <summary>A place outside, painted anew; false: the original's look is wanted, or it is no such place.</summary>
+    private bool DrawLand(int room, TileMap map, int offsetX, int offsetY)
+    {
+        if (!Graphics.Modern || !IsOverworld() || IsPlayingCave())
+            return false;
+        for (int i = 0; i < _landTiles.Length; i++)
+            _landTiles[i] = map.Refs(i);
+        return DrawLand(room, _landTiles, offsetX, offsetY);
+    }
+
+    /// <summary>Behind the counters, the land goes on: the place above this one, a little dark. False: nothing of it there (they are on black).</summary>
+    public bool DrawAbove(int offsetY)
+    {
+        if (!Graphics.Modern || offsetY != 0 || !IsOverworld() || !(_curMode is GameMode.Play && _submenu == 0 || _curMode is GameMode.Scroll or GameMode.Leave or GameMode.Enter or GameMode.Stairs or GameMode.EndLevel or GameMode.Unfurl or GameMode.Death))
+            return false;
+        int row = CurRoomId >> 4, col = CurRoomId & 15;
+        for (int way = -1; way <= 1; way++)
+        {
+            int room = row > 0 && col + way is >= 0 and < WorldWidth ? MakeRoomId(row - 1, col + way) : -1;
+            if (room >= 0) DrawLand(room, SideRoom(room), way * TileMapWidth, -TileMapHeight);
+            else DrawLandEdge(row > 0 ? row - 1 : -1, Math.Clamp(col + way, 0, WorldWidth - 1), way * TileMapWidth, -TileMapHeight);
+        }
+        Graphics.Picture.Dim(-Graphics.Side, 0, 256 + 2 * Graphics.Side, TileMapBaseY, 150);
+        return true;
+    }
+
+    // Past the world's end: the land of its last row goes on (nobody goes there).
+    private void DrawLandEdge(int row, int col, int offsetX, int offsetY)
+    {
+        int near = MakeRoomId(Math.Clamp(row, 0, WorldHeight - 1), col);
+        var tiles = SideRoom(near);
+        var made = new byte[tiles.Length];
+        bool above = row < 0;
+        int side = offsetX < 0 ? 0 : Columns - 2;
+        for (int r = 0; r < Rows; r++)
+            for (int c = 0; c < Columns; c++)
+                made[r * Columns + c] = above ? tiles[(r & 1) * Columns + c] : tiles[r * Columns + side + (c & 1)];
+        DrawLand(1000 + near * 4 + (above ? 1 : 0) + (offsetX < 0 ? 2 : 0), made, offsetX, offsetY);
+    }
+
+    private bool DrawLand(int room, byte[] tiles, int offsetX, int offsetY)
+    {
+        if (!Graphics.Modern || !IsOverworld())
+            return false;
+        var hash = new HashCode();
+        hash.AddBytes(tiles);
+        var key = (room, hash.ToHashCode());
+        if (!_landPictures.TryGetValue(key, out var picture))
+        {
+            if (_land == null)
+            {
+                var (points, stride) = Graphics.SheetOf(TileSheet.Background);
+                _land = new LandArt(SideRoom, r => (int)_roomAttrs[r].GetOuterPalette(), points, stride);
+            }
+            if (_landPictures.Count > 64)
+                _landPictures.Clear();
+            _landPictures[key] = picture = _land.Make(room >= 1000 ? (room - 1000) / 4 : room, tiles);
+        }
+        Graphics.Picture.Into = Classic.ClassicLayer.Ground;
+        Graphics.Picture.Lay(picture, TileMapWidth, TileMapHeight, offsetX, TileMapBaseY + offsetY, !Graphics.IsColoured);
+        return true;
+    }
+}

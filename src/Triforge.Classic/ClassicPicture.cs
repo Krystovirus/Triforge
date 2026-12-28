@@ -1,5 +1,8 @@
 namespace Triforge.Classic;
 
+/// <summary>What a point of the picture is of.</summary>
+public enum ClassicLayer : byte { None, Ground, Being, Fire, Sign }
+
 /// <summary>
 /// The picture a game draws into: the NES's 256 x 240, with as many columns more on each side as the player's screen has the
 /// room for. Column 0 is the NES's own first one: the sides are at negative columns and from 256.
@@ -15,6 +18,22 @@ public sealed class ClassicPicture
     /// <summary>The colours, line by line: 0xAABBGGRR, as a texture takes them.</summary>
     public uint[] Pixels { get; private set; } = new uint[NesWidth * NesHeight];
 
+    /// <summary>What is being drawn: each is kept apart until <see cref="Finish"/>.</summary>
+    public ClassicLayer Into { get; set; } = ClassicLayer.Ground;
+    /// <summary>What drew each point of the finished picture.</summary>
+    public ClassicLayer[] Layers { get; private set; } = new ClassicLayer[NesWidth * NesHeight];
+    /// <summary>The creatures and the things alone, as they show; 0: none there.</summary>
+    public uint[] Beings { get; private set; } = new uint[NesWidth * NesHeight];
+    /// <summary>Where the NES's first point is in the world: the stone's grain stays on it as the picture goes along.</summary>
+    public int WorldX { get; set; }
+    public int WorldY { get; set; }
+    private bool[] _plain = new bool[NesWidth * NesHeight];   // drawn from the original's own tiles: to be given its grain and its edges
+    private uint[] _flat = new uint[NesWidth * NesHeight];
+    private uint[] _signs = new uint[NesWidth * NesHeight];   // the counters and the texts
+    private bool[] _shape = new bool[NesWidth * NesHeight];
+    /// <summary>The creatures are given a relief and an outline, the counters a shade: the new pictures' look.</summary>
+    public bool Modern { get; set; }
+
     private int _left, _top, _right = NesWidth, _bottom = NesHeight;   // (in the picture's own columns)
 
     public void Shape(int side)
@@ -23,6 +42,12 @@ public sealed class ClassicPicture
             return;
         Side = side;
         Pixels = new uint[Width * Height];
+        Layers = new ClassicLayer[Pixels.Length];
+        Beings = new uint[Pixels.Length];
+        _signs = new uint[Pixels.Length];
+        _shape = new bool[Pixels.Length];
+        _plain = new bool[Pixels.Length];
+        _flat = new uint[Pixels.Length];
         Unclip();
     }
 
@@ -41,7 +66,13 @@ public sealed class ClassicPicture
     public void Fill(uint argb)
     {
         for (int y = _top; y < _bottom && _right > _left; y++)
+        {
             Pixels.AsSpan(y * Width + _left, _right - _left).Fill(Swapped(argb));
+            Layers.AsSpan(y * Width + _left, _right - _left).Fill(ClassicLayer.None);
+            Beings.AsSpan(y * Width + _left, _right - _left).Clear();
+            _signs.AsSpan(y * Width + _left, _right - _left).Clear();
+            _plain.AsSpan(y * Width + _left, _right - _left).Clear();
+        }
     }
 
     /// <summary>
@@ -68,9 +99,200 @@ public sealed class ClassicPicture
                     continue;
                 int p = points[row + at];
                 if (p != 0 || solid)
-                    Pixels[to + i] = colours[p];
+                    Put(to + i, colours[p], true);
             }
         }
+    }
+
+    /// <summary>A picture ready made (0xAABBGGRR, 0: nothing there), as it is.</summary>
+    public void Lay(uint[] picture, int width, int height, int x, int y, bool grey = false)
+    {
+        x += Side;
+        int first = Math.Max(0, _left - x), last = Math.Min(width, _right - x);
+        for (int j = Math.Max(0, _top - y); j < height && y + j < _bottom; j++)
+            for (int i = first; i < last; i++)
+            {
+                uint c = picture[j * width + i];
+                if (c == 0) continue;
+                if (grey) { uint light = ((c & 255) * 77 + (c >> 8 & 255) * 150 + (c >> 16 & 255) * 29) >> 8; c = 0xFF000000 | light << 16 | light << 8 | light; }
+                Put((y + j) * Width + x + i, c, false);
+            }
+    }
+
+    private void Put(int at, uint c, bool plain)
+    {
+        switch (Into)
+        {
+            case ClassicLayer.Being or ClassicLayer.Fire:
+                Beings[at] = c;
+                Layers[at] = Into;
+                break;
+            case ClassicLayer.Sign:
+                _signs[at] = c;
+                break;
+            default:
+                Pixels[at] = c;
+                Layers[at] = Into;
+                Beings[at] = _signs[at] = 0;
+                _plain[at] = plain;
+                break;
+        }
+    }
+
+    /// <summary>All of it is drawn: the creatures go on the ground, the counters on both.</summary>
+    public void Finish()
+    {
+        if (Modern)
+        {
+            Grain();
+            Round();
+        }
+        int w = Width;
+        for (int i = 0; i < Pixels.Length; i++)
+            if (Beings[i] != 0) Pixels[i] = Beings[i];
+        if (Modern)
+            for (int y = 0; y < Height; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    // a dark edge around each sign: read over any ground
+                    int at = y * w + x;
+                    if (_signs[at] != 0 || Layers[at] == ClassicLayer.None) continue;
+                    bool Sign(int dx, int dy) => (uint)(x + dx) < (uint)w && (uint)(y + dy) < (uint)Height && _signs[at + dy * w + dx] is not (0 or 0xFF000000);
+                    if (Sign(-1, 0) || Sign(1, 0) || Sign(0, -1) || Sign(0, 1) || Sign(-1, -1)) { Pixels[at] = Paint.Dim(Pixels[at], 0.22f); Layers[at] = ClassicLayer.Sign; }
+                }
+        for (int i = 0; i < Pixels.Length; i++)
+            if (_signs[i] != 0 && !(Modern && _signs[i] == 0xFF000000 && Layers[i] != ClassicLayer.None)) { Pixels[i] = _signs[i]; Layers[i] = ClassicLayer.Sign; Beings[i] = 0; }
+    }
+
+    private static readonly sbyte[] s_grain = MakeGrain();
+
+    // 64 x 64 points of worn stone, the same at its two ends
+    private static sbyte[] MakeGrain()
+    {
+        var g = new sbyte[64 * 64];
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++)
+            {
+                float Round(float size, int what)
+                {
+                    float fx = x / 64f, fy = y / 64f, n = 64 / size;
+                    float A(float i, float j) => Paint.Noise(i * n, j * n, what);
+                    return A(fx, fy) * (1 - fx) * (1 - fy) + A(fx + 1, fy) * fx * (1 - fy) + A(fx, fy + 1) * (1 - fx) * fy + A(fx + 1, fy + 1) * fx * fy;   // (its ends meet)
+                }
+                float v = (Round(9, 81) - 0.5f) * 1.5f + (Round(2.4f, 82) - 0.5f) * 1.5f;
+                g[y * 64 + x] = (sbyte)(v > 0.42f ? 1 : v < -0.42f ? -1 : 0);
+            }
+        return g;
+    }
+
+    // The original's tiles: their flat colours softened and grained, the edges their lines draw lit from the upper left.
+    private void Grain()
+    {
+        int w = Width, h = Height;
+        Array.Copy(Pixels, _flat, Pixels.Length);
+        uint last = 0;
+        uint[] ramp = [];
+        for (int y = 0; y < h; y++)
+        {
+            int grainY = (y + WorldY & 63) * 64;
+            for (int x = 0; x < w; x++)
+            {
+                int at = y * w + x;
+                if (!_plain[at]) continue;
+                uint c = _flat[at];
+                bool black = c == 0xFF000000;
+                uint up = y > 0 ? _flat[at - w] : c, down = y < h - 1 ? _flat[at + w] : c, left = x > 0 ? _flat[at - 1] : c, right = x < w - 1 ? _flat[at + 1] : c;
+                if (black)
+                {
+                    // a drawn line is the dark of its stone; the dark itself stays
+                    uint near = up != c ? up : left != c ? left : down != c ? down : right != c ? right : c;
+                    if (near == c) continue;
+                    if (near != last) ramp = SoftRamp(last = near);
+                    Pixels[at] = ramp[0];
+                    continue;
+                }
+                if (c != last) ramp = SoftRamp(last = c);
+                int tone = 3 + s_grain[grainY + (x - Side + WorldX & 63)], own = Light(c);
+                if (up != c && Light(up) < own || left != c && Light(left) < own) tone++;
+                if (down != c && Light(down) < own || right != c && Light(right) < own) tone--;
+                Pixels[at] = ramp[Math.Clamp(tone, 1, 5)];
+            }
+        }
+    }
+
+    private static int Light(uint c) => (int)((c & 255) * 3 + (c >> 8 & 255) * 6 + (c >> 16 & 255));
+
+    private static readonly Dictionary<uint, uint[]> s_soft = new();
+
+    // The console's bare colours a little quieter, and closer tones than a creature's.
+    private static uint[] SoftRamp(uint c)
+    {
+        if (s_soft.TryGetValue(c, out var ramp)) return ramp;
+        int light = Light(c) / 10;
+        uint grey = Paint.Rgb(light, light, light), quiet = Paint.Mix(c, grey, 0.24f);
+        var wide = Paint.Ramp(quiet);
+        ramp = new uint[Paint.Tones];
+        for (int i = 0; i < ramp.Length; i++) ramp[i] = i == 0 ? wide[0] : Paint.Mix(quiet, wide[i], 0.62f);
+        return s_soft[c] = ramp;
+    }
+
+    private static readonly Dictionary<uint, uint[]> s_ramps = new();
+
+    private static uint[] RampOf(uint c)
+    {
+        if (!s_ramps.TryGetValue(c, out var ramp))
+            s_ramps[c] = ramp = Paint.Ramp(c);
+        return ramp;
+    }
+
+    // The creatures' flat colours get tones by their shape, lit from the upper left, and a thin dark outline around them.
+    private void Round()
+    {
+        int w = Width, h = Height, left = w, right = -1, top = h, bottom = -1;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int at = y * w + x;
+                if (_shape[at] = Beings[at] != 0 && Layers[at] == ClassicLayer.Being)
+                    (left, right, top, bottom) = (Math.Min(left, x), Math.Max(right, x), Math.Min(top, y), Math.Max(bottom, y));
+            }
+        if (right < 0) return;
+        (left, right, top, bottom) = (Math.Max(0, left - 1), Math.Min(w - 1, right + 1), Math.Max(0, top - 1), Math.Min(h - 1, bottom + 1));
+        int rw = right - left + 1, rh = bottom - top + 1;
+        var part = new bool[rw * rh];
+        for (int y = 0; y < rh; y++)
+            Array.Copy(_shape, (top + y) * w + left, part, y * rw, rw);
+        var light = Paint.Relief(part, rw, rh, 5);
+        var made = new uint[rw * rh];
+        for (int y = 0; y < rh; y++)
+            for (int x = 0; x < rw; x++)
+            {
+                int a = y * rw + x, at = (top + y) * w + left + x;
+                bool In(int dx, int dy) => (uint)(x + dx) < (uint)rw && (uint)(y + dy) < (uint)rh && part[a + dy * rw + dx];
+                if (!part[a])
+                {
+                    if (Beings[at] == 0 && (In(-1, 0) || In(1, 0) || In(0, -1) || In(0, 1)))
+                    {
+                        int from = In(0, -1) ? at - w : In(0, 1) ? at + w : In(-1, 0) ? at - 1 : at + 1;
+                        made[a] = RampOf(Beings[from])[0];
+                    }
+                    continue;
+                }
+                uint c = Beings[at];
+                // a fold where a colour meets another: darker under it, lighter over it
+                float fold = In(0, -1) && Beings[at - w] != c ? -0.7f : 0;
+                if (In(0, 1) && Beings[at + w] != c) fold += 0.35f;
+                if (In(1, 0) && Beings[at + 1] != c) fold -= 0.3f;
+                made[a] = RampOf(c)[Math.Clamp((int)MathF.Round(3.2f + light[a] * 2.2f + fold), 1, 6)];
+            }
+        for (int y = 0; y < rh; y++)
+            for (int x = 0; x < rw; x++)
+                if (made[y * rw + x] is not 0 and var c)
+                {
+                    int at = (top + y) * w + left + x;
+                    Beings[at] = c;
+                    Layers[at] = ClassicLayer.Being;
+                }
     }
 
     /// <summary>What is drawn in these columns (the NES's), dimmed: <paramref name="keep"/> of 256 parts of its light stay.</summary>

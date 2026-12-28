@@ -22,6 +22,12 @@ public interface IClassicGame
     /// <summary>The picture of now, as wide as <paramref name="picture"/> is.</summary>
     void Draw(ClassicPicture picture);
 
+    /// <summary>What the light and the water need to know of the picture drawn last.</summary>
+    ClassicScene Scene { get; }
+
+    /// <summary>The new pictures (cliffs, grass, relief), or the original's own.</summary>
+    bool Modern { get; set; }
+
     /// <summary>The sound of the frames played, mixed for that many channels.</summary>
     void Sound(short[] to, int frames, int channels);
 
@@ -52,6 +58,9 @@ public interface IClassicGame
 
     /// <summary>What a panel beside the game shows; null while nothing is played.</summary>
     ClassicPanel? Panel { get; }
+
+    /// <summary>The tests' way to a place (--TF_PLACE): its number is the game's own affair.</summary>
+    void Visit(int place);
 
     /// <summary>The player touched that item of the panel: it goes on B.</summary>
     void Choose(int item);

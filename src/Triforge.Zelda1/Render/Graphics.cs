@@ -47,6 +47,15 @@ internal static class Graphics
 
     private static readonly TableResource<SpriteAnimationStruct>[] _animSpecs = new TableResource<SpriteAnimationStruct>[(int)TileSheet.Max];
 
+    /// <summary>A sheet's own points.</summary>
+    public static (byte[] Points, int Stride) SheetOf(TileSheet sheet) => _tileSheets[(int)sheet]!.Sheet;
+
+    /// <summary>What is drawn now is of the counters and the menus, or gives light.</summary>
+    public static bool OnSigns, Burning;
+
+    /// <summary>The new pictures rather than the original's.</summary>
+    public static bool Modern = true;
+
     static Graphics()
     {
         var size = _paletteBmpWidth * _paletteStride * _paletteBmpHeight;
@@ -206,6 +215,7 @@ internal static class Graphics
     {
         ArgumentNullException.ThrowIfNull(bitmap);
 
+        Picture.Into = OnSigns ? ClassicLayer.Sign : ClassicLayer.Ground;
         bitmap.Draw(srcX, srcY, width, height, destX, destY, GetPaletteColors(palette), flags);
     }
 
@@ -240,6 +250,7 @@ internal static class Graphics
 
         var tiles = _tileSheets[(int)slot]
             ?? throw new ArgumentOutOfRangeException(nameof(slot), slot, "Unknown or unloaded tile.");
+        Picture.Into = OnSigns || slot == TileSheet.Font ? ClassicLayer.Sign : slot == TileSheet.Background ? ClassicLayer.Ground : Burning ? ClassicLayer.Fire : ClassicLayer.Being;
         tiles.Draw(srcX, srcY, width, height, destX, destY, GetPaletteColors(palette), flags);
     }
 

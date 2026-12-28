@@ -48,7 +48,8 @@ internal sealed class PanelMenus
 
     private static DisplaySettings Set => SettingsStore.General.Display;
 
-    private Entry Chosen => All.Find(e => e.Id == Set.PanelMenu);
+    // (none chosen yet, or its mod gone: the first of them, without a question)
+    private Entry Chosen => All.Find(e => e.Id == Set.PanelMenu) ?? All.FirstOrDefault();
 
     /// <summary>The page's name on its tab.</summary>
     public string Title => Chosen?.Name ?? EngineTexts.PanelMenus;
@@ -169,10 +170,9 @@ internal sealed class PanelMenus
 
         public override void Draw(UiPainter p)
         {
-            float S = p.S, pad = 16 * S, row = 62 * S, line = p.LineHeight(UiTextSize.Large);
+            float S = p.S, pad = 16 * S, row = 62 * S;
             p.Background();
-            p.Text(EngineTexts.PanelChoose, pad, pad * 0.6f, UiTheme.Gold, UiTextSize.Large);
-            int top = (int)(line + 1.4f * pad);
+            int top = (int)pad;
             var view = new Rectangle(0, top, p.Width, p.Height - top);
             _most = Math.Max(0, all.Count * row - view.Height);
             _scroll = Math.Min(_scroll, _most);

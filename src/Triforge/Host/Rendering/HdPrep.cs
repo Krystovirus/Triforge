@@ -262,6 +262,11 @@ public sealed class HdPrep
                 _roomLights[i] = new Vector4(l.X - HdScene.WorldLeft, l.Y - HdScene.WorldTop, l.Radius * wave, Math.Clamp(l.Strength, 0f, 1f));
             }
         }
+        for (int i = 0; i < HdScene.OwnLights.Count && i < _roomLights.Length; i++)
+        {
+            var (x, y, reach, strength) = HdScene.OwnLights[i];
+            _roomLights[i] = new Vector4(x, y, reach * (1f + 0.03f * (float)Math.Sin(HdScene.Frame * 0.17 + i * 1.7)), strength);
+        }
         p["RoomLights"]?.SetValue(_roomLights);
         Array.Clear(_windows);
         for (int i = 0; i < HdScene.Windows.Count && i < _windows.Length; i++)

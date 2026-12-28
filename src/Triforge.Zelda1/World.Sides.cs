@@ -27,12 +27,17 @@ internal sealed unsafe partial class World
             if (x >= TileMapWidth + Graphics.Side || x + TileMapWidth <= -Graphics.Side)
                 continue;
             int beside = col + way is >= 0 and < WorldWidth ? MakeRoomId(row, col + way) : -1;
-            if (IsPlayingCave() || !IsOverworld() && !IsUWMain(roomId) || IsOverworld() && beside < 0)
+            if (Graphics.Modern && IsOverworld() && beside < 0 && !IsPlayingCave())
+                DrawLandEdge(row, col, x, offsetY);
+            else if (IsPlayingCave() || !IsOverworld() && !IsUWMain(roomId) || IsOverworld() && beside < 0)
                 DrawEdge(roomId, mapIndex, way, offsetX, offsetY);
             else if (beside < 0 || beside == except)
                 continue;
             else if (IsOverworld())
-                DrawTiles(beside, SideRoom(beside), x, offsetY);
+            {
+                if (!DrawLand(beside, SideRoom(beside), x, offsetY))
+                    DrawTiles(beside, SideRoom(beside), x, offsetY);
+            }
             else if (IsUWMain(beside) && GetRoomFlags(beside).VisitState)
             {
                 Graphics.DrawImage(_wallsBmp, 0, 0, TileMapWidth, TileMapHeight, x, TileMapBaseY + offsetY, _roomAttrs[beside].GetOuterPalette(), 0);

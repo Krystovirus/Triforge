@@ -310,7 +310,9 @@ internal sealed class FireActor : Actor
 
     public override void Draw()
     {
+        Graphics.Burning = true;
         _animator.Draw(TileSheet.PlayerAndItems, X, Y, Palette.RedFgPalette);
+        Graphics.Burning = false;
     }
 }
 

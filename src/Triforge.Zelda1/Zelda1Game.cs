@@ -39,10 +39,19 @@ public sealed class Zelda1Game : IClassicGame
     {
         Graphics.Picture = picture;
         picture.Unclip();
+        picture.Into = ClassicLayer.Ground;
+        picture.Modern = Graphics.Modern;
+        (picture.WorldX, picture.WorldY) = _game.World.Origin;
         picture.Fill(Colours.Black);
         _game.Draw();
+        picture.Finish();
+        _game.World.Describe(Scene);
         Graphics.Picture = _own;
     }
+
+    public ClassicScene Scene { get; } = new();
+
+    public bool Modern { get => Graphics.Modern; set => Graphics.Modern = value; }
 
     public void Sound(short[] to, int frames, int channels) => _game.Sound.Take(to, frames, channels);
 
@@ -73,6 +82,12 @@ public sealed class Zelda1Game : IClassicGame
     public void Cheer() => _game.Sound.PlayEffect(SoundEffect.Secret);
 
     public ClassicPanel? Panel => Playing ? _game.World.MakePanel() : null;
+
+    public void Visit(int place)
+    {
+        if (Playing)
+            _game.World.Visit(place);
+    }
 
     public void Choose(int item)
     {

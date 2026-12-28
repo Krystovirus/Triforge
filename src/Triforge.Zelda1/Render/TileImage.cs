@@ -20,6 +20,9 @@ internal sealed class TileImage : IDisposable
         Graphics.Picture.Draw(_points, _width, fromX, fromY, width, height, x, y, palette,
             (flags & DrawingFlags.FlipHorizontal) != 0, (flags & DrawingFlags.FlipVertical) != 0, (flags & DrawingFlags.NoTransparency) != 0);
 
+    /// <summary>Its points, line by line, and how many a line has.</summary>
+    public (byte[] Points, int Stride) Sheet => (_points, _width);
+
     public void Dispose() { }
 }
 

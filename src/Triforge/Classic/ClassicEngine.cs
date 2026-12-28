@@ -30,9 +30,15 @@ public sealed class ClassicEngine : Game
         "TouchButtons", "TouchOpacity", "TouchSize", "TouchLayout", "TouchFollow", "TouchVibration", "TouchFast",
         "Fullscreen", "WindowSize", "Orientation", "SecondScreen", "FillScreen", "RenderLines", "FpsLimit", "VSync",
         "ExtendedAspectRatio", "Filter", "ScreenEffect", "Brightness", "MenuTextSize", "ShowFps", "ShowUps",
+        "OriginalPictures", "EnhWater", "EnhWaterSurface", "EnhWaterStyle", "EnhWaterFoam", "EnhWaterMist", "EnhReflections", "EnhSkyReflection",
+        "EnhWaterGlints", "EnhCaustics", "EnhLights", "LightStrength", "EnhAmbience", "EnhCloudShadows", "EnhShadows",
         "Volume", "AudioFrequency", "Buttons", "GameSpeed", "TurboKey", "TurboSpeed",
         "PadLayout", "SwapButtons", "StickAsDpad", "Deadzone", "ControllerInBackground", "Vibration",
     };
+
+    // --TF_PLACE=frame:place;...  (tests; places in hexadecimal)
+    private static readonly (uint At, int Place)[] s_visits = (LaunchArgs.Get("TF_PLACE") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)
+        .Select(v => v.Split(':')).Select(v => (uint.Parse(v[0]), Convert.ToInt32(v[1], 16))).ToArray();
 
     private readonly GraphicsDeviceManager _graphics;
     private readonly IClassicGame _game;
@@ -48,6 +54,8 @@ public sealed class ClassicEngine : Game
     private Texture2D _pixel, _texture;
     private HudLayer _noHud;
     private ShaderPipeline _shaders;
+    private HdLayers _hd;
+    private uint _drawnFrame;
     private Overlays _overlays;
     private uint _frame;
     private bool _drawn, _exitConfirmed, _over;
@@ -121,7 +129,8 @@ public sealed class ClassicEngine : Game
         _pixel = new Texture2D(GraphicsDevice, 1, 1, false, SurfaceFormat.Color);
         _pixel.SetData(new[] { Color.White });
         _noHud = new HudLayer(GraphicsDevice);
-        _shaders = new ShaderPipeline(GraphicsDevice, Content, _spriteBatch, new HdLayers(GraphicsDevice, Content));
+        _hd = new HdLayers(GraphicsDevice, Content);
+        _shaders = new ShaderPipeline(GraphicsDevice, Content, _spriteBatch, _hd);
         _overlays = new Overlays(GraphicsDevice, _spriteBatch, _pixel);
         _audio.Start(Config.Instance);
         UiTheme.Load(GraphicsDevice, Content);
@@ -264,6 +273,8 @@ public sealed class ClassicEngine : Game
             ran++;
             if (ran > 1 && _testRun.Active)
                 buttons = _input.GameButtons(_testRun.HeldButtons(_frame));
+            foreach (var (at, place) in s_visits)
+                if (at == _frame) _game.Visit(place);
             _game.Frame(ButtonsOf(buttons));
             _frame++;
             AchievementBook.AfterOtherFrame(_game.File, counts: true, _game.Begun);
@@ -325,9 +336,16 @@ public sealed class ClassicEngine : Game
         }
         if (!_drawn)
         {
+            _game.Modern = !Engine.Settings.SettingsStore.General.Effects.OriginalPictures;
             _game.Draw(_picture);
-            GraphicsDevice.Textures[0] = null;   // (a texture in use cannot be written)
+            _hd.Choose();
+            ClassicHd.Give(_game.Scene, _picture, _frame);
+            _hd.Made(_frame, _frame != _drawnFrame);
+            _drawnFrame = _frame;
+            for (int i = 0; i < 8; i++)
+                GraphicsDevice.Textures[i] = null;   // (a texture in use cannot be written)
             _texture.SetData(_picture.Pixels);
+            _hd.Prepare(_texture, 1);
             _drawn = true;
         }
         return _texture;

@@ -110,6 +110,8 @@ public sealed class EffectSettings
     public int LightStrength { get; set; } = 100;
     /// <summary>With the HD lights: the lit rooms in a dim light, their torches glowing, Link's lamp lighting around him.</summary>
     public bool Ambience { get; set; }
+    /// <summary>The two NES games: their own pictures rather than the new ones.</summary>
+    public bool OriginalPictures { get; set; }
     public bool CloudShadows { get; set; }
     public bool DarkMiasma { get; set; }
     public bool Atmosphere { get; set; }

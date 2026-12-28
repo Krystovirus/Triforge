@@ -115,7 +115,7 @@ internal sealed unsafe partial class World
     public const int WorldHeight = 8;
 
     private const int BaseRows = 8;
-    private const int TileMapHeight = Rows * TileHeight;
+    public const int TileMapHeight = Rows * TileHeight;
     private const int TileMapBaseY = 64;
     private const int Doors = 4;
 
@@ -1100,6 +1100,9 @@ internal sealed unsafe partial class World
         var outerPalette = _roomAttrs[roomId].GetOuterPalette();
         var innerPalette = _roomAttrs[roomId].GetInnerPalette();
         var map = _tileMaps[mapIndex];
+
+        if (DrawLand(roomId, map, offsetX, offsetY))
+            return;
 
         if (IsUWCellar(roomId) || IsPlayingCave())
         {

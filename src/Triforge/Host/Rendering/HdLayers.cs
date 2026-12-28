@@ -139,6 +139,14 @@ public sealed class HdLayers
         }
     }
 
+    /// <summary>In place of <see cref="Build"/>: another game made its scene itself (Host.Classic.ClassicHd).</summary>
+    public void Made(uint frame, bool newFrame)
+    {
+        (_frame, HasOver, _woods, _flash) = (frame, false, 0f, 0f);
+        if (newFrame)
+            _cloudTime += Presentation.Hd.SkyFx.Wind / 60.0;
+    }
+
     /// <summary>Once the picture is in its texture: the passes' maps, made on the GPU.</summary>
     public void Prepare(Texture2D picture, int scale)
     {
