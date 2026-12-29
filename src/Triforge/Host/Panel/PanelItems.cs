@@ -113,6 +113,10 @@ internal static class PanelItems
 
     private static readonly Equipment[] s_gear = { Equipment.Sword, Equipment.Shield, Equipment.Armor, Equipment.Gloves, Equipment.Boots, Equipment.Flippers, Equipment.MoonPearl };
 
+    private static IEnumerable<(string Name, Func<ModImage> Picture, int Group)> Prizes() =>
+        Bag.Pendants.OrderBy(d => d.Bit).Select(d => (Name: $"pendant {d.Bit} {d.Has}", Picture: (Func<ModImage>)(() => d.Icon), Group: 1))
+            .Concat(Bag.Crystals.OrderBy(d => d.Bit).Select(d => (Name: $"crystal {d.Bit} {d.Has}", Picture: (Func<ModImage>)(() => d.Icon), Group: 2)));
+
     // What is worn, the pendants, the crystals: to look at only.
     private static void Foot(UiPainter p, Rectangle r, Func<string, Func<ModImage>, ModImage> icon)
     {
@@ -120,8 +124,7 @@ internal static class PanelItems
         float gap = 5 * p.S, part = 20 * p.S;
         var row = s_gear.Select(g => Bag[g]).Where(g => g.Level > 0 || g == Bag[Equipment.Armor])
             .Select(g => (Name: $"gear {g.Name}", Picture: (Func<ModImage>)(() => g.Icon), Group: 0))
-            .Concat(Bag.Pendants.OrderBy(d => d.Bit).Select(d => (Name: $"pendant {d.Bit} {d.Has}", Picture: (Func<ModImage>)(() => d.Icon), Group: 1)))
-            .Concat(Bag.Crystals.OrderBy(d => d.Bit).Select(d => (Name: $"crystal {d.Bit} {d.Has}", Picture: (Func<ModImage>)(() => d.Icon), Group: 2))).ToList();
+            .Concat(FirstQuest.WorldSession.ActiveSession is { } quest ? quest.Pieces.Select((has, i) => (Name: $"piece {has}", Picture: (Func<ModImage>)(() => FirstQuest.WorldSession.Piece(has)), Group: 1)) : Prizes()).ToList();
         float wide = row.Count * (size + gap) - gap + 2 * part;
         if (wide > r.Width)
             (gap, part) = (gap - (wide - r.Width) / (row.Count + 7), part - 4 * (wide - r.Width) / (row.Count + 7));
