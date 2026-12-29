@@ -2,9 +2,9 @@
 
 Hey! 👋 This one is a bit bigger than my last PR, so grab a coffee.
 
-It isn't an emulator bolted on the side. Both NES games run as C# next to your engine, and read their maps, texts and music from the player's own `.nes` file. A Link to the Past keeps its own path: I compared this branch with the 1.0.9 release at the lake (HD effects) and in Kakariko (default settings and Original pictures), and every pixel was the same.
+It isn't an emulator bolted on the side. Both NES games run as C# next to your engine, and read their maps, texts and music from the player's own `.nes` file. A Link to the Past keeps its own path: I compared this branch with your 1.10.0 release at the lake and in Kakariko, with the HD effects and with Original pictures, and every pixel was the same. (The HD water comes out in one of two states from one start to the next, in your release too. Mine gives the same two.)
 
-It's on top of 1.0.9 with #122 already in.
+It's on top of 1.10.0, so there should be nothing to merge by hand.
 
 ## What it looks like
 
@@ -58,7 +58,7 @@ The launcher's Game data page (this one is the page rendered with sample data):
 - **Both**: save states, going back in time, touch, controllers, backups, and their own save folders (same idea as Parallel Worlds).
 - **For all three games**: the Start menu as a choice on the lower screen's third tab, and two new effects, *3D relief* and *Glow and miniature*. The effects are off by default.
 - **ROM versions**: known cartridges go by CRC. Any other is checked table by table against a list of hashes, so revisions and translations can work. If something the game needs isn't there, the launcher says no instead of playing it half right.
-- **Russian** is complete again, 2377 strings. The other languages have about 510 new ones to do.
+- **Russian** is complete again, 2395 strings, with the 18 that 1.10.0 added. The other languages have about 510 new ones to do.
 
 Mods, the GD Editor, the Randomizer and multiplayer stay with A Link to the Past.
 
@@ -73,7 +73,7 @@ All of them are in `THIRD-PARTY-NOTICES.txt`. `docs/dev/three-games.md` explains
 ## What I checked
 
 - Zelda II next to the original program, with random buttons, comparing memory, screen and save after every frame: 72 runs including the great palace and the east, no difference.
-- The Legend of Zelda under random play, and save states in both games. A state in The Legend of Zelda played on slightly differently in 3 of 200 tries.
+- The Legend of Zelda under random play, and save states in both games. A state in The Legend of Zelda played on slightly differently in about 1 try of 70.
 - The new shaders compile for desktop and for OpenGL ES.
 - The launcher with the Russian ROMs of all three games, the USA A Link to the Past, a USA Zelda II program built from the disassembly, altered ones and a broken one.
 
