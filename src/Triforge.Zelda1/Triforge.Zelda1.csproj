@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Legend of Zelda (1986) in C#: from LOZ_Sharp (Joseph Lennox) and loz (Aldo J. Nunez), Apache-2.0. Its pictures,
+       maps, text and music are read from the player's own ROM: nothing of the game is here. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS0414</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Triforge.Classic\Triforge.Classic.csproj" />
+    <EmbeddedResource Include="Extract\Data\*.csv" LogicalName="zelda1/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
