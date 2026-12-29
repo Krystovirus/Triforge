@@ -130,7 +130,7 @@ def launcher():
                     if shown(paragraph, page):
                         found += [(tidy(part), 'the launcher') for part in paragraph.split(' · ') if re.search(r'[A-Za-z]{2}', part.replace(HOLE, ''))]
     # what the program itself says (a refusal, a failure): the sentences of its code
-    said = re.compile(r'Language\.Say\("([^"\\]*)"\)')
+    said = re.compile(r'(?:Language\.Say|(?<![\w.])T)\("([^"\\]*)"[,)]')      # (T: the remake's, Host/FirstQuest/Said.cs)
     code = os.path.join(ROOT, 'src', 'Triforge.Launcher')
     for folder in (os.path.join(code, 'Model'), os.path.join(code, 'Shell'), os.path.join(ROOT, 'src', 'Triforge.Android')):
         for name in sorted(os.listdir(folder)):
@@ -146,7 +146,8 @@ def launcher():
                     if re.search(r'[A-Za-z]{2}', t.replace(HOLE, '')): found.append((tidy(t), 'the launcher'))
     # the game's own, written where they are said
     for project in ('Triforge.Engine', 'Triforge.Presentation', 'Triforge.Api', 'Triforge'):
-        for folder, _, names in os.walk(os.path.join(ROOT, 'src', project)):
+        for folder, folders, names in os.walk(os.path.join(ROOT, 'src', project)):
+            folders.sort(key=str.lower)                             # (the same order on every system)
             if re.search(r'[\\/](bin|obj)([\\/]|$)', folder): continue
             for name in sorted(n for n in names if n.endswith('.cs')):
                 with open(os.path.join(folder, name), encoding='utf-8-sig') as f:

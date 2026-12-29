@@ -30,6 +30,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
+The Legend of Zelda (src/Triforge.Zelda1, src/Triforge.Classic)
+---------------------------------------------------------------
+The game's logic and its reading of the player's ROM: LOZ_Sharp, by Joseph Lennox - https://github.com/jlennox/LOZ_Sharp -
+a C# port of loz, by Aldo J. Nunez - https://github.com/aldonunez/Loz
+Apache License 2.0: its text in src/Triforge.Zelda1/LICENSE.txt, its notice in src/Triforge.Zelda1/NOTICE.txt. Changed for
+Triforge: its window, drawing, sound, settings and files taken away or written anew, the wide picture and the panel added.
+
+Link to the First, Copyright (c) 2026 cloudhaacker - https://github.com/cloudhaacker/Link-to-the-First - MIT License (its text in
+src/Triforge/Host/FirstQuest/LICENSE):
+- the NES's sound (src/Triforge.Classic/Processor.cs, NesSound.cs). Changed for Triforge: played as the game goes.
+- the first quest on A Link to the Past's engine (src/Triforge/Host/FirstQuest). Changed for Triforge: started by the launcher with the
+  profile's own ROM instead of a mod's settings, its land and its Triforce on the lower screen, its texts translated.
+
+
 The Randomizer mod (mods/Randomizer/Gen)
 ----------------------------------------
 Its generators (their rules, tables, texts and draws) are ported to C# from these programs, each under the MIT License:
@@ -147,6 +161,12 @@ Windows Implementation Library (in Photino's library for 32-bit Windows) - MIT L
 Fraunces, Nunito, Inter, Vollkorn, Noto Sans SC and Noto Serif SC (fonts) - SIL Open Font License 1.1 - their licence files
   are beside the fonts (OFL-Fraunces.txt, OFL-Nunito.txt, Inter-OFL.txt, OFL-Vollkorn.txt, OFL-Noto.txt). HanText.ttf and
   HanTitle.ttf are made from Inter, Fraunces and the two Noto (tools/han_fonts.py)
+
+
+Zelda II: The Adventure of Link - src/Triforge.Zelda2
+-----------------------------------------------------
+The game's logic is made by tools/zelda2/translate.py from the text of z2disassembly - https://github.com/FiendsOfTheElements/z2disassembly -
+CC0 1.0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/); its authors are credited here all the same.
 
 
 Thunder recordings - Content/Sounds/thunder1-4.ogg
