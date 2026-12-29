@@ -53,7 +53,8 @@ if (instance == null && !SceneMaker.Active)
 
 Triforge.Host.DevTools.DevPanelLink.Start(args);
 
-using (var engine = new TriforgeEngine())
+// (a profile whose ROM is an NES game's: that game's engine)
+using (Microsoft.Xna.Framework.Game engine = Triforge.Host.Classic.ClassicStart.Is(Triforge.ZeldaGame.GameFolders.AssetsFile) ? new Triforge.Host.Classic.ClassicEngine() : new TriforgeEngine())
     engine.Run();
 if (SharedProfile.Player is { } computer)
     SharedProfile.Ends(Triforge.ZeldaGame.GameFolders.Profile, computer);
