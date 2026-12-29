@@ -30,6 +30,10 @@ public static class GameData
         /// <summary>The version, for the player (USA, Europe...).</summary>
         public string Label { get; set; }
         public string Language { get; set; }
+        /// <summary>The game: null, A Link to the Past; else an NES one (ZeldaGameId), whose data is the player's ROM itself.</summary>
+        public string Game { get; set; }
+        /// <summary>An NES one whose tables are not where the USA's version has them (NesRom.AsIs): the remake cannot be made from it.</summary>
+        public bool Moved { get; set; }
         /// <summary>The way its data was made (GameDataBuilder.Version).</summary>
         public int Builder { get; set; }
         /// <summary>Made with one of the launcher's tools (a copy of another game data, changed): never made again from a ROM.</summary>
@@ -38,15 +42,16 @@ public static class GameData
         public string Base { get; set; }
         public DateTime Added { get; set; }
 
-        /// <summary>A hack's own folder in a profile's saves (its game files are not the game's); null: the game itself.</summary>
-        internal string OwnSaves => Hack?.OwnSaves;
+        /// <summary>The own folder in a profile's saves of a hack or of another game (their game files are not the game's); null: A Link to the Past itself.</summary>
+        internal string OwnSaves => IsNes ? NesRom.OwnSavesOf(Enum.TryParse<ZeldaGameId>(Game, out var id) ? id : default) : Hack?.OwnSaves;
         internal RomVersion Hack => RomVersions.Hacks.FirstOrDefault(v => v.Language == Language);
 
         internal string Folder => Path.Combine(RomsFolder, Sha1);
-        internal string DataPath => Path.Combine(Folder, GameDataBuilder.FileName);
-        internal string RomPath => Path.Combine(Folder, "rom.sfc");
+        [System.Text.Json.Serialization.JsonIgnore] public bool IsNes => Game != null;
+        internal string DataPath => IsNes ? RomPath : Path.Combine(Folder, GameDataBuilder.FileName);
+        internal string RomPath => Path.Combine(Folder, IsNes ? "rom.nes" : "rom.sfc");
         internal long Bytes => File.Exists(DataPath) ? new FileInfo(DataPath).Length : 0;
-        internal string Shown => string.IsNullOrWhiteSpace(Name) ? DefaultName(Label) : Name;
+        internal string Shown => string.IsNullOrWhiteSpace(Name) ? IsNes && Enum.TryParse<ZeldaGameId>(Game, out var game) ? DefaultName(game, Label) : DefaultName(Label) : Name;
         /// <summary>Its title screen filmed when it was added (GameInstall.FilmTitle): the picture of the profiles
         /// that have no clip of their own yet.</summary>
         internal string TitleClipPath => Path.Combine(Folder, "title.tfclip");
@@ -55,7 +60,8 @@ public static class GameData
     }
 
     /// <summary>The name a data gets at first: its version's, a hack's own.</summary>
-    public static string DefaultName(string label) => RomVersions.Hacks.FirstOrDefault(v => v.Label == label)?.Hack ?? $"A Link to the Past ({label})";
+    public static string DefaultName(string label) => RomVersions.Hacks.FirstOrDefault(v => v.Label == label)?.Hack ?? DefaultName(ZeldaGameId.LinkToThePast, label);
+    private static string DefaultName(ZeldaGameId game, string label) => $"{NesRom.NameOf(game)} ({label})";
 
     public static string RomsFolder => Path.Combine(ProfileStore.LauncherFolder, "roms");
 
@@ -102,7 +108,7 @@ public static class GameData
             return null;
         lock (s_lock)
         {
-            if (File.Exists(e.DataPath) && (e.Edited || GameDataBuilder.IsCurrent(e.Builder, e.Language)))
+            if (File.Exists(e.DataPath) && (e.Edited || e.IsNes || GameDataBuilder.IsCurrent(e.Builder, e.Language)))
                 return e.DataPath;   // (a tool's: as it is, never made again)
             if (!File.Exists(e.RomPath))
                 return null;
@@ -111,12 +117,24 @@ public static class GameData
         }
     }
 
+    /// <summary>
+    /// The A Link to the Past the remake of The Legend of Zelda plays on: one in that ROM's language if there is one, else the first; never
+    /// a hack or a game changed in the editor. Null: none, or the profile plays another game (or a version of it that cannot be remade).
+    /// </summary>
+    public static Entry ForRemake(Profile p)
+    {
+        if (Of(p) is not { Game: nameof(ZeldaGameId.Zelda1), Moved: false } rom)
+            return null;
+        var playable = All().Where(e => !e.IsNes && !e.Edited && e.Hack == null).ToList();
+        return playable.Find(e => e.Language == rom.Language) ?? playable.FirstOrDefault();
+    }
+
     /// <summary>The data file of a game data, ready (made again first from its ROM when Triforge makes it another way).</summary>
     public static string DataOf(Entry e)
     {
         lock (s_lock)
         {
-            if (File.Exists(e.DataPath) && (e.Edited || GameDataBuilder.IsCurrent(e.Builder, e.Language)))
+            if (File.Exists(e.DataPath) && (e.Edited || e.IsNes || GameDataBuilder.IsCurrent(e.Builder, e.Language)))
                 return e.DataPath;
             if (!File.Exists(e.RomPath))
                 return null;
@@ -133,6 +151,8 @@ public static class GameData
     public static Entry CreateFrom(string baseId, string name)
     {
         var b = Find(baseId) ?? throw new InvalidOperationException("This game data is no longer there.");
+        if (b.IsNes)
+            throw new InvalidOperationException("The GD Editor makes games from A Link to the Past.");
         string data = DataOf(b) ?? throw new InvalidOperationException("This game data could not be read.");
         lock (s_lock)
         {
@@ -302,6 +322,8 @@ public static class GameData
     {
         lock (s_lock)
         {
+            if (NesRom.Is(file))
+                return AddNes(file, out existed);
             file = RomOf(file);
             string sha = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(
                 (file.Length & 0x7fff) == 0x200 ? file.AsSpan(0x200) : file.AsSpan()));
@@ -316,6 +338,11 @@ public static class GameData
     /// </summary>
     public static (string Name, string Label, string Language) Recognise(byte[] file)
     {
+        if (NesRom.Is(file))
+        {
+            var (version, id, _) = NesVersionOf(file);
+            return (Find(id)?.Shown ?? DefaultName(version.Game, version.Label), version.Label, version.Language);
+        }
         file = RomOf(file);
         var v = VersionOf(file);
         string sha = new Rom(file).Sha1;
@@ -375,13 +402,37 @@ public static class GameData
         if (file.Length == 0)
             throw new InvalidDataException("This file is empty: it holds no game.");
         if (file.Length < 0x80000 || file.Length > 0x800000)
-            throw new InvalidDataException("This file is not a ROM of A Link to the Past.");
+            throw new InvalidDataException("This file is not a ROM of a game Triforge plays.");
         var v = new Rom(file).Version;
         if (v == null)
             throw new InvalidDataException($"This ROM is not one Triforge knows. It needs an unmodified A Link to the Past: {PlayableText}.");
         if (!v.Supported)
             throw new InvalidDataException($"This is A Link to the Past ({v.Label}). Triforge cannot play this version yet: choose {PlayableText}.");
         return v;
+    }
+
+    /// <summary>The name of the game of a file that was recognised (<see cref="Recognise"/>).</summary>
+    public static string GameOf(byte[] file) => NesRom.NameOf(NesRom.Is(file) ? NesVersionOf(file).Version.Game : ZeldaGameId.LinkToThePast);
+
+    // Which NES game a file is, and what it is known by here: the cartridge alone, whatever the file's header says.
+    private static (NesVersion Version, string Id, bool AsIs) NesVersionOf(byte[] file)
+    {
+        var rom = new NesRom(file);
+        var v = rom.Version ?? throw new InvalidDataException("This NES ROM is not one Triforge can play. It needs The Legend of Zelda or Zelda II: The Adventure of Link: the USA version, or another one that keeps the game's data.");
+        return (v, rom.Sha1, rom.AsIs);
+    }
+
+    // An NES ROM kept as it is: the game reads it at each start (a tenth of a second), nothing is made from it.
+    private static Entry AddNes(byte[] file, out bool existed)
+    {
+        var (v, id, asIs) = NesVersionOf(file);
+        var before = Read(id);
+        existed = before != null;
+        var e = new Entry { Sha1 = id, Name = before?.Name, Label = v.Label, Language = v.Language, Game = v.Game.ToString(), Moved = !asIs, Added = before?.Added ?? DateTime.Now };
+        Directory.CreateDirectory(e.Folder);
+        File.WriteAllBytes(e.RomPath, file);
+        e.Save();
+        return e;
     }
 
     /// <summary>Gives a data the name the player chose (empty: its version's).</summary>

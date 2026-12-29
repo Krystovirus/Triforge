@@ -150,7 +150,7 @@ internal sealed class Bridge
     }
 
     private const long MaxRom = 0x800000 + 0x200, MaxSharedGame = 512L * 1024 * 1024;
-    private static readonly string[] s_romExtensions = [".sfc", ".smc", .. GameData.PatchExtensions];   // (a ROM, or the patch of a hack)
+    private static readonly string[] s_romExtensions = [".sfc", ".smc", ".nes", .. GameData.PatchExtensions];   // (a ROM, or the patch of a hack)
 
     private Profile ProfileOf(JsonObject a) =>
         ProfileStore.Find(Str(a, "profile")) ?? throw new InvalidOperationException("This profile is no longer there.");
@@ -228,7 +228,7 @@ internal sealed class Bridge
                 return PageFiles.Receive(what, a);
             case "rom.pick":
             {
-                return Chosen(_window.OpenFiles(Language.Say("Your A Link to the Past ROM"), false, (Language.Say("SNES ROM, or a patch"), new[] { "*.sfc", "*.smc", "*.ips", "*.ups", "*.zip" })));
+                return Chosen(_window.OpenFiles(Language.Say("Your ROM"), false, (Language.Say("SNES or NES ROM, or a patch"), new[] { "*.sfc", "*.smc", "*.nes", "*.ips", "*.ups", "*.zip" })));
             }
             case "rom.add":
             {
@@ -239,7 +239,7 @@ internal sealed class Bridge
             {
                 byte[] bytes = Str(a, "file") is { Length: > 0 } ? File.ReadAllBytes(ChosenFile(a, MaxRom, s_romExtensions)) : FromBase64(Str(a, "data"));
                 var (name, label, language) = GameData.Recognise(bytes);
-                return new { name, label, language };
+                return new { name, label, language, game = GameData.GameOf(bytes) };
             }
             case "rom.drop":
             {
@@ -255,6 +255,14 @@ internal sealed class Bridge
                 if (_game is { HasExited: false } && _playing != null && string.Equals(_playing.Rom, sha, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("Close the game before taking its data away.");
                 GameData.Remove(sha);
+                return State.Of(_playing, true);
+            }
+            case "profile.remake":   // The Legend of Zelda: the game itself, or remade on A Link to the Past's engine
+            {
+                var p = ProfileOf(a);
+                NotWhilePlayingProfile(p);
+                p.Zelda1Remake = a["on"]?.GetValue<bool>() ?? false;
+                p.Save();
                 return State.Of(_playing, true);
             }
             case "rom.use":
@@ -842,7 +850,7 @@ internal sealed class Bridge
     {
         // (a ROM is 1 MB, 2 at most with a header: nothing bigger is even decoded)
         if (data != null && data.Length > MaxRom * 4 / 3 + 16)
-            throw new InvalidDataException("This file is not a ROM of A Link to the Past.");
+            throw new InvalidDataException("This file is not a ROM of a game Triforge plays.");
         try { return Convert.FromBase64String(data ?? ""); }
         catch (FormatException) { throw new InvalidDataException("This file could not be read."); }
     }

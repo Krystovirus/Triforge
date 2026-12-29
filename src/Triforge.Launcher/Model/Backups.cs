@@ -72,10 +72,12 @@ public static class Backups
     public static void Restore(Profile p, Stream from)
     {
         using var zip = new ZipArchive(from, ZipArchiveMode.Read);
-        // a path's game: the hack whose folder it is in, else "" (the game itself)
-        string[] hacks = RomVersions.Hacks.Select(v => v.OwnSaves).Distinct().ToArray();
-        string GameOf(string path) => hacks.FirstOrDefault(h => string.Equals(path.Split('/', '\\')[0], h, StringComparison.OrdinalIgnoreCase)) ?? "";
-        var held = hacks.Append("").Where(h => zip.GetEntry(h.Length == 0 ? "sram.dat" : h + "/sram.dat") != null).ToHashSet();
+        // a path's game: the hack or the other game whose folder it is in, else "" (the game itself)
+        var own = RomVersions.Hacks.Select(v => v.OwnSaves).Distinct().ToDictionary(h => h, _ => "sram.dat");
+        foreach (var (folder, file) in NesRom.OwnSaves)
+            own[folder] = file;
+        string GameOf(string path) => own.Keys.FirstOrDefault(h => string.Equals(path.Split('/', '\\')[0], h, StringComparison.OrdinalIgnoreCase)) ?? "";
+        var held = own.Append(new("", "sram.dat")).Where(h => zip.GetEntry(h.Key.Length == 0 ? h.Value : h.Key + "/" + h.Value) != null).Select(h => h.Key).ToHashSet();
         if (held.Count == 0)
             throw new InvalidDataException("these are not Triforge game files (no sram.dat in it)");
         Make(p, trim: false);   // (the copy being brought back may be the oldest: none goes now)
