@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -49,6 +49,8 @@ public sealed class HdLayers
     public bool LightsOn { get; private set; }
     public bool AtmosphereOn { get; private set; }
     public bool GradeOn { get; private set; }
+    public bool UhdReliefOn { get; private set; }
+    public bool DioramaOn { get; private set; }
 
     /// <summary>The mods' drawings under the HUD (Game.Ui.Hud.AddUnder) go over this picture: it is the world, not a map.</summary>
     public bool UnderOn { get; private set; }
@@ -65,8 +67,8 @@ public sealed class HdLayers
     /// <summary>That is the first time in a while, and the picture was made without where its HUD is: it is to be made again.</summary>
     public bool Incomplete => UnderOn && _underLeft > 0 && !NeedLightMap;
 
-    // the light map serves the Lights, Atmosphere and Grade passes, and what is drawn under the HUD
-    private bool NeedLightMap => LightsOn || AtmosphereOn || GradeOn || _underMap || Mods.NeedLight;
+    // the light map serves the Lights, Atmosphere, Grade, relief and glow passes, and what is drawn under the HUD
+    private bool NeedLightMap => LightsOn || AtmosphereOn || GradeOn || UhdReliefOn || DioramaOn || _underMap || Mods.NeedLight;
     private bool NeedWater => WaterOn || Mods.NeedWater;
 
     public bool HasLightMap => _prep.HasLightMap;
@@ -93,6 +95,9 @@ public sealed class HdLayers
         AtmosphereOn = on && (cfg.EnhAtmosphere || cfg.EnhShadows || cfg.EnhCloudShadows || cfg.EnhDarkMiasma);
         // A mod's color grade or sky (Presentation.Hd.ScreenGrade / Sky): its pass needs the HUD map too.
         GradeOn = on && (Presentation.Hd.GradeFx.IsSet || Presentation.Hd.SkyFx.IsSet || HdScene.StormOutside());   // (the storm's night)
+        var fx = Engine.Settings.SettingsStore.General.Effects;
+        UhdReliefOn = on && fx.UhdRelief > 0;
+        DioramaOn = on && fx.DioramaFocus > 0;
         UnderOn = GameHost.PortAdditions && !IsPreview && Presentation.Ui.UiScreens.HasUnder && !WorldMapArt.Drawn && !ZeldaRtl.DungeonMapShown;
         _underMap = UnderOn && _underLeft > 0;
         if (_underLeft > 0)
@@ -139,6 +144,14 @@ public sealed class HdLayers
         }
         if (IsPreview)   // (from one scene to another: no walk between the two)
             _woods = HdScene.LostWoods ? 1f : 0f;
+    }
+
+    /// <summary>In place of <see cref="Build"/>: another game made its scene itself (Host.Classic.ClassicHd).</summary>
+    public void Made(uint frame, bool newFrame)
+    {
+        (_frame, HasOver, _woods, _flash) = (frame, false, 0f, 0f);
+        if (newFrame)
+            _cloudTime += Presentation.Hd.SkyFx.Wind / 60.0;
     }
 
     /// <summary>Once the picture is in its texture: the passes' maps, made on the GPU.</summary>
@@ -240,6 +253,18 @@ public sealed class HdLayers
         {
             case "Grade":
                 SetGradeParameters(fx, frame);
+                break;
+            case "UhdRelief":
+                fx.Parameters["EnhTexture"]?.SetValue(_prep.LightMap);
+                fx.Parameters["ReflectionTexture"]?.SetValue(HasWater ? _prep.WaterInfo : NoHud());
+                fx.Parameters["UhdReliefStrength"]?.SetValue(0.45f * Math.Clamp(Engine.Settings.SettingsStore.General.Effects.UhdRelief, 0, 3));
+                fx.Parameters["UhdHasWater"]?.SetValue(HasWater ? 1f : 0f);
+                break;
+            case "DioramaFocus":
+                int look = Engine.Settings.SettingsStore.General.Effects.DioramaFocus;
+                fx.Parameters["EnhTexture"]?.SetValue(_prep.LightMap);
+                fx.Parameters["DioramaBloomStrength"]?.SetValue((look & 1) != 0 ? 0.58f : 0f);
+                fx.Parameters["DioramaTiltStrength"]?.SetValue((look & 2) != 0 ? 1f : 0f);
                 break;
             case "NightLights":
                 SetNightLights(fx, frame, snesWidth, snesHeight);

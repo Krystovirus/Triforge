@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Triforge.Engine.Settings;
@@ -88,7 +88,13 @@ internal static class GameSettings
     public const string GameFileTab = "GAME FILE";
 
     /// <summary>Menu tabs; MODS only shows when there are mods in the Mods folder.</summary>
-    public static string[] Tabs => s_modLines.Count != 0 ? kTabsWithMods : kTabs;
+    public static string[] Tabs => Only != null ? s_tabsOfOnly ??= kTabs.Where(t => All.Any(s => s.Tab == t && Only.Contains(s.Key))).ToArray()
+        : s_modLines.Count != 0 ? kTabsWithMods : kTabs;
+    private static string[] s_tabsOfOnly;
+
+    /// <summary>The settings the game played has (their keys), where it is not A Link to the Past; null: all of them.</summary>
+    public static IReadOnlySet<string> Only { get; set; }
+
     private static readonly string[] kTabs = Input.TouchPad.Exists
         ? new[] { GameFileTab, "TOUCH", "VIDEO", "HD EFFECTS", "AUDIO", "CONTROLS", "SYSTEM" }
         : new[] { GameFileTab, "VIDEO", "HD EFFECTS", "AUDIO", "CONTROLS", "SYSTEM" };
@@ -116,7 +122,7 @@ internal static class GameSettings
         string name = Tabs[tab];
         if (name == "MODS")
             return new List<Setting>(s_modLines);
-        var l = All.Concat(s_modOptions).Where(s => s.Tab == name && (OriginalGame || !s.OriginalGameOnly) && (hidden || DebugMenu || !s.InDebugMenu)).ToList();
+        var l = All.Concat(s_modOptions).Where(s => s.Tab == name && (Only == null || Only.Contains(s.Key)) && (OriginalGame || !s.OriginalGameOnly) && (hidden || DebugMenu || !s.InDebugMenu)).ToList();
         if (name != "TOUCH")   // (the original game had none of it)
             l.Add(ResetLine(tab));
         return l;
@@ -135,13 +141,14 @@ internal static class GameSettings
         (GameFileTab, "Bug fixes", new[] { "MiscBugFixes", "GameChangingBugFixes" }),
         ("TOUCH", "On the screen", new[] { "TouchButtons", "TouchOpacity", "TouchSize", "TouchLayout" }),
         ("TOUCH", "Playing", new[] { "TouchFollow", "TouchVibration", "TouchFast" }),
-        ("VIDEO", "", new[] { "Quality" }),
-        ("VIDEO", "The screen", new[] { "Fullscreen", "WindowSize", "Orientation", "SecondScreen", "HudOnPanel", "FillScreen", "RenderLines", "FpsLimit", "MotionSmoothing", "VSync" }),
+        ("VIDEO", "", new[] { "Quality", "GraphicsStyle", "RenderLines" }),
+        ("VIDEO", "The screen", new[] { "Fullscreen", "WindowSize", "Orientation", "SecondScreen", "HudOnPanel", "FillScreen", "FpsLimit", "MotionSmoothing", "VSync" }),
         ("VIDEO", "How much you see", new[] { "ExtendedAspectRatio", "ExtendY", "WideCamera", "ConsoleEnemies" }),
         ("VIDEO", "The picture", new[] { "Filter", "ScreenEffect", "Brightness", "LinkHairColor" }),
         ("VIDEO", "The HUD and the menus", new[] { "HudSize", "LargeNumbers", "HudAtEdges", "HudLayout", "MenuTextSize" }),
         ("VIDEO", "Counters", new[] { "ShowPlayTime", "ShowFps", "ShowUps" }),
-        ("HD EFFECTS", "The map", new[] { "WorldMap", "MapNames", "EnhancedMode7" }),
+        ("HD EFFECTS", "The picture", new[] { "OriginalPictures", "UhdRelief", "DioramaFocus" }),
+        ("HD EFFECTS", "The map", new[] { "WorldMap", "MapNames", "EnhancedMode7", "FogOfWar" }),
         ("HD EFFECTS", "Water", new[] { "EnhWater", "EnhWaterSurface", "EnhWaterStyle", "EnhWaterFoam", "EnhWaterMist", "EnhReflections",
             "EnhSkyReflection", "EnhWaterGlints", "EnhCaustics" }),
         ("HD EFFECTS", "Light and sky", new[] { "EnhLights", "LightStrength", "EnhAmbience", "EnhCloudShadows", "EnhAtmosphere", "EnhShadows", "EnhDarkMiasma" }),
@@ -398,9 +405,16 @@ internal static class GameSettings
         // ---- VIDEO ----
         new Setting
         {
-            Tab = "VIDEO", Key = "Quality", Label = "Picture quality", Choices = new[] { "Fast", "Balanced", "Beautiful", "Custom" }, Cards = true,
+            Tab = "VIDEO", Key = "Quality", Label = "Picture quality", Choices = new[] { "Fast", "Balanced", "Beautiful", "UHD 3D", "Custom" }, Cards = true,
             Get = () => (int)PicturePresets.Of(G), Set = v => PicturePresets.Choose(G, (PicturePreset)v),
             Has = v => v != (int)PicturePreset.Custom || PicturePresets.HasOwn(G),
+        },
+        new Setting
+        {
+            Tab = "VIDEO", Key = "GraphicsStyle", Label = "Graphics style",
+            Choices = new[] { "Classic", "Modern", "Modern HD", "UHD 3D" },
+            Get = () => (int)PicturePresets.StyleOf(G),
+            Set = v => PicturePresets.ChooseStyle(G, (GraphicsStyle)v),
         },
         Pick("VIDEO", "Orientation", "Screen orientation", new[] { "Landscape", "Auto", "Portrait" },
             new[] { ScreenTurn.Landscape, ScreenTurn.Auto, ScreenTurn.Portrait }, () => G.Display.Orientation, v => G.Display.Orientation = v,
@@ -412,9 +426,9 @@ internal static class GameSettings
             () => G.Display.HudOnPanel, v => G.Display.HudOnPanel = v,
             "Where the hearts, the magic and the counters are: over the game on the upper screen, or on the lower screen. Never on both. With one screen held upright, the lower screen is the part under the game.", original: -1),
         Resolution(),
-        Pick("VIDEO", "RenderLines", "Render resolution", new[] { "Full", "1440p", "1080p", "720p", "540p" }, new[] { 0, 1440, 1080, 720, 540 },
+        Pick("VIDEO", "RenderLines", "Render resolution", new[] { "Full", "2160p", "1440p", "1080p", "720p", "540p" }, new[] { 0, 2160, 1440, 1080, 720, 540 },
             () => G.Display.RenderLines, v => G.Display.RenderLines = v,
-            "How finely the filters, the HD effects and the drawn world maps are made before the picture is enlarged to your screen. Full is the sharpest. Lower is faster" + (Input.TouchPad.Exists ? " and saves the battery" : "") + ". Without them it changes nothing. The menus stay sharp."),
+            "How finely the filters, the HD effects and the drawn world maps are made before the picture is brought to your screen's size. Full is your screen's own. Lower is faster" + (Input.TouchPad.Exists ? " and saves the battery" : "") + ". Above your screen, all is drawn larger, then brought down: smoother edges, and much more work for the graphics card. Without them it changes nothing. The menus stay sharp."),
         Toggle("VIDEO", "FillScreen", "Fill screen", () => G.Display.FillScreen, v => G.Display.FillScreen = v,
             (Input.TouchPad.Exists ? "Scales the picture to fill the screen." : "Scales the picture to fill the window or the screen.") + " Off keeps every pixel exactly the same size which can leave black borders around the picture.", original: -1),
         Toggle("VIDEO", "Fullscreen", "Fullscreen", () => G.Display.Fullscreen, v => G.Display.Fullscreen = v,
@@ -515,6 +529,16 @@ internal static class GameSettings
             "Enhancement. With HD water, the sun shines softly on the waves. No glints under the shadow of a cloud. Indoors, the light of the room glints faintly."),
         Toggle("HD EFFECTS", "EnhCaustics", "Caustics", () => G.Effects.Caustics, v => G.Effects.Caustics = v,
             "Enhancement. With HD water, faint moving patterns of light play on the bottom of shallow water."),
+        Toggle("HD EFFECTS", "OriginalPictures", "Original pictures", () => G.Effects.OriginalPictures, v => G.Effects.OriginalPictures = v,
+            "The Legend of Zelda and Zelda II are drawn anew, with cliffs, grass and shaded characters like those of A Link to the Past. On, they have the pictures they had in 1986 and 1987."),
+        Pick("HD EFFECTS", "UhdRelief", "3D relief", new[] { "Off", "Subtle", "Medium", "Deep" }, new[] { 0, 1, 2, 3 },
+            () => Math.Clamp(G.Effects.UhdRelief, 0, 3), v => G.Effects.UhdRelief = v,
+            "Enhancement. Stones, trees, walls and characters stand out, lit from the side or by the torches near them, with shade in the hollows and a shadow under what is above the ground. Best with the xBRZ filter. It asks a lot of the graphics card.", original: 0),
+        Pick("HD EFFECTS", "DioramaFocus", "Glow and miniature", new[] { "Off", "Glow", "Miniature", "Both" }, new[] { 0, 1, 2, 3 },
+            () => Math.Clamp(G.Effects.DioramaFocus, 0, 3), v => G.Effects.DioramaFocus = v,
+            "Enhancement. Glow: flames, magic and what shines spread a soft light around them. Miniature: the top and the bottom of the picture are out of focus, as if the land were a small model seen from near. The middle and the HUD stay sharp.", original: 0),
+        Toggle("HD EFFECTS", "FogOfWar", "Clouds on the map", () => G.Effects.FogOfWar, v => G.Effects.FogOfWar = v,
+            "The Legend of Zelda and Zelda II: on the lower screen's map, clouds hide the land until Link has been near it."),
         Toggle("HD EFFECTS", "EnhLights", "Torches and lamps light", () => G.Effects.Lights, v => G.Effects.Lights = v,
             "Enhancement. Torches, flames and fire glow softly. In dark rooms, the lantern casts a smooth flickering light around Link, toward where he looks, instead of the hard cone."),
         Percent("HD EFFECTS", "LightStrength", "Light strength", kLight, () => Nearest(kLight, G.Effects.LightStrength), v => G.Effects.LightStrength = v,
@@ -813,11 +837,19 @@ internal static class GameSettings
         {
             "Filter" => Shaders.FilterHelp,
             "ScreenEffect" => Shaders.EffectHelp,
+            "GraphicsStyle" => new[]
+            {
+                "The pictures each game had: 1986 and 1987 for the two NES games, 1991 for A Link to the Past. No HD effect.",
+                "The Legend of Zelda and Zelda II drawn anew, in the manner of A Link to the Past; the finer world maps. No HD effect: as fast as the first.",
+                "The same with every HD effect: water, reflections, torches, clouds, shadows.",
+                "All of that, smoothed, in relief, with a glow around the lights and the depth of a small model. For a good graphics card.",
+            },
             "Quality" => new[]
             {
                 "The game as the Super Nintendo shows it, with nothing added. For a small phone, an old computer or a long battery life.",
                 "The HD effects that ask little: the water and its reflections, the light of the torches, the shadows of the clouds, the mist and the rain. For most devices.",
                 "Every HD effect, as sharp as your screen allows: the sky and the sun in the water, the light on its bottom, rooms lit by their torches alone, the haze of the Dark World. For a good graphics card.",
+                "Every HD effect, and the picture in relief: smoothed, lit from the side, a glow around the lights, its top and bottom out of focus as a small model's. For a very good graphics card.",
                 "Your own choices, made in this tab and in HD effects. They are kept when you try another one: come back here to find them again.",
             },
             "WorldMap" => new[]

@@ -1049,14 +1049,16 @@ public sealed class UiPainter
     }
 
     /// <summary>A picture made while the game runs (a live preview), smoothed, cut to fill <paramref name="dest"/>: its middle
-    /// kept, or the part around (<paramref name="x"/>, <paramref name="y"/>), 0 to 1 across and down it, that much <paramref name="closer"/>.</summary>
-    internal void Picture(Texture2D tex, Rectangle dest, float x = 0.5f, float y = 0.5f, float closer = 1f)
+    /// kept, or the part around (<paramref name="x"/>, <paramref name="y"/>), 0 to 1 across and down it, that much <paramref name="closer"/>;
+    /// <paramref name="over"/>: all of it, stretched over <paramref name="dest"/>; what is clear in it shows what is under.</summary>
+    internal void Picture(Texture2D tex, Rectangle dest, float x = 0.5f, float y = 0.5f, float closer = 1f, bool over = false)
     {
         float k = Math.Max(dest.Width / (float)tex.Width, dest.Height / (float)tex.Height) * Math.Max(1f, closer);
         int sw = Math.Clamp((int)(dest.Width / k), 1, tex.Width), sh = Math.Clamp((int)(dest.Height / k), 1, tex.Height);
         var src = new Rectangle(Math.Clamp((int)(tex.Width * x) - sw / 2, 0, tex.Width - sw), Math.Clamp((int)(tex.Height * y) - sh / 2, 0, tex.Height - sh), sw, sh);
+        if (over) src = tex.Bounds;
         _sb.End();
-        Begin(BlendState.Opaque, SamplerState.LinearClamp);
+        Begin(over ? BlendState.AlphaBlend : BlendState.Opaque, SamplerState.LinearClamp);
         Put(tex, dest, src, Color.White * Alpha);
         _sb.End();
         Begin();

@@ -1,4 +1,4 @@
-﻿// The HD passes' data, made on the GPU from what the PPU drew (Host/Rendering/HdPrep.cs runs them, in this order,
+// The HD passes' data, made on the GPU from what the PPU drew (Host/Rendering/HdPrep.cs runs them, in this order,
 // for each new picture; the Water, Lights, Atmosphere and Grade passes of Screen.fx read their results):
 //   Lights: FireCells (fire colored pixels summed in 4 x 4 cells, those just off the picture with them: REACH cells
 //           around it) -> CellBlur x4 (two box blurs, separable)
@@ -47,7 +47,7 @@ float PictureScale;
 float3 Picture(float2 p) { return tex2Dlod(PictureSampler, float4((p * PictureScale + 0.5) / PictureTexSize, 0, 0)).rgb; }
 
 // What drew each pixel (Ppu.enhInfo, the PPU's line buffers' width): R = layer (0-3 BG, 4 OBJ, 5 backdrop, 6 OBJ of the
-// palettes 0-3, 7 a mod's picture, 8 a sprite that is a fire (Ppu.oamFire), 15 nothing),
+// palettes 0-3, 7 a mod's picture, 8 a sprite that is a fire (Ppu.oamFire), 9 an NES game's sky, 15 nothing),
 // G = priority level. CaptureColumn = the column of the picture's x 0.
 Texture2D CaptureTexture;
 sampler2D CaptureSampler : register(s1) = sampler_state { Texture = <CaptureTexture>; };
@@ -353,7 +353,8 @@ float4 LightMapPS(QuadOutput input) : COLOR
             shadow = max(shadow, Falloff(dot(d, d)) * 0.55);
         }
     }
-    float hud = layer == 2 ? 1.0 : layer == 4 ? 100.0 / 255.0 : 0.0;
+    // (A: 1 the HUD, 100 / 255 a character, 5 / 255 what is painted far behind a place of an NES game: Screen.fx's relief leaves it flat)
+    float hud = layer == 2 ? 1.0 : layer == 4 ? 100.0 / 255.0 : layer == 9 ? 5.0 / 255.0 : 0.0;
     if (Indoors < 0.5 && layer == 1 && LevelAt(p) > 10)   // outdoors, what is drawn over Link (BG2's high priority: a roof,
         hud = 10.0 / 255.0;                               // a tree's top): his lamp is under it (Screen.fx's OverLink)
     if (Storm > 0.5 && hud == 0.0 && ObjAt(p).a == 0)

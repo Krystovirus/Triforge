@@ -1,4 +1,4 @@
-﻿// Post-processing of the game picture (options: Shader). One technique per effect; the game texture is drawn
+// Post-processing of the game picture (options: Shader). One technique per effect; the game texture is drawn
 // with SpriteBatch, so only pixel shaders are given (SpriteBatch keeps its own vertex shader).
 //   SourceSize  = the picture in Super Nintendo pixels (scanlines, LCD grid follow those)
 //   TextureSize = the texture in texels (bigger than SourceSize with the HD world map)
@@ -2071,6 +2071,119 @@ float4 HudJoinPS(VertexShaderOutput input) : COLOR
     float cover = tex2D(OrigSampler, input.TextureCoordinates).r;
     return float4(min(tex2D(SpriteTextureSampler, input.TextureCoordinates).rgb, cover.xxx), cover);
 }
+
+// ---- The picture in relief (UhdRelief), then its glow and its depth of field (DioramaFocus).
+// EnhTexture = the light map (R the flames' glow, G their light, A 1 the HUD, 100 / 255 a character, 10 / 255 what is over Link: a roof,
+// a tree's top, 5 / 255 what is painted far behind a place seen from its side), ReflectionTexture = the water's info where there is water.
+// The relief goes on the filtered picture, before the water, the lights and the clouds: their soft edges are no slopes.
+float UhdReliefStrength;
+float UhdHasWater;
+float DioramaBloomStrength;
+float DioramaTiltStrength;
+
+float UhdLuma(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }
+
+// How high a color stands: the lighter, the higher.
+float UhdHeight(float3 c) { return dot(c, float3(0.30, 0.58, 0.12)) + 0.16 * max(c.r, max(c.g, c.b)); }
+
+// How far a neighbor's color is the next one of the same ramp (the same hue, a step lighter or darker, no outline): these two may blend.
+float RampWeight(float3 a, float3 b, float la, float lb)
+{
+    float chroma = 1.0 - smoothstep(0.16, 0.42, length(a / (la + 0.08) - b / (lb + 0.08)));
+    return chroma * (1.0 - smoothstep(0.14, 0.36, abs(la - lb))) * smoothstep(0.05, 0.13, min(la, lb));
+}
+
+// 1 where the light map's A says a character, softly at its edges.
+float IsBeing(float a) { return smoothstep(0.28, 0.36, a) * (1.0 - smoothstep(0.46, 0.58, a)); }
+// ... or what is over Link.
+float IsOver(float a) { return smoothstep(0.024, 0.035, a) * (1.0 - smoothstep(0.048, 0.065, a)); }
+
+float4 UhdReliefPS(VertexShaderOutput input) : COLOR
+{
+    float2 uv = input.TextureCoordinates;
+    float3 c0 = BaseColor(uv);
+    float4 enh = tex2D(EnhSampler, uv);
+    if (LayerAt(uv) > 0.5 || PastSpotlight(c0))
+        return float4(c0 * Fade, 1.0);
+    float3 water = tex2D(ReflectionSampler, uv).rgb * UhdHasWater;
+    float being = IsBeing(enh.a);
+    float wet = smoothstep(0.10, 0.30, water.r) * (1.0 - being);
+    float bank = smoothstep(0.01, 0.15, water.b) * (1.0 - smoothstep(0.15, 0.34, water.b)) * (1.0 - wet) * (1.0 - being);
+    float far = smoothstep(0.012, 0.018, enh.a) * (1.0 - smoothstep(0.021, 0.027, enh.a));
+
+    // the colors around: a pixel of the screen away (the edges), then half a pixel of the game's (the shapes)
+    float2 f = 1.35 / TextureSize, m = 0.42 / SourceSize;
+    float3 fL = BaseColor(uv - float2(f.x, 0.0)), fR = BaseColor(uv + float2(f.x, 0.0));
+    float3 fU = BaseColor(uv - float2(0.0, f.y)), fD = BaseColor(uv + float2(0.0, f.y));
+    float3 mL = BaseColor(uv - float2(m.x, 0.0)), mR = BaseColor(uv + float2(m.x, 0.0));
+    float3 mU = BaseColor(uv - float2(0.0, m.y)), mD = BaseColor(uv + float2(0.0, m.y));
+
+    // the steps of a ramp blended, the outlines kept; a character's face is a few pixels: hardly touched
+    float l0 = UhdLuma(c0);
+    float wL = RampWeight(c0, mL, l0, UhdLuma(mL)), wR = RampWeight(c0, mR, l0, UhdLuma(mR));
+    float wU = RampWeight(c0, mU, l0, UhdLuma(mU)), wD = RampWeight(c0, mD, l0, UhdLuma(mD));
+    float3 blend = (c0 * 1.65 + mL * wL + mR * wR + mU * wU + mD * wD) / (1.65 + wL + wR + wU + wD);
+    float3 c = lerp(c0, blend, saturate(UhdReliefStrength * 0.58) * (1.0 - wet) * (1.0 - 0.75 * being));
+
+    // the slope of the heights, and how the light falls on it: from the top left, or from the flames around
+    float hL = UhdHeight(mL), hR = UhdHeight(mR), hU = UhdHeight(mU), hD = UhdHeight(mD);
+    float2 fine = float2(UhdHeight(fR) - UhdHeight(fL), UhdHeight(fD) - UhdHeight(fU));
+    float2 wide = float2(hR - hL, hD - hU);
+    float strength = UhdReliefStrength * (1.0 - far);
+    float2 slope = lerp(fine * 0.55 + wide * 1.12, fine * 0.12 + wide * 0.62, being) * strength;
+    float3 n = normalize(float3(slope * -2.35, 1.0));
+    float2 g = 2.2 / SourceSize;
+    float2 gL = tex2D(EnhSampler, uv - float2(g.x, 0.0)).rg, gR = tex2D(EnhSampler, uv + float2(g.x, 0.0)).rg;
+    float2 gU = tex2D(EnhSampler, uv - float2(0.0, g.y)).rg, gD = tex2D(EnhSampler, uv + float2(0.0, g.y)).rg;
+    float2 toFlame = float2(gR.r + gR.g - gL.r - gL.g, gD.r + gD.g - gU.r - gU.g);
+    float byFlame = saturate((enh.r + enh.g) * 1.35 + length(toFlame) * 3.2);
+    float3 light = normalize(lerp(float3(-0.48, -0.60, 0.64), normalize(float3(toFlame * 4.5, 0.52)), byFlame * 0.72));
+    float relief = clamp((dot(n, light) - light.z) * lerp(0.56, 0.44, being), -0.32, 0.36);
+
+    // a glint on the edges turned to the light, shade in the hollows, the shadow under what stands above the ground
+    float3 halfway = normalize(light + float3(0.0, 0.0, 1.0));
+    float glint = pow(saturate(dot(n, halfway)), lerp(16.0, 26.0, being)) * saturate(length(slope) * 2.5) * strength * lerp(0.10, 0.14, being);
+    float hollow = saturate((0.25 * (hL + hR + hU + hD) - UhdHeight(c)) * 2.8) * (1.0 - 0.65 * being);
+    float a1 = tex2D(EnhSampler, uv + float2(-1.25, -1.65) / SourceSize).a, a2 = tex2D(EnhSampler, uv + float2(-2.35, -3.10) / SourceSize).a;
+    float under = saturate((IsBeing(a1) + 0.42 * IsOver(a1)) * 0.62 + (IsBeing(a2) + 0.35 * IsOver(a2)) * 0.38) * (1.0 - being) * (1.0 - wet) * saturate(strength * 0.24);
+
+    float3 made = c * (1.0 + relief + bank * 0.10 * strength) * (1.0 - hollow * saturate(strength * 0.27));
+    made *= lerp(float3(1.0, 1.0, 1.0), float3(0.68, 0.70, 0.82), under);
+    made += lerp(float3(1.0, 0.98, 0.93), float3(1.0, 0.80, 0.50), byFlame * 0.70) * glint;
+    made = lerp(UhdLuma(made).xxx, made, 1.0 + 0.08 * saturate(strength));
+    return PassColor(saturate(lerp(made, c0, wet)), uv);
+}
+
+static const float2 kDioramaRing[8] = {
+    float2(1.0, 0.0), float2(0.707, 0.707), float2(0.0, 1.0), float2(-0.707, 0.707),
+    float2(-1.0, 0.0), float2(-0.707, -0.707), float2(0.0, -1.0), float2(0.707, -0.707)
+};
+
+float4 DioramaFocusPS(VertexShaderOutput input) : COLOR
+{
+    float2 uv = input.TextureCoordinates;
+    float3 c0 = BaseColor(uv);
+    if (LayerAt(uv) > 0.5 || PastSpotlight(c0))
+        return float4(c0 * Fade, 1.0);
+    // out of focus: the top 15 % of the picture and the bottom 14 %, not while the spotlight closes
+    float top = smoothstep(0.15, 0.0, uv.y), bottom = smoothstep(0.86, 1.0, uv.y);
+    float blur = saturate((top * top + bottom * bottom) * DioramaTiltStrength) * (1.0 - step(0.5, Spotlight));
+    float2 blurStep = blur * 3.2 / SourceSize, glowStep = 3.6 / SourceSize;
+    float3 soft = c0 * 2.0, glow = max(c0 - 0.70, 0.0);
+    [unroll]
+    for (int i = 0; i < 8; i++)
+    {
+        soft += BaseColor(uv + kDioramaRing[i] * blurStep);
+        float3 around = BaseColor(uv + kDioramaRing[i] * glowStep);
+        glow += around * smoothstep(0.66, 0.96, UhdLuma(around));
+    }
+    float3 made = lerp(c0, soft / 10.0, blur);
+    made += glow / 9.0 * float3(1.06, 0.98, 0.86) * (0.28 + 0.40 * tex2D(EnhSampler, uv).r) * DioramaBloomStrength;
+    return PassColor(saturate(made), uv);
+}
+
+technique UhdRelief { pass P0 { VertexShader = compile VS_SHADERMODEL QuadVS(); PixelShader = compile PS_SHADERMODEL UhdReliefPS(); } };
+technique DioramaFocus { pass P0 { VertexShader = compile VS_SHADERMODEL QuadVS(); PixelShader = compile PS_SHADERMODEL DioramaFocusPS(); } };
 
 technique HudJoin { pass P0 { VertexShader = compile VS_SHADERMODEL QuadVS(); PixelShader = compile PS_SHADERMODEL HudJoinPS(); } };
 technique ScaleFx0 { pass P0 { VertexShader = compile VS_SHADERMODEL QuadVS(); PixelShader = compile PS_SHADERMODEL ScaleFx0PS(); } };
