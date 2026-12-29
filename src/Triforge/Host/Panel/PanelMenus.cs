@@ -51,6 +51,10 @@ internal sealed class PanelMenus
     // (none chosen yet, or its mod gone: the first of them, without a question)
     private Entry Chosen => All.Find(e => e.Id == Set.PanelMenu) ?? All.FirstOrDefault();
 
+    /// <summary>In a page of that size the menu leaves room for the hearts and the counters above it: Triforge's own two are made for a
+    /// lower one too (a 4:3 screen, as the Retroid Pocket Duo's), a mod's needs its full layout.</summary>
+    public static bool Fits(Point page) => string.IsNullOrEmpty(Set.PanelMenu) || Set.PanelMenu[0] == '/' ? 2 * page.Y >= page.X : !UiScreens.IsLow(page);
+
     /// <summary>The page's name on its tab.</summary>
     public string Title => Chosen?.Name ?? EngineTexts.PanelMenus;
 

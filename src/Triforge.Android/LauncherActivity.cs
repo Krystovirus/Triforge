@@ -189,9 +189,13 @@ public sealed class LauncherActivity : Activity, ILauncherWindow
     // Back closes what the page has open, or shows the page before, then leaves the app to the system.
     private void Back() => _web.EvaluateJavascript("!!(window.__back&&window.__back())", new Answer(stay =>
     {
-        if (stay != "true")
+        if (stay != "true" && SystemClock.ElapsedRealtime() - _backFromGame > kSettle)
             MoveTaskToBack(true);
     }));
+
+    // A Back just after a game was meant for that game (pressed once too often on the way out): the app stays.
+    private const long kSettle = 1500;   // milliseconds
+    private long _backFromGame = -kSettle;
 
     private sealed class Answer(Action<string> then) : Java.Lang.Object, IValueCallback
     {
@@ -200,6 +204,10 @@ public sealed class LauncherActivity : Activity, ILauncherWindow
 
     public override bool OnKeyDown(Keycode keyCode, KeyEvent e)
     {
+        // A controller's B is no Back: Android makes one of it when nothing takes the button, and as a game ends the page does not read the
+        // controller yet: the app could go to the background there. (The page has its own way back for a controller: pad.js.)
+        if (keyCode == Keycode.ButtonB)
+            return true;
         if (keyCode != Keycode.Back)
             return base.OnKeyDown(keyCode, e);
         Back();
@@ -305,7 +313,10 @@ public sealed class LauncherActivity : Activity, ILauncherWindow
     {
         base.OnActivityResult(requestCode, resultCode, data);
         if (requestCode == kGame)
+        {
+            _backFromGame = SystemClock.ElapsedRealtime();
             _system.GameOver();
+        }
         else
             _dialog?.TrySetResult(resultCode == Result.Ok ? data : null);
     }

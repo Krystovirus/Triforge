@@ -75,7 +75,7 @@ internal sealed class PanelPainter
 
     /// <summary>A panel of that size shows the hearts and the counters: not when the player has them on the game's picture (Show the HUD on:
     /// Upper screen), nor where the menu needs their room (the game's picture has them then too).</summary>
-    public static bool HasStatus(Point size) => SettingsStore.General.Display.HudOnPanel && (Shown != PanelPage.Menu || Page(size, kStatus + kPad) is var page && (page.IsEmpty || !UiScreens.IsLow(page.Size)));
+    public static bool HasStatus(Point size) => SettingsStore.General.Display.HudOnPanel && (Shown != PanelPage.Menu || Page(size, kStatus + kPad) is var page && (page.IsEmpty || PanelMenus.Fits(page.Size)));
 
     /// <summary>The hearts and the counters fit in a panel of that size.</summary>
     public static bool Fits(Point size) => size.X > 0 && size.Y >= (kStatus + kPad) * size.X / kWide;

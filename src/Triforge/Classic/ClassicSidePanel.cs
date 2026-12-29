@@ -64,7 +64,7 @@ internal sealed class ClassicSidePanel
     }
 
     // The hearts and the counters are on a panel of that size (as PanelPainter.HasStatus): on every page, but for a menu that needs their room.
-    private static bool HasStatus(Point size) => SettingsStore.General.Display.HudOnPanel && (Shown != PanelPage.Menu || Page(size, kStatus + kPad) is var page && (page.IsEmpty || !UiScreens.IsLow(page.Size)));
+    private static bool HasStatus(Point size) => SettingsStore.General.Display.HudOnPanel && (Shown != PanelPage.Menu || Page(size, kStatus + kPad) is var page && (page.IsEmpty || PanelMenus.Fits(page.Size)));
 
     // Where the page is in a panel of that size, under the tabs and what it has of the hearts and the counters; empty: no room for one.
     private static Rectangle Page(Point size) => Page(size, HasStatus(size) ? kStatus + kPad : 0);
