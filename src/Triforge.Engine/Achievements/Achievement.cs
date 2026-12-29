@@ -30,11 +30,11 @@ public sealed class Achievement
     public UnlockSound Sound { get; set; }
 
     /// <summary>The game's own: true once it is done, read from the game's memory.</summary>
-    internal Func<bool> Condition { get; init; }
+    internal Func<bool> Condition { get; set; }
     /// <summary>The game's own with a <see cref="Goal"/>: how far the game file is, read from the game's memory.</summary>
-    internal Func<int> Measure { get; init; }
+    internal Func<int> Measure { get; set; }
     /// <summary>The game's own with a <see cref="Goal"/> counted over time: how much to add this frame (rupees thrown...).</summary>
-    internal Func<int> Tally { get; init; }
+    internal Func<int> Tally { get; set; }
 
     // ---- the game file played
 
