@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Zelda II: The Adventure of Link (1987) in C#. Code/Zelda2Code.Bank*.cs is made by tools/zelda2/translate.py from z2disassembly (CC0).
+       Its levels, pictures, texts and music are read from the player's own ROM: nothing of them is here. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS0164</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Triforge.Classic\Triforge.Classic.csproj" />
+  </ItemGroup>
+</Project>
