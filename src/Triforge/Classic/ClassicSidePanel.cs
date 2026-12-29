@@ -63,10 +63,15 @@ internal sealed class ClassicSidePanel
         }
     }
 
-    // Where the page is in a panel of that size, under the tabs and, but for a menu, the hearts and the counters; empty: no room for one.
-    private static Rectangle Page(Point size)
+    // The hearts and the counters are on a panel of that size (as PanelPainter.HasStatus): on every page, but for a menu that needs their room.
+    private static bool HasStatus(Point size) => SettingsStore.General.Display.HudOnPanel && (Shown != PanelPage.Menu || Page(size, kStatus + kPad) is var page && (page.IsEmpty || !UiScreens.IsLow(page.Size)));
+
+    // Where the page is in a panel of that size, under the tabs and what it has of the hearts and the counters; empty: no room for one.
+    private static Rectangle Page(Point size) => Page(size, HasStatus(size) ? kStatus + kPad : 0);
+
+    private static Rectangle Page(Point size, float over)
     {
-        float S = size.X / kWide, pad = kPad * S, y = 2 * pad + kTabs * S + (Shown == PanelPage.Menu || !SettingsStore.General.Display.HudOnPanel ? 0 : kStatus * S + pad);
+        float S = size.X / kWide, pad = kPad * S, y = 2 * pad + (kTabs + over) * S;
         return size.Y < (kStatus + kTabs + 160) * S ? Rectangle.Empty : new Rectangle((int)pad, (int)y, (int)(size.X - 2 * pad), (int)(size.Y - pad - y));
     }
 
@@ -150,8 +155,8 @@ internal sealed class ClassicSidePanel
     {
         var second = Second;
         var size = second != Point.Zero ? second : _under.Size;
-        // (one of the two has the hearts and the counters, never both; a menu on the panel has no room for them)
-        _game.CountersAway = size.X >= 16 && size.Y >= 16 && _game.Playing && SettingsStore.General.Display.HudOnPanel && (Shown != PanelPage.Menu || Page(size).IsEmpty);
+        // (one of the two has the hearts and the counters, never both)
+        _game.CountersAway = size.X >= 16 && size.Y >= 16 && _game.Playing && HasStatus(size);
         if (size.X < 16 || size.Y < 16)
         {
             _picture?.Dispose();
@@ -243,12 +248,10 @@ internal sealed class ClassicSidePanel
             if (Shown == PanelPage.Menu) _menus.Turn();   // (touched again, the list of the menus)
             Shown = PanelPage.Menu;
         }, more: true);
-        if (Shown == PanelPage.Menu)
-            return;   // (drawn over it: Prepare)
-        if (SettingsStore.General.Display.HudOnPanel)
+        if (HasStatus(new Point(p.Width, p.Height)))
             Status(p, new Rectangle((int)pad, (int)(page.Y - pad - status), (int)(p.Width - 2 * pad), (int)status), panel);
         if (Shown == PanelPage.Map) Map(p, page, panel);
-        else Items(p, page, panel);
+        else if (Shown == PanelPage.Items) Items(p, page, panel);   // (a menu is drawn over it: Prepare)
     }
 
     private void Tab(UiPainter p, Rectangle r, string name, bool on, Action open, bool more = false)
