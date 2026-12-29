@@ -262,6 +262,12 @@ internal static class HdScene
     /// <summary>The contact shadows: the oval's middle on the picture and the character's level (4p + 2).</summary>
     public static readonly List<(float X, float Y, int Level)> Shadows = new();
 
+    /// <summary>The lights of a place that is not of A Link to the Past (the NES games'): x, y on the picture, how far, how strong.</summary>
+    public static readonly List<(float X, float Y, float Reach, float Strength)> OwnLights = new();
+
+    /// <summary>Such a game says itself what burns (the layer of the fires): nothing of its scenery is taken for a flame by its color.</summary>
+    public static bool OwnFires;
+
     // ---- water
 
     /// <summary>The picture shows water tiles: <see cref="WaterPixels"/> of its pixels (the shore tiles' aside).</summary>
@@ -712,6 +718,36 @@ internal static class HdScene
     private static readonly int[] s_indexCount = new int[256];
     private static readonly ushort[] s_tileColors = new ushort[64];
     private static float[] s_shore = new float[0];
+
+    /// <summary>The same for a game that says itself where its water is (the NES games): how far it goes on past each edge of the picture.</summary>
+    public static void ShoresBeyondOf(System.Func<int, int, int> water)
+    {
+        int n = System.Math.Max(Width, Height), left = (int)WorldLeft, top = (int)WorldTop;
+        if (ShoreBeyond.Length != n * 8)
+            ShoreBeyond = new float[n * 8];
+        System.Array.Fill(ShoreBeyond, kShoreReach + 1, 0, n * 4);
+        System.Array.Clear(ShoreBeyond, n * 4, n * 4);
+        for (int side = 0; side < 4; side++)
+        {
+            int many = side < 2 ? Width : Height;
+            if (s_shore.Length < many)
+                s_shore = new float[many];
+            for (int i = 0; i < many; i++)
+            {
+                int x = left + (side < 2 ? i : side == 2 ? -1 : Width), y = top + (side >= 2 ? i : side == 0 ? -1 : Height), d = 1;
+                (int dx, int dy) = side switch { 0 => (0, -1), 1 => (0, 1), 2 => (-1, 0), _ => (1, 0) };
+                while (d <= kShoreReach && water(x + dx * (d - 1), y + dy * (d - 1)) != 0)
+                    d += 4;
+                s_shore[i] = System.Math.Min(d, kShoreReach + 1);
+            }
+            for (int i = 1; i < many; i++)
+                s_shore[i] = System.Math.Min(s_shore[i], s_shore[i - 1] + 1);
+            for (int i = many - 2; i >= 0; i--)
+                s_shore[i] = System.Math.Min(s_shore[i], s_shore[i + 1] + 1);
+            for (int i = 0; i < many; i++)
+                ShoreBeyond[i * 4 + side] = s_shore[i];
+        }
+    }
 
     private static void FindShoresBeyond(Ppu ppu)
     {

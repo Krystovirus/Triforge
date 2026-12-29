@@ -3,11 +3,14 @@ using System;
 namespace Triforge.Engine.Settings;
 
 /// <summary>The ready choices of the picture, the first line of the Video options; Custom: the player's own.</summary>
-public enum PicturePreset { Fast, Balanced, Beautiful, Custom }
+public enum PicturePreset { Fast, Balanced, Beautiful, Uhd, Custom }
+
+/// <summary>How the three games look, in one line: the pictures they had, drawn anew, with the HD effects, with the relief too.</summary>
+public enum GraphicsStyle { Classic, Modern, ModernHd, Uhd3D }
 
 /// <summary>
 /// The picture's settings in one choice: Fast (the game as the console shows it, for a small phone or an old computer), Balanced (the HD
-/// effects that cost little), Beautiful (all of them). A preset sets what costs time to draw and nothing else: neither the
+/// effects that cost little), Beautiful (all of them), Uhd (the relief and the depth of a small model too). A preset sets what costs time to draw and nothing else: neither the
 /// window, nor the pictures per second, the HUD, the brightness, the water's style... None is kept in the settings: the one in
 /// use is told from them (<see cref="Of"/>), so a setting changed by hand makes it Custom by itself.
 /// </summary>
@@ -15,6 +18,8 @@ public static class PicturePresets
 {
     /// <summary>The lines the picture is drawn with at most in Balanced: a phone's screen is small, and so is what draws on it.</summary>
     private static readonly int s_lines = OperatingSystem.IsAndroid() ? 720 : 1080;
+
+    private const string kSmooth = "xbrz";   // the filter the relief is made on
 
     /// <summary>The preset the settings are.</summary>
     public static PicturePreset Of(EngineSettings s)
@@ -24,7 +29,8 @@ public static class PicturePresets
         if (With(now, PicturePreset.Fast) with { RenderLines = now.RenderLines } == now)
             return PicturePreset.Fast;
         return With(now, PicturePreset.Balanced) == now ? PicturePreset.Balanced
-            : With(now, PicturePreset.Beautiful) == now ? PicturePreset.Beautiful : PicturePreset.Custom;
+            : With(now, PicturePreset.Beautiful) == now ? PicturePreset.Beautiful
+            : With(now, PicturePreset.Uhd) == now ? PicturePreset.Uhd : PicturePreset.Custom;
     }
 
     /// <summary>There are settings of the player's own to go back to (or they are in use).</summary>
@@ -45,6 +51,35 @@ public static class PicturePresets
         With(now, p).Give(s);
     }
 
+    /// <summary>
+    /// The game played has pictures drawn anew beside its own (the two NES games, and the remake): Fast shows its own, as the console did,
+    /// the others the new ones. A Link to the Past has only its own: nothing of this counts for it.
+    /// </summary>
+    public static bool NewPictures { get; set; }
+
+    /// <summary>The style the settings are.</summary>
+    public static GraphicsStyle StyleOf(EngineSettings s)
+    {
+        var e = s.Effects;
+        return Of(s) == PicturePreset.Fast || NewPictures && e.OriginalPictures ? GraphicsStyle.Classic
+            : e.UhdRelief > 0 || e.DioramaFocus > 0 ? GraphicsStyle.Uhd3D
+            : e.Water || e.Lights || e.CloudShadows || e.Atmosphere || e.SoftShadows || e.DarkMiasma ? GraphicsStyle.ModernHd : GraphicsStyle.Modern;
+    }
+
+    /// <summary>Chooses a style: the preset that goes with it; Modern: the new pictures and the finer maps, with none of the effects. The lines the picture is drawn with stay.</summary>
+    public static void ChooseStyle(EngineSettings s, GraphicsStyle style)
+    {
+        var (d, e) = (s.Display, s.Effects);
+        int lines = d.RenderLines;
+        Choose(s, style switch { GraphicsStyle.Uhd3D => PicturePreset.Uhd, GraphicsStyle.ModernHd => PicturePreset.Beautiful, _ => PicturePreset.Fast });
+        d.RenderLines = lines;
+        if (style != GraphicsStyle.Modern)
+            return;
+        (e.OriginalPictures, e.ZoomEffects) = (false, true);
+        if (e.WorldMap == WorldMapStyle.Original)
+            e.WorldMap = WorldMapStyle.OriginalHd;
+    }
+
     // The look with what a preset asks for; what it says nothing of stays.
     private static PictureLook With(PictureLook now, PicturePreset p)
     {
@@ -52,17 +87,21 @@ public static class PicturePresets
             return now with
             {
                 Water = false, Lights = false, CloudShadows = false, DarkMiasma = false, Atmosphere = false, SoftShadows = false, ZoomEffects = false,
+                UhdRelief = 0, DioramaFocus = 0, OriginalPictures = NewPictures,
                 Filter = "", ScreenEffect = "",
                 // (the drawn world maps: a computer makes them with ease, a small phone does not)
                 RenderLines = OperatingSystem.IsAndroid() ? Lines(now) : now.RenderLines,
             };
-        bool all = p == PicturePreset.Beautiful;
+        bool relief = p == PicturePreset.Uhd;
+        bool all = p is PicturePreset.Beautiful or PicturePreset.Uhd;
         return now with
         {
             Water = true, WaterSurface = true, WaterFoam = true, Reflections = true, Lights = true, CloudShadows = true, Atmosphere = true, SoftShadows = true,
             SkyReflection = all, WaterGlints = all, WaterMist = all, Caustics = all, Ambience = all, DarkMiasma = all, ZoomEffects = all,
+            UhdRelief = relief ? 3 : 0, DioramaFocus = relief ? 3 : 0, OriginalPictures = false,
+            Filter = relief ? kSmooth : now.UhdRelief > 0 && now.Filter == kSmooth ? "" : now.Filter,   // (the smoothing comes and goes with the relief)
             WorldMap = now.WorldMap is WorldMapStyle.Original or WorldMapStyle.OriginalHd ? WorldMapStyle.RealWorld : now.WorldMap,
-            RenderLines = all ? 0 : Lines(now),
+            RenderLines = all ? (now.RenderLines >= 1440 ? now.RenderLines : 0) : Lines(now),
         };
     }
 
@@ -87,6 +126,9 @@ public sealed record PictureLook
     public bool Atmosphere { get; init; }
     public bool SoftShadows { get; init; }
     public bool ZoomEffects { get; init; }
+    public int UhdRelief { get; init; }
+    public int DioramaFocus { get; init; }
+    public bool OriginalPictures { get; init; }
     public WorldMapStyle WorldMap { get; init; }
     public int RenderLines { get; init; }
     public string Filter { get; init; } = "";
@@ -100,7 +142,8 @@ public sealed record PictureLook
             Water = e.Water, WaterSurface = e.WaterSurface, WaterFoam = e.WaterFoam, WaterMist = e.WaterMist, Reflections = e.Reflections,
             SkyReflection = e.SkyReflection, WaterGlints = e.WaterGlints, Caustics = e.Caustics, Lights = e.Lights, Ambience = e.Ambience,
             CloudShadows = e.CloudShadows, DarkMiasma = e.DarkMiasma, Atmosphere = e.Atmosphere, SoftShadows = e.SoftShadows,
-            ZoomEffects = e.ZoomEffects, WorldMap = e.WorldMap,
+            ZoomEffects = e.ZoomEffects, UhdRelief = e.UhdRelief, DioramaFocus = e.DioramaFocus, WorldMap = e.WorldMap,
+            OriginalPictures = PicturePresets.NewPictures && e.OriginalPictures,
             RenderLines = d.RenderLines, Filter = d.Filter ?? "", ScreenEffect = d.ScreenEffect ?? "",
         };
     }
@@ -111,7 +154,9 @@ public sealed record PictureLook
         (e.Water, e.WaterSurface, e.WaterFoam, e.WaterMist, e.Reflections) = (Water, WaterSurface, WaterFoam, WaterMist, Reflections);
         (e.SkyReflection, e.WaterGlints, e.Caustics, e.Lights, e.Ambience) = (SkyReflection, WaterGlints, Caustics, Lights, Ambience);
         (e.CloudShadows, e.DarkMiasma, e.Atmosphere, e.SoftShadows) = (CloudShadows, DarkMiasma, Atmosphere, SoftShadows);
-        (e.ZoomEffects, e.WorldMap) = (ZoomEffects, WorldMap);
+        (e.ZoomEffects, e.UhdRelief, e.DioramaFocus, e.WorldMap) = (ZoomEffects, UhdRelief, DioramaFocus, WorldMap);
         (d.RenderLines, d.Filter, d.ScreenEffect) = (RenderLines, Filter, ScreenEffect);
+        if (PicturePresets.NewPictures)
+            e.OriginalPictures = OriginalPictures;
     }
 }

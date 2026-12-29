@@ -13,11 +13,14 @@ internal static class AchievementArt
     /// <summary>Draws a mod's icon of an achievement in a box; false when it has none (the Triforce is drawn instead).</summary>
     public static Func<UiPainter, Rectangle, Achievement, bool> DrawIcon;
 
+    /// <summary>The game played, where it is not A Link to the Past: its own set's name.</summary>
+    public static string OtherGame;
+
     /// <summary>The name of a set: the game's own, else the mod's name (set by the layer that loads the mods).</summary>
     public static Func<string, string> SourceName;
 
     public static string NameOf(string source) =>
-        source == Achievement.GameSource ? EngineTexts.AchGameSet : SourceName?.Invoke(source) ?? source;
+        source == Achievement.GameSource ? OtherGame ?? EngineTexts.AchGameSet : SourceName?.Invoke(source) ?? source;
 
     /// <summary>An achievement's icon in a box: dimmed while it is locked.</summary>
     public static void Icon(UiPainter p, Rectangle box, Achievement a)
