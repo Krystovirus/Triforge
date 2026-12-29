@@ -2,9 +2,9 @@
 
 Hey! 👋 This one is a bit bigger than my last PR, so grab a coffee.
 
-It isn't an emulator bolted on the side. Both NES games run as C# next to your engine, and read their maps, texts and music from the player's own `.nes` file. A Link to the Past keeps its own path: I compared this branch with your 1.10.1 release at the lake and in Kakariko, with the HD effects and with Original pictures, and every pixel was the same. (The animated parts come out in one of two states from one start to the next, in your release too. Mine gives the same two.)
+It isn't an emulator bolted on the side. Both NES games run as C# next to your engine, and read their maps, texts and music from the player's own `.nes` file. A Link to the Past keeps its own path: I compared it with your 1.10.1 release (before moving it onto `main`) at the lake and in Kakariko, with the HD effects and with Original pictures, and every pixel was the same. (The animated parts come out in one of two states from one start to the next, in your release too. Mine gives the same two.)
 
-It's on top of 1.10.1. I also tried it with your newest `main` (35647b8): it merges by itself and builds.
+It's on top of your newest `main` (490b1d6), so there should be nothing to merge by hand.
 
 ## What it looks like
 
@@ -58,7 +58,7 @@ The launcher's Game data page (this one is the page rendered with sample data):
 - **Both**: save states, going back in time, touch, controllers, backups, and their own save folders (same idea as Parallel Worlds).
 - **For all three games**: the Start menu as a choice on the lower screen's third tab, and two new effects, *3D relief* and *Glow and miniature*. The effects are off by default.
 - **ROM versions**: known cartridges go by CRC. Any other is checked table by table against a list of hashes, so revisions and translations can work. If something the game needs isn't there, the launcher says no instead of playing it half right.
-- **Russian** is complete again, 2396 strings, with the ones 1.10.0 and 1.10.1 added. The other languages have about 510 new ones to do.
+- **Russian** is complete again, 2429 strings, with the ones added since 1.10.0. The other languages have about 530 new ones to do.
 
 Mods, the GD Editor, the Randomizer and multiplayer stay with A Link to the Past.
 
@@ -81,6 +81,7 @@ All of them are in `THIRD-PARTY-NOTICES.txt`. `docs/dev/three-games.md` explains
 And what I didn't:
 
 - A full `dotnet build Triforge.sln`. I built the game, the launcher's core and the Android code against the libraries of your release.
+- The Android app at 490b1d6. That commit alone stops it for me: `PlayerFolder` in `LauncherGate.cs` is in both Triforge.Game and the launcher's core. With that one line changed on my side it builds. I left your file as it is. The build played on the Retroid is from one commit earlier (35647b8), with the same changes.
 - A real European or Rev 1 cartridge. I only had test ones I made myself.
 - Windows and macOS.
 
