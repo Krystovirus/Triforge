@@ -15,7 +15,7 @@ internal static class BenchmarkAdvisor
 {
     public const string kLimit = "FpsLimit";
     private const string kLines = "RenderLines", kQuality = "Quality";
-    private static readonly int[] s_lines = { 0, 1440, 1080, 720, 540 };                // the choices of "RenderLines"
+    private static readonly int[] s_lines = { 0, 2160, 1440, 1080, 720, 540 };         // the choices of "RenderLines"
     private static readonly int[] s_limits = { 30, 50, 60, 90, 120, 144, 160, 0 };      // the choices of "FpsLimit"
 
     // the options' lines that make a step of the drawing, all turned off to be rid of it
@@ -24,6 +24,7 @@ internal static class BenchmarkAdvisor
         ("Atmosphere", new[] { "Atmosphere" }, new[] { "EnhAtmosphere", "EnhShadows", "EnhCloudShadows", "EnhDarkMiasma" }),
         ("Water", new[] { "Water" }, new[] { "EnhWater" }),
         ("Lights", new[] { "Lights" }, new[] { "EnhLights" }),
+        ("Relief", new[] { "UhdRelief", "DioramaFocus" }, new[] { "UhdRelief", "DioramaFocus" }),
     };
 
     /// <summary>The steps drawn at the picture's own size: fewer lines, less work.</summary>
@@ -87,7 +88,7 @@ internal static class BenchmarkAdvisor
         double by = f.GraphicsMs > 0 ? Math.Max(1, f.GraphicsP99Ms / f.GraphicsMs) : 1, size = 1;
         double Of(string step) => f.GraphicsSteps.TryGetValue(step, out var t) ? t.Average * by : 0;
         double byPixel = f.GraphicsSteps.Where(s => ByPixel(s.Key)).Sum(s => s.Value.Average) * by;
-        int now = s_lines[Line(kLines).Current] is > 0 and var set ? Math.Min(set, lines) : lines;
+        int now = s_lines[Line(kLines).Current] is > 0 and var set ? set : lines;   // (above the screen: all drawn larger)
 
         // first what is seen the least: a big screen's picture made a little smaller
         void Fewer(int to, ref double slow)
