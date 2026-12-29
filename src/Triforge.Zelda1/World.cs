@@ -4612,6 +4612,7 @@ internal sealed unsafe partial class World
             {
                 DrawRoomNoObjects(SpritePriority.None);
             }
+            FadeLand(TileMapBaseY, TileMapHeight);
             var player = Game.Link;
 
             if (_state.Death.Substate == DeathState.Substates.Spark && _state.Death.Step > 0)

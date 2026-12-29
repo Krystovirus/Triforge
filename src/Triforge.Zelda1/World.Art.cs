@@ -122,15 +122,53 @@ internal sealed unsafe partial class World
     {
         if (!Graphics.Modern || offsetY != 0 || !IsOverworld() || !(_curMode is GameMode.Play && _submenu == 0 || _curMode is GameMode.Scroll or GameMode.Leave or GameMode.Enter or GameMode.Stairs or GameMode.EndLevel or GameMode.Unfurl or GameMode.Death))
             return false;
-        int row = CurRoomId >> 4, col = CurRoomId & 15;
-        for (int way = -1; way <= 1; way++)
+        if (_curMode == GameMode.Unfurl && _state.Unfurl.Substate == UnfurlState.Substates.Start || _curMode == GameMode.Death && _state.Death.Substate >= DeathState.Substates.GameOver)
+            return false;   // (dark, as the picture under it)
+        if (_curMode == GameMode.Scroll && _state.Scroll.Substate is ScrollState.Substates.Scroll or ScrollState.Substates.FadeOut)
         {
-            int room = row > 0 && col + way is >= 0 and < WorldWidth ? MakeRoomId(row - 1, col + way) : -1;
-            if (room >= 0) DrawLand(room, SideRoom(room), way * TileMapWidth, -TileMapHeight);
-            else DrawLandEdge(row > 0 ? row - 1 : -1, Math.Clamp(col + way, 0, WorldWidth - 1), way * TileMapWidth, -TileMapHeight);
+            // it goes along with the picture under it: the two places last, for in a maze their neighbours are not each other's
+            ref var scroll = ref _state.Scroll;
+            var (oldX, oldY) = (scroll.OffsetX + scroll.OldMapToNewMapDistX, scroll.OffsetY + scroll.OldMapToNewMapDistY);
+            foreach (int way in (ReadOnlySpan<int>)[-1, 1, 0])
+                for (int down = -1; down <= 0; down++)   // (0: a place that comes or goes up passes behind the counters)
+                {
+                    DrawLandRow(scroll.OldRoomId, way, down, oldX, oldY);
+                    DrawLandRow(CurRoomId, way, down, scroll.OffsetX, scroll.OffsetY);
+                }
         }
+        else
+            for (int way = -1; way <= 1; way++)
+                DrawLandRow(CurRoomId, way, -1, 0, 0);
+        if (_curMode == GameMode.Unfurl)
+        {
+            // (the curtain that opens on the place opens on this too: as wide as Graphics.SetClip has it)
+            int left = _state.Unfurl.Left * Graphics.Picture.Width / TileMapWidth, open = (_state.Unfurl.Right - _state.Unfurl.Left) * Graphics.Picture.Width / TileMapWidth;
+            Graphics.Picture.Dim(-Graphics.Side, 0, left, TileMapBaseY, 0);
+            Graphics.Picture.Dim(left + open - Graphics.Side, 0, Graphics.Picture.Width - left - open, TileMapBaseY, 0);
+        }
+        FadeLand(0, TileMapBaseY);
         if (!Graphics.CountersAway) Graphics.Picture.Dim(-Graphics.Side, 0, 256 + 2 * Graphics.Side, TileMapBaseY, 150);
         return true;
+    }
+
+    // Link falls: the land painted anew turns red, then dark, as the original's colours do (DieWait1, DieFade).
+    private void FadeLand(int y, int height)
+    {
+        if (!Graphics.Modern || !IsOverworld() || _curMode != GameMode.Death || _state.Death.Substate < DeathState.Substates.Turn)
+            return;
+        int left = _state.Death.Substate == DeathState.Substates.Turn ? 4 : _state.Death.Substate == DeathState.Substates.Fade ? _state.Death.Step : 0;
+        Graphics.Picture.Redden(-Graphics.Side, y, TileMapWidth + 2 * Graphics.Side, height, 48 * left);
+    }
+
+    // The land one place to a side and so many down from that place, which is drawn at that point.
+    private void DrawLandRow(int from, int way, int down, int x, int y)
+    {
+        int row = (from >> 4) + down, col = (from & 15) + way;
+        (x, y) = (x + way * TileMapWidth, y + down * TileMapHeight);
+        if (x >= TileMapWidth + Graphics.Side || x + TileMapWidth <= -Graphics.Side || y >= 0 || y + TileMapHeight + TileMapBaseY <= 0)
+            return;
+        if (row >= 0 && col is >= 0 and < WorldWidth) DrawLand(MakeRoomId(row, col), SideRoom(MakeRoomId(row, col)), x, y);
+        else DrawLandEdge(row, Math.Clamp(col, 0, WorldWidth - 1), x, y);
     }
 
     // Past the world's end: the land of its last row goes on (nobody goes there).
