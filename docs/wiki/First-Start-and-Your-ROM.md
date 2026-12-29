@@ -27,7 +27,7 @@ game data of that profile.
 
 | What | Accepted |
 |---|---|
-| Extension | `.sfc` or `.smc`. The patch of [Parallel Worlds](Parallel-Worlds) has its own: `.ips`, `.ups` or `.zip`. |
+| Extension | `.sfc` or `.smc`; `.nes` for [the two NES games](Supported-Game-Versions#the-legend-of-zelda-and-zelda-ii). The patch of [Parallel Worlds](Parallel-Worlds) has its own: `.ips`, `.ups` or `.zip`. |
 | Size | From 512 KB to 8 MB. |
 | Copier header | A 512-byte header at the start of the file (common in `.smc` files) is removed before the ROM is read. |
 | Version | An unmodified ROM of one of the versions listed in [Supported game versions](Supported-Game-Versions). |

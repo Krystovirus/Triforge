@@ -142,7 +142,8 @@ Nothing chooses for you: a new profile starts as before. The window, the FPS lim
 | Fullscreen | Off, On | Off | Shows the game on the whole screen. |
 | Resolution | Auto, then each display mode of the main screen (640x480 and above) | Auto | The size of the game's window: Auto makes it as large as the screen comfortably allows. In fullscreen Auto keeps the screen as it is and a resolution switches the screen to it. |
 | Fill screen | Off, On | Off | Scales the picture to fill the window or the screen. Off keeps every pixel the same size, which can leave black borders. |
-| Render resolution | Full, 1440p, 1080p, 720p, 540p | Full | How finely the filters, the HD effects and the drawn world maps are made before the picture is enlarged to the screen. Lower is faster and saves a battery. Without them it changes nothing. The menus stay sharp. |
+| Graphics style | Classic, Modern, Modern HD, UHD 3D | by the effects chosen | The effects chosen together. **Classic**: the pictures each game had. **Modern**: The Legend of Zelda and Zelda II drawn anew, the finer world maps. **Modern HD**: the same with the HD effects. **UHD 3D**: all of that in relief. |
+| Render resolution | Full, 2160p, 1440p, 1080p, 720p, 540p | Full | How finely the filters, the HD effects and the drawn world maps are made before the picture is enlarged to the screen. Lower is faster and saves a battery. Without them it changes nothing. The menus stay sharp. |
 | FPS limit | 30, 50, 60, 90, 120, 144, 160, Max | 60 | Most pictures shown per second. The game always runs at its normal speed of sixty frames per second. A limit above what the screen can show follows the screen. Max draws as fast as the computer can; with **VSync** it follows the screen too. |
 | Motion smoothing | Off, On | On `*` | With an **FPS limit** above 60, the pictures between two of the game's frames show the scrolling and the characters part of the way. The game still runs at 60 frames per second; the picture shows about half a frame later. |
 | VSync | Off, On | Off | Waits for the screen to refresh before showing a picture, so no tearing line appears, with **FPS limit** on Max too. With an FPS limit at or above the refresh rate of the screen, the pictures always follow the screen. |
@@ -206,6 +207,7 @@ Every option here is an enhancement drawn over the game: the game itself is not 
 | Option | Choices | Default | What it does |
 |---|---|---|---|
 | World map | Original, Original HD, Real world, Parchment | Real world `*` | The map of the Light and the Dark World. **Original**: as the Super Nintendo shows it. **Original HD**: the same picture at a much higher resolution. **Real world**: the world drawn with the game's own tiles, every screen as Link sees it, slightly tilted, with clouds and their shadows. **Parchment**: the real world inked on an old parchment with a compass rose. Link, the dungeons and every mark stay where they are. |
+| Clouds on the map | Off, On | On | The Legend of Zelda and Zelda II: on the map of the lower screen, clouds hide the land until Link has been near it. |
 | Place names | Off, On parchment, Always | On parchment `*` | The names of the places written on the world map: in ink on the Parchment map, and with **Always** also as small labels on the Real world map. With **Map fog**, only the places Link has seen. |
 | HD zoom effects | Off, On | Off | Draws the game's other zoom and rotation effects (the title's Triforce, the ending) at a much higher resolution. |
 
@@ -235,6 +237,8 @@ All but **HD water** act only when **HD water** is on.
 | Cloud shadows | Off, On | Off | The shadows of big soft clouds drift over the whole overworld. More clouds in the rain and in the Dark World. |
 | Atmosphere | Off, On | Off | Mist floats in the Lost Woods, fine rain falls during the storm, the Dark World looks colder. |
 | Soft shadows | Off, On | Off | Enemies and people that have no shadow of their own get a soft shadow under their feet. |
+| 3D relief | Off, Subtle, Medium, Deep | Off | Stones, trees, walls and characters stand out, lit from the side or by the torches near them. Best with the xBRZ filter; it asks a lot of the graphics card. |
+| Glow and miniature | Off, Glow, Miniature, Both | Off | **Glow**: flames and magic spread a soft light. **Miniature**: the top and the bottom of the picture are out of focus, as if the land were a small model. |
 | Dark World miasma | Off, On | Off | In the Dark World a purple haze creeps over the ground and dim sparks drift up. |
 
 ### Sprites
