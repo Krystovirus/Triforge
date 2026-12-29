@@ -276,6 +276,12 @@ internal sealed class PanelPainter
             Dungeon(p, r, PanelMaps.DungeonFloor(_floor));
             return;
         }
+        if (FirstQuest.WorldSession.ActiveSession is { } quest)   // (its own land: A Link to the Past's is not in it)
+        {
+            quest.DrawPanel(p, r, _near);
+            Zooms(p, r);
+            return;
+        }
         var (dark, at) = PanelMaps.Link();
         if (view is { } seen)
         {

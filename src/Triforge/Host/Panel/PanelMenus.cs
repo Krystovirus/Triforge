@@ -12,8 +12,9 @@ using Triforge.ZeldaGame;
 namespace Triforge.Host.Panel;
 
 /// <summary>
-/// The panel's third page: a menu of a mod's (any line of its page in the options that opens one in HD), kept there while the
-/// game is played, or the list to choose it from. The screen is the mod's own, unchanged: it is made as the options make it.
+/// The panel's third page: the menu the game opens with Start, the achievements, or a menu of a mod's (any line of its page in the options
+/// that opens one in HD), kept there while the game is played, or the list to choose it from. A mod's screen is its own, unchanged: it
+/// is made as the options make it.
 /// </summary>
 internal sealed class PanelMenus
 {
@@ -29,14 +30,26 @@ internal sealed class PanelMenus
     private bool _touched;
     private int _state;
 
-    // (the retro screens are the size of the game's picture and want its buttons: not those)
-    private List<Entry> All => _all ??= ModLoader.MenuEntries.Where(m => m.Open == null)
-        .Select(m => new Entry($"{m.Mod.Id}/{m.Label}", m.Label, m.Mod.Name, m.Build != null ? () => new ModMenuScreen(m.Build(), m.Mod) : () => m.OpenHd(), m.OpenHd != null))
-        .Append(new Entry("/achievements", EngineTexts.PauseAchievements, "Triforge", () => new AchievementsScreen(), false)).ToList();
+    private readonly Func<IEnumerable<Entry>> _made;
+
+    /// <param name="made">the menus there are, in the list's order; null: A Link to the Past's and its mods'</param>
+    public PanelMenus(Func<IEnumerable<Entry>> made = null) => _made = made ?? OfTheGame;
+
+    private List<Entry> All => _all ??= _made().ToList();
+
+    // The game's own two first. (Of the mods', the retro screens are the size of the game's picture and want its buttons: not those.)
+    private static IEnumerable<Entry> OfTheGame() => new[] { Start(() => new StartMenuPage()), Achievements }
+        .Concat(ModLoader.MenuEntries.Where(m => m.Open == null)
+            .Select(m => new Entry($"{m.Mod.Id}/{m.Label}", m.Label, m.Mod.Name, m.Build != null ? () => new ModMenuScreen(m.Build(), m.Mod) : () => m.OpenHd(), m.OpenHd != null)));
+
+    /// <summary>The menu the game opens with Start.</summary>
+    internal static Entry Start(Func<UiScreen> page) => new("/start", EngineTexts.StartMenu, "Triforge", page, false);
+    internal static Entry Achievements => new("/achievements", EngineTexts.PauseAchievements, "Triforge", () => new AchievementsScreen(), false);
 
     private static DisplaySettings Set => SettingsStore.General.Display;
 
-    private Entry Chosen => All.Find(e => e.Id == Set.PanelMenu);
+    // (none chosen yet, or its mod gone: the first of them, without a question)
+    private Entry Chosen => All.Find(e => e.Id == Set.PanelMenu) ?? All.FirstOrDefault();
 
     /// <summary>The page's name on its tab.</summary>
     public string Title => Chosen?.Name ?? EngineTexts.PanelMenus;
@@ -157,10 +170,9 @@ internal sealed class PanelMenus
 
         public override void Draw(UiPainter p)
         {
-            float S = p.S, pad = 16 * S, row = 62 * S, line = p.LineHeight(UiTextSize.Large);
+            float S = p.S, pad = 16 * S, row = 62 * S;
             p.Background();
-            p.Text(EngineTexts.PanelChoose, pad, pad * 0.6f, UiTheme.Gold, UiTextSize.Large);
-            int top = (int)(line + 1.4f * pad);
+            int top = (int)pad;
             var view = new Rectangle(0, top, p.Width, p.Height - top);
             _most = Math.Max(0, all.Count * row - view.Height);
             _scroll = Math.Min(_scroll, _most);

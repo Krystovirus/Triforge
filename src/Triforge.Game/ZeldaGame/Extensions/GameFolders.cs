@@ -36,7 +36,10 @@ public static class GameFolders
 
     /// <summary>The profile's saves: sram.dat, the save states, the game files' options and achievements, the mods' data
     /// (a hack's in a folder of its own there: <see cref="CodeRevision.OwnSaves"/>).</summary>
-    public static string Saves => Path.Combine(Profile, "saves", GameCode.Revision.OwnSaves ?? "");
+    public static string Saves => Path.Combine(Profile, "saves", OwnSaves ?? GameCode.Revision.OwnSaves ?? "");
+
+    /// <summary>Another game's own folder there (The Legend of Zelda, Zelda II, the remake); null: A Link to the Past or a hack of it.</summary>
+    public static string OwnSaves { get; set; }
 
     /// <summary>The profile's mods (the debug profile's: the game's own Mods\).</summary>
     public static string Mods => Path.Combine(IsDebugProfile ? Game : Profile, "Mods");

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
@@ -21,7 +22,7 @@ public sealed class GameActivity : AndroidGameActivity
 {
     public const string Arguments = "args";
 
-    private TriforgeEngine _engine;
+    private Microsoft.Xna.Framework.Game _engine;
     private SecondDisplay _second;
     private KeptSurface _surface;
 
@@ -43,7 +44,8 @@ public sealed class GameActivity : AndroidGameActivity
                 return;
             }
             TriforgeEngine.Ended = () => RunOnUiThread(Finish);
-            _engine = new TriforgeEngine();
+            // (a profile whose ROM is an NES game's: that game's engine)
+            _engine = Host.Classic.ClassicStart.Is(ZeldaGame.GameFolders.AssetsFile) ? new Host.Classic.ClassicEngine() : new TriforgeEngine();
             _engine.Content = new EsContent(_engine.Services, _engine.Content.RootDirectory);
             Presentation.Hd.ShaderFx.Prepared = EsContent.ForPhones;   // (the mods' shaders too)
             var view = (View)_engine.Services.GetService(typeof(View));
@@ -79,9 +81,32 @@ public sealed class GameActivity : AndroidGameActivity
             };
             if (RequestedOrientation != turn)   // (called at each change of the options)
                 RequestedOrientation = turn;
+            OutputMode();
             _second.Place();
         }
         Host.Display.ScreensChosen = () => RunOnUiThread(Chosen);
+    }
+
+    // The render resolution chosen, where the screen (a TV, most often) has a mode of just that: the system need not stretch the picture. Else the
+    // mode stays the system's own choice, its refresh rate with it.
+    private void OutputMode()
+    {
+        try
+        {
+            var screen = OperatingSystem.IsAndroidVersionAtLeast(30) ? Display : WindowManager?.DefaultDisplay;
+            if (Window?.Attributes is not { } l || screen?.GetSupportedModes() is not { } modes || screen.GetMode() is not { } now)
+                return;
+            static int Lines(Android.Views.Display.Mode m) => Math.Min(m.PhysicalWidth, m.PhysicalHeight);
+            int lines = Engine.Settings.SettingsStore.General.Display.RenderLines;
+            if (lines == Lines(now))
+                return;
+            int mode = modes.Where(m => Lines(m) == lines).OrderBy(m => Math.Abs(m.RefreshRate - now.RefreshRate)).FirstOrDefault()?.ModeId ?? 0;
+            if (l.PreferredDisplayModeId == mode)
+                return;
+            l.PreferredDisplayModeId = mode;
+            Window.Attributes = l;
+        }
+        catch (Exception ex) { TriforgeApp.Note(ex); }   // (a screen that says nothing of its modes: the picture is stretched as before)
     }
 
     protected override void OnStart()
@@ -349,7 +374,11 @@ public sealed class GameActivity : AndroidGameActivity
     protected override void OnPause()
     {
         _surface?.Watch(false);
-        try { _engine?.SaveNow(); }
+        try
+        {
+            (_engine as TriforgeEngine)?.SaveNow();
+            (_engine as Host.Classic.ClassicEngine)?.SaveNow();
+        }
         catch (Exception ex) { TriforgeApp.Note(ex); }
         base.OnPause();
     }
