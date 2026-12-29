@@ -79,7 +79,7 @@ public static class GameInstall
     /// </summary>
     public static bool FilmTitle(GameData.Entry e, Action<double> progress, Func<bool> wanted = null)
     {
-        if (Folder == null || !GameSystem.Current.FilmsTitles || File.Exists(e.TitleClipPath))
+        if (e.IsNes || Folder == null || !GameSystem.Current.FilmsTitles || File.Exists(e.TitleClipPath))
             return File.Exists(e.TitleClipPath);
         string work = Path.Combine(ProfileStore.LauncherFolder, "title-clip");
         var psi = new ProcessStartInfo(Path.Combine(Folder, ExeName))
@@ -162,6 +162,15 @@ public static class GameInstall
             problem = "Choose this profile's ROM first.";
             return null;
         }
+        // (the remake of The Legend of Zelda: A Link to the Past's data plays, that ROM beside it)
+        string remakeOf = profile.PlaysRemake ? data : null;
+        if (remakeOf != null)
+            data = GameData.ForRemake(profile) is { } alttp ? GameData.DataOf(alttp) : null;
+        if (data == null)
+        {
+            problem = "The remake needs your ROM of A Link to the Past too: add it first (Game data).";
+            return null;
+        }
         try
         {
             if (LauncherSettings.Current.CopyBeforeGame && replay == null)
@@ -172,6 +181,8 @@ public static class GameInstall
         try
         {
             var args = new List<string> { "--profile", profile.Folder, "--assets", data };
+            if (remakeOf != null)
+                args.AddRange(["--first-quest", remakeOf]);
             if (Languages.Current is { } language)
                 args.AddRange(new[] { "--language", language.File });
             if (replay != null)
