@@ -358,11 +358,14 @@ public sealed class Display
     /// <summary>The FPS counters' place changed (ShowFps), or they ticked while in the title.</summary>
     public bool TitleOutOfDate(bool perfTick) => perfTick || PerfCounter.InTitle != _titlePerf;
 
+    /// <summary>The game's name in the window's title, where it is not A Link to the Past (or a hack of it).</summary>
+    public string Title { get; init; }
+
     /// <summary>The window's title, with the FPS / UPS counters when ShowFps = Title.</summary>
     public void UpdateTitle(bool autoTest)
     {
         _titlePerf = PerfCounter.InTitle;
-        string title = GameCode.Revision.Game + (autoTest ? " [AUTOTEST]" : "");
+        string title = (Title ?? GameCode.Revision.Game) + (autoTest ? " [AUTOTEST]" : "");
         if (_titlePerf)
             title += " - " + PerfCounter.Text(PerfCounter.TitleMode);
         if (_window.Title != title)

@@ -60,6 +60,7 @@ public sealed class AudioOutput : IDisposable
         _channels = cfg.AudioChannels;
         if (_channels < 1 || _channels > 2) _channels = 2;
         _framesPerBlock = (534 * freq) / 32000;
+        Rate = freq;
         if (wav != null)
         {
             _wav = new FileStream(wav, FileMode.Create, FileAccess.Write);
@@ -72,6 +73,23 @@ public sealed class AudioOutput : IDisposable
         s_playing = this;
     }
 
+    /// <summary>Who makes the sound: samples, how many for each channel, the channels. Null: A Link to the Past.</summary>
+    public Action<short[], int, int> Source { get; init; }
+
+    /// <summary>Samples a second (after <see cref="Start"/>; 0: no sound).</summary>
+    public int Rate { get; private set; }
+
+    private void Make(short[] block)
+    {
+        if (Source != null)
+        {
+            Source(block, _framesPerBlock, _channels);
+            return;
+        }
+        ZeldaRtl.RenderAudio(block, _framesPerBlock, _channels);
+        Audio.DiscardUnusedAudioFrames();
+    }
+
     /// <summary>After a game frame run unseen (the editor's test getting ready): its sound made and thrown away.</summary>
     public void SilentFrame()
     {
@@ -80,8 +98,7 @@ public sealed class AudioOutput : IDisposable
         lock (Lock)
         {
             var block = new short[_framesPerBlock * _channels];
-            ZeldaRtl.RenderAudio(block, _framesPerBlock, _channels);
-            Audio.DiscardUnusedAudioFrames();
+            Make(block);
         }
     }
 
@@ -107,8 +124,7 @@ public sealed class AudioOutput : IDisposable
                     if (_turboAudio.Length < n * speed)
                         _turboAudio = new short[n * 8];
                     var block = new short[n];
-                    ZeldaRtl.RenderAudio(block, _framesPerBlock, _channels);
-                    Audio.DiscardUnusedAudioFrames();
+                    Make(block);
                     Array.Copy(block, 0, _turboAudio, _turboAudioFrames * n, n);
                     if (++_turboAudioFrames >= speed)
                     {
@@ -155,8 +171,7 @@ public sealed class AudioOutput : IDisposable
         for (int n = 0; card != null ? card.PendingBufferCount < kAhead : n < 1; n++)   // to a file, or nowhere for now: one block a call
         {
             short[] audioBuffer = new short[_framesPerBlock * _channels];
-            ZeldaRtl.RenderAudio(audioBuffer, _framesPerBlock, _channels);
-            Audio.DiscardUnusedAudioFrames();
+            Make(audioBuffer);
             Submit(card, audioBuffer);
         }
     }
