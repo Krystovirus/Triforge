@@ -63,10 +63,11 @@ public static class EffectPreviews
 
     private static readonly Dictionary<string, View> s_byKey = new()
     {
-        ["Quality"] = new(Water), ["EnhWater"] = new(Water), ["EnhWaterSurface"] = new(Water), ["EnhWaterStyle"] = new(Water),
+        ["Quality"] = new(Water), ["GraphicsStyle"] = new(Water), ["EnhWater"] = new(Water), ["EnhWaterSurface"] = new(Water), ["EnhWaterStyle"] = new(Water),
         ["EnhWaterFoam"] = new(Water), ["EnhWaterMist"] = new(Water), ["EnhSkyReflection"] = new(Water),
         ["EnhReflections"] = new(Water, 0.5f, 0.62f, 3), ["EnhWaterGlints"] = new(Water, 0.72f, 0.78f, 3), ["EnhCaustics"] = new(Water, 0.51f, 0.61f, 4),
         ["EnhLights"] = new(Lights), ["EnhAmbience"] = new(Lights), ["LightStrength"] = new(Lights), ["Brightness"] = new(Lights),
+        ["UhdRelief"] = new(Lights, 0.5f, 0.55f, 2), ["DioramaFocus"] = new(Lights),
         ["EnhCloudShadows"] = new(Outdoors), ["EnhAtmosphere"] = new(Woods), ["NoSpriteLimits"] = new(Crowd, 0.5f, 0.7f, 1.3f),
         ["Filter"] = new(Outdoors, 0.5f, 0.55f, 3, Live: true), ["ScreenEffect"] = new(Outdoors, 0.5f, 0.55f, 3, Live: true),
         ["HudSize"] = new(Hud, Y: 0, Hud: true), ["HudAtEdges"] = new(Hud, Y: 0, Hud: true),

@@ -110,6 +110,14 @@ public sealed class EffectSettings
     public int LightStrength { get; set; } = 100;
     /// <summary>With the HD lights: the lit rooms in a dim light, their torches glowing, Link's lamp lighting around him.</summary>
     public bool Ambience { get; set; }
+    /// <summary>The two NES games: their own pictures rather than the new ones.</summary>
+    public bool OriginalPictures { get; set; }
+    /// <summary>What is drawn stands out, lit from the side and by the torches: 0 no, 1 a little, 2 more, 3 deep.</summary>
+    public int UhdRelief { get; set; }
+    /// <summary>1: a glow around what shines; 2: the picture's top and bottom out of focus, as a small model seen from near; 3: both.</summary>
+    public int DioramaFocus { get; set; }
+    /// <summary>The map of the NES games on the lower screen: clouds over what Link has not seen.</summary>
+    public bool FogOfWar { get; set; } = true;
     public bool CloudShadows { get; set; }
     public bool DarkMiasma { get; set; }
     public bool Atmosphere { get; set; }
@@ -175,6 +183,8 @@ public sealed class ControlSettings
     public string GamepadLoadState { get; set; } = "";
     public string KeyboardScreenshot { get; set; } = "";
     public string GamepadScreenshot { get; set; } = "";
+    public string KeyboardRewind { get; set; } = "";
+    public string GamepadRewind { get; set; } = "";
     /// <summary>What confirms and what goes back in the menus ("confirm, back"), where the player wants others than the game's A and B; "" theirs.</summary>
     public string KeyboardInMenus { get; set; } = "";
     public string GamepadInMenus { get; set; } = "";

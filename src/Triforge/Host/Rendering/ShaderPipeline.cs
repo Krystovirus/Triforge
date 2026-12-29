@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
@@ -87,7 +87,7 @@ public sealed partial class ShaderPipeline
             _screenEffect ??= _content.Load<Effect>("Shaders/Screen");
             var cfg = Config.Instance;
             var used = Shaders.Passes(cfg.Filter, cfg.ScreenEffect);
-            used.AddRange(new[] { "Water", "Lights", "Atmosphere", "NightLights", "NightFewLights", "Grade", "Brightness" });
+            used.AddRange(new[] { "Water", "Lights", "Atmosphere", "NightLights", "NightFewLights", "Grade", "UhdRelief", "DioramaFocus", "Brightness" });
             if (Presentation.Ui.UiScreens.HasUnder)
                 used.Add("Under");
             EffectWarmup.Draw(_gd, _screenEffect, used);
@@ -111,22 +111,28 @@ public sealed partial class ShaderPipeline
         _began = Profiler.Begin();
     }
 
+    private const int kMostPixels = 4096;
     private RenderTarget2D _fewerTarget;   // the picture drawn with fewer lines than it shows with
     private HudLayer _hudAfter;            // its HUD, drawn over it once enlarged
 
-    // The size the picture is drawn at to show at that one: with fewer lines where the player says so (Render resolution), a
-    // whole multiple of the game's then. As it is with no filter and no effect: its pixels cost nothing.
+    // The size the picture is drawn at to show at that one, where the player says so (Render resolution): with fewer lines, a whole
+    // multiple of the game's; with more, larger and brought down (smoother). As it is with no filter and no effect: its pixels cost nothing.
     private Point DrawnSize(Point shown, int snesWidth, int snesHeight)
     {
         int lines = Engine.Settings.SettingsStore.General.Display.RenderLines;
-        if (lines <= 0 || shown.Y <= lines || _screenEffectFailed || !GameHost.PortAdditions)
+        if (lines <= 0 || Math.Abs(shown.Y - lines) < 8 || _screenEffectFailed || !GameHost.PortAdditions)
             return shown;
         var cfg = Config.Instance;
         if (Shaders.Passes(cfg.Filter, cfg.ScreenEffect).Count == 0 && !_hd.Mods.Any && WorldMapArt.Texture == null && !_hd.UnderOn
-            && !(_hd.WaterOn && _hd.HasWater) && !((_hd.LightsOn || _hd.AtmosphereOn || _hd.GradeOn) && _hd.HasLightMap))
+            && !(_hd.WaterOn && _hd.HasWater) && !((_hd.LightsOn || _hd.AtmosphereOn || _hd.GradeOn || _hd.UhdReliefOn || _hd.DioramaOn) && _hd.HasLightMap))
             return shown;
-        int scale = Math.Max(1, lines / snesHeight);
-        return new Point(snesWidth * scale, snesHeight * scale);
+        if (lines < shown.Y)
+        {
+            int scale = Math.Max(1, lines / snesHeight);
+            return new Point(snesWidth * scale, snesHeight * scale);
+        }
+        double larger = Math.Min((double)lines / shown.Y, (double)kMostPixels / Math.Max(shown.X, shown.Y));   // (every card takes a picture that big)
+        return larger <= 1 ? shown : new Point((int)Math.Round(shown.X * larger), (int)Math.Round(shown.Y * larger));
     }
 
     /// <summary>Draws <paramref name="picture"/> (the game's, at the PPU's scale) at <paramref name="dest"/> on the screen, its HUD
@@ -140,10 +146,25 @@ public sealed partial class ShaderPipeline
             DrawAt(picture, dest, frame, snesWidth, snesHeight, layer, false);
             return;
         }
+        RenderTarget2D target;
+        try { target = PassTarget(ref _fewerTarget, size.X, size.Y); }
+        catch (Exception ex) when (ex is OutOfMemoryException or InvalidOperationException or ArgumentOutOfRangeException)
+        {
+            GameLog.LogOnce("larger", $"no room to draw at {size.X} x {size.Y}: {dest.Width} x {dest.Height} instead ({ex.Message})");
+            DrawAt(picture, dest, frame, snesWidth, snesHeight, layer, false);
+            return;
+        }
         var output = Output;
-        Output = PassTarget(ref _fewerTarget, size.X, size.Y);
+        Output = target;
         _hudAfter = null;
         try { DrawAt(picture, new Rectangle(Point.Zero, size), frame, snesWidth, snesHeight, layer, true); }
+        catch (Exception ex) when (ex is OutOfMemoryException or InvalidOperationException or ArgumentOutOfRangeException)
+        {
+            Output = output;
+            GameLog.LogOnce("larger", $"no room to draw at {size.X} x {size.Y}: {dest.Width} x {dest.Height} instead ({ex.Message})");
+            DrawAt(picture, dest, frame, snesWidth, snesHeight, layer, false);
+            return;
+        }
         finally { Output = output; }
         var hud = _hudAfter != null ? MakeHud(_hudAfter, dest.Width, dest.Height, new()) : null;
         WindowPicture.Set(_gd, Output);
@@ -175,12 +196,16 @@ public sealed partial class ShaderPipeline
             Add(mods.At(FxStep.Filter, FxPlace.Instead));
         }
         Add(mods.At(FxStep.Filter, FxPlace.After));
+        if (_hd.UhdReliefOn && _hd.HasLightMap)
+            passes.Insert(at++, "UhdRelief");   // (before the water and the lights: their soft edges are no slopes)
         int before = at;
         Step(FxStep.Water, "Water", _hd.WaterOn && _hd.HasWater);
         string water = _hd.HasOver && at > before ? passes[at - 1] : null;   // (the mods' see-through pictures go over it)
         Step(FxStep.Lights, "Lights", _hd.LightsOn && _hd.HasLightMap);
         Step(FxStep.Atmosphere, "Atmosphere", _hd.AtmosphereOn && _hd.HasLightMap);
         Step(FxStep.Grade, "Grade", _hd.GradeOn && _hd.HasLightMap);
+        if (_hd.DioramaOn && _hd.HasLightMap)
+            passes.Insert(at++, "DioramaFocus");
         if (_underPainted != dest.Size)
             PaintUnder(dest.Size, snesWidth, snesHeight);
         _underPainted = Point.Zero;
@@ -440,7 +465,7 @@ public sealed partial class ShaderPipeline
     // The options' Brightness, in percent.
     private static int Brightness => Math.Clamp(Engine.Settings.SettingsStore.General.Display.Brightness, 50, 150);
 
-    private static bool IsHdPass(string technique) => technique is "Water" or "Lights" or "Atmosphere" or "Grade" or "Under";
+    private static bool IsHdPass(string technique) => technique is "Water" or "Lights" or "Atmosphere" or "Grade" or "UhdRelief" or "DioramaFocus" or "Under";
 
     // Sets the screen effect's technique and sizes for one pass, reading `input`.
     private Effect Pass(string technique, Texture2D input, int outW, int outH, bool filtered)

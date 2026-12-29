@@ -34,6 +34,18 @@ internal static class FiresBeyond
     private static float[] s_warm = new float[0];
     private static bool s_anyWarm;
 
+    /// <summary>None: the picture's own flames only (the NES games).</summary>
+    public static void None()
+    {
+        Columns = (HdScene.Width + kCell - 1) / kCell + 2 * kReach;
+        Rows = (HdScene.Height + kCell - 1) / kCell + 2 * kReach;
+        if (Cells.Length != Columns * Rows)
+            (Cells, s_warm) = (new float[Columns * Rows], new float[Columns * Rows]);
+        else if (Any)
+            Array.Clear(Cells);
+        Any = false;
+    }
+
     /// <summary>The flames around the picture <see cref="HdScene.Update"/> has just placed.</summary>
     public static void Find(Ppu ppu)
     {
