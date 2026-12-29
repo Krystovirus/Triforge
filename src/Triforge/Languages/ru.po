@@ -233,7 +233,7 @@ msgstr "Сохранить"
 
 #. the launcher
 msgid "Choose this folder"
-msgstr ""
+msgstr "Выбрать эту папку"
 
 #. the launcher; the game; the keys' help; a mod's page: a settings button; the options, tab VIDEO, "Move the HUD"; the options, tab CONTROLS, "Change buttons"
 msgid "Open"
@@ -249,7 +249,7 @@ msgstr "Вверх"
 
 #. the launcher
 msgid "Nothing to choose here."
-msgstr ""
+msgstr "Здесь нечего выбирать."
 
 #. the launcher; the game
 msgid "Name"
@@ -257,11 +257,11 @@ msgstr "Название"
 
 #. the launcher
 msgid "Replace this file?"
-msgstr ""
+msgstr "Заменить этот файл?"
 
 #. the launcher
 msgid "Replace"
-msgstr ""
+msgstr "Заменить"
 
 #. the launcher
 msgid "That did not work"
@@ -577,7 +577,7 @@ msgstr "Русский"
 
 #. the launcher
 msgid "Chinese"
-msgstr ""
+msgstr "Китайский"
 
 #. the launcher
 msgid "Portuguese"
@@ -3265,11 +3265,11 @@ msgstr "Это не веб-адрес."
 
 #. the launcher
 msgid "A folder has this name already."
-msgstr ""
+msgstr "Папка с таким именем уже есть."
 
 #. the launcher
 msgid "This folder cannot be read."
-msgstr ""
+msgstr "Эту папку не удаётся прочитать."
 
 #. the launcher
 msgid "A file put in this folder would be lost: choose the Downloads folder."
@@ -6421,35 +6421,35 @@ msgstr "Этот файл не удалось прочитать"
 
 #. the player's files ({0}: the kinds asked for)
 msgid "No {0} file here. Open the folder that holds the files: it can be chosen too."
-msgstr ""
+msgstr "Здесь нет файлов {0}. Откройте папку, где они лежат: её тоже можно выбрать."
 
 #. a phone: what to choose, a file or a folder ({0}: the kinds of files)
 msgid "A file ({0})"
-msgstr ""
+msgstr "Файл ({0})"
 
 #. a phone: what to choose, a file or a folder
 msgid "A folder"
-msgstr ""
+msgstr "Папка"
 
 #. a file being unpacked ({0}: a size)
 msgid "There is not enough room on this device: it needs {0}."
-msgstr ""
+msgstr "На этом устройстве не хватает места: нужно {0}."
 
 #. a file being unpacked
 msgid "This file has a password. Unpack it yourself, then choose its folder."
-msgstr ""
+msgstr "Файл закрыт паролем. Распакуйте его сами и выберите папку."
 
 #. a file being unpacked
 msgid "This file is one part of several. Unpack them yourself, then choose the folder."
-msgstr ""
+msgstr "Это одна часть из нескольких. Распакуйте их сами и выберите папку."
 
 #. a file being unpacked
 msgid "This file cannot be unpacked: it is damaged, or of another kind."
-msgstr ""
+msgstr "Этот файл не распаковать: он повреждён или другого типа."
 
 #. a file being unpacked ({0}: what the system says)
 msgid "It could not be unpacked: {0}"
-msgstr ""
+msgstr "Не удалось распаковать: {0}"
 
 #. the keys' help
 msgid "Folder above"
@@ -9485,19 +9485,19 @@ msgstr "Перетащите крестовину и каждую группу �
 
 #. the options, tab TOUCH, "Move Link with"
 msgid "Move Link with"
-msgstr ""
+msgstr "Чем водить Линка"
 
 #. the options, tab TOUCH, "Move Link with"
 msgid "The Super Nintendo's cross, or a round stick you push toward where Link should go. Link walks in the game's eight directions with both. With Cross under the thumb, the stick too comes wherever your thumb lands."
-msgstr ""
+msgstr "Крестовина Super Nintendo или круглый стик, который наклоняют туда, куда идти Линку. С обоими Линк ходит в восьми направлениях игры. Если включено «Крестовина под пальцем», стик тоже появляется там, где вы коснётесь экрана."
 
 #. the options, tab TOUCH, "Move Link with"
 msgid "Cross"
-msgstr ""
+msgstr "Крестовина"
 
 #. the options, tab TOUCH, "Move Link with"
 msgid "Round stick"
-msgstr ""
+msgstr "Круглый стик"
 
 #. the options, tab TOUCH, "Cross under the thumb"
 msgid "Cross under the thumb"
