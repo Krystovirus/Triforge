@@ -12,4 +12,7 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="NesTables.bin" LogicalName="NesTables.bin" />
+  </ItemGroup>
 </Project>
