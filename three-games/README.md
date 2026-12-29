@@ -85,7 +85,7 @@ And what I didn't:
 
 UHD 3D at 2160p costs about four times what 1080p does, so it's really for a good graphics card.
 
-I know it's a lot to take in at once. The nine commits go part by part, and I'm happy to split it into smaller PRs if that's easier for you.
+I know it's a lot to take in at once. The commits go part by part, and I'm happy to split it into smaller PRs if that's easier for you.
 
 ## Copyright
 
