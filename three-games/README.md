@@ -4,7 +4,7 @@ Hey! 👋 This one is a bit bigger than my last PR, so grab a coffee.
 
 It isn't an emulator bolted on the side. Both NES games run as C# next to your engine, and read their maps, texts and music from the player's own `.nes` file. A Link to the Past keeps its own path: I compared this branch with your 1.10.1 release at the lake and in Kakariko, with the HD effects and with Original pictures, and every pixel was the same. (The animated parts come out in one of two states from one start to the next, in your release too. Mine gives the same two.)
 
-It's on top of 1.10.1, so there should be nothing to merge by hand.
+It's on top of 1.10.1. I also tried it with your newest `main` (35647b8): it merges by itself and builds.
 
 ## What it looks like
 
@@ -72,6 +72,7 @@ All of them are in `THIRD-PARTY-NOTICES.txt`. `docs/dev/three-games.md` explains
 
 ## What I checked
 
+- Played on a Retroid Pocket Duo: all three games, with both screens in use and saves from earlier builds.
 - Zelda II next to the original program, with random buttons, comparing memory, screen and save after every frame: 72 runs including the great palace and the east, no difference.
 - The Legend of Zelda under random play, and save states in both games. A state in The Legend of Zelda played on slightly differently in about 1 try of 70.
 - The new shaders compile for desktop and for OpenGL ES.
