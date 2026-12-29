@@ -24,7 +24,7 @@ public sealed class Profile
     /// <summary>All its saves (what the copies hold): the game's, and in a folder of its own each hack's.</summary>
     [JsonIgnore] public string AllSavesFolder => Path.Combine(Folder, "saves");
     /// <summary>The saves of the game it plays now (a hack's are apart: GameData.Entry.OwnSaves).</summary>
-    [JsonIgnore] public string SavesFolder => Path.Combine(AllSavesFolder, GameData.Of(this)?.OwnSaves ?? "");
+    [JsonIgnore] public string SavesFolder => Path.Combine(AllSavesFolder, PlaysRemake ? RomData.NesRom.RemakeSaves : GameData.Of(this)?.OwnSaves ?? "");
 
     public string Name { get; set; }
     /// <summary>The player's own notes about it.</summary>
@@ -34,6 +34,10 @@ public sealed class Profile
     public string Cover { get; set; }
     /// <summary>The ROM it plays (its SHA-1, GameData); null: the player chooses it before playing.</summary>
     public string Rom { get; set; }
+    /// <summary>With The Legend of Zelda (1986): its first quest remade on A Link to the Past's engine, rather than the game itself.</summary>
+    public bool Zelda1Remake { get; set; }
+    /// <summary>That is what it plays now: the ROM is that game's, and there is an A Link to the Past to play it on.</summary>
+    [JsonIgnore] public bool PlaysRemake => Zelda1Remake && GameData.ForRemake(this) != null;
     /// <summary>
     /// The mods kept at a version the player asked for by its number (mod id, version): no update is offered for
     /// them, "Update all" leaves them (the version a multiplayer server plays).
