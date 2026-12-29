@@ -382,7 +382,8 @@ async function run(what, args, okText) {
 // The player's own copy of the game, chosen for each profile: a ROM already read, another file, or one dropped on the
 // dialog. Resolves true once the profile has it.
 let romDlg = null;
-const isRom = f => /\.(sfc|smc)$/i.test(f.name), isPatch = f => /\.(ips|ups|zip)$/i.test(f.name);
+const GAMES = '<b>A Link to the Past</b>, <b>The Legend of Zelda</b> or <b>Zelda II: The Adventure of Link</b>';
+const isRom = f => /\.(sfc|smc|nes)$/i.test(f.name), isPatch = f => /\.(ips|ups|zip)$/i.test(f.name);
 // the files dropped to be played: a ROM, a patch, or both together (the ROM first: the patch is put on it)
 const romFiles = files => {
   const given = [files.find(isRom), files.find(isPatch)].filter(f => f);
@@ -396,9 +397,9 @@ function romDialog(p) {
     bg.className = 'dlg-bg';
     const known = p ? S.data.roms || [] : [];
     bg.innerHTML = `<div class="dlg romdlg"><h2>${p ? 'Your copy of the game' : 'Add game data'}</h2>
-      <p>${p ? `Triforge plays <b>A Link to the Past</b> from your own copy of it. Choose the game data of “${esc(p.name)}”.` : 'Triforge makes the game data from your own ROM of <b>A Link to the Past</b>.'}</p>
+      <p>${p ? `Triforge plays ${GAMES} from your own copy of it. Choose the game data of “${esc(p.name)}”.` : `Triforge makes the game data from your own ROM of ${GAMES}.`}</p>
       ${known.length ? `<div class="list">${known.map(r => `<button data-r="${esc(r.sha1)}" class="${p.rom && p.rom.sha1 === r.sha1 ? 'on' : ''}"><span>${esc(r.name)}</span><span class="muted">${esc(r.label)}</span></button>`).join('')}</div><div class="or">or another ROM</div>` : ''}
-      <div class="romdrop"><div class="ic">${I.data}</div><div><b>${romAsk()}</b><div class="muted">.sfc or .smc · ${esc(versionsText())}${hacksText()}</div></div><button class="btn gold" data-pick="1">Choose the file…</button></div>
+      <div class="romdrop"><div class="ic">${I.data}</div><div><b>${romAsk()}</b><div class="muted">.sfc, .smc or .nes · ${esc(versionsText())}${hacksText()}</div></div><button class="btn gold" data-pick="1">Choose the file…</button></div>
       <div class="rombusy"><div class="t" aria-live="polite">Reading your ROM…</div><span class="bar"><i style="width:0%"></i></span></div>
       <div class="romerr" role="alert"></div>
       <div class="btns"><button class="btn" data-cancel="1">Cancel</button></div></div>`;
@@ -427,7 +428,7 @@ function romDialog(p) {
       async drop(files) {
         if (busy) return;
         const given = romFiles(files);
-        if (!given.length) { fail('This file is not a ROM of A Link to the Past.'); return; }
+        if (!given.length) { fail('This file is not a ROM of a game Triforge plays.'); return; }
         for (const f of given)
           if (!await apply('rom.drop', { data: b64(new Uint8Array(await f.arrayBuffer())) }, f === given[given.length - 1])) return;
       },
@@ -524,9 +525,9 @@ function toolsPage() {
 // one to change. Resolves the game data's id, or null.
 function toolData(tool) {
   const roms = S.data.roms;
-  let tab = 'new', base = (roms.find(r => !r.edited) || roms[0] || {}).sha1, pick = (roms.find(r => r.edited) || roms[0] || {}).sha1;
+  let tab = 'new', base = (roms.find(r => !r.edited && !r.nes) || {}).sha1, pick = (roms.find(r => r.edited) || roms[0] || {}).sha1;
   let kind = 'empty', fw = 30, fh = 30, find = '';
-  const originals = roms.filter(r => !r.edited);
+  const originals = roms.filter(r => !r.edited && !r.nes);
   // the Open tab: cards in two groups (the player's projects first, then the original game data), newest first,
   // a search when there are many; the list scrolls inside the window, the buttons stay in sight
   const byNew = (a, b) => String(b.added || '').localeCompare(String(a.added || ''));
@@ -637,7 +638,7 @@ function dataPage() {
     ? `<table class="mtab"><thead><tr><th scope="col">Name</th><th scope="col">Version</th><th scope="col">Language</th><th scope="col">Profiles</th><th scope="col">Added</th><th scope="col">Size</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table>`
     : '<div class="estate"><b>No game data yet.</b><p class="muted">Add your ROM of A Link to the Past with the button above: Triforge needs it to play.</p></div>';
   return `<section class="screen opts"><div class="ohead"><div><h1>Game data</h1>
-      <p class="muted">Game data is the game itself as Triforge plays it, made from your own ROM of A Link to the Past. Each profile plays one.</p></div><div class="htools"><button class="btn" data-act="dataShared" data-tip="A game someone made with the GD Editor (.tfgame), played with your own ROM">Add a shared game…</button><button class="btn gold" data-act="dataAdd">+ Add game data</button></div></div>
+      <p class="muted">Game data is the game itself as Triforge plays it, made from your own ROM. Each profile plays one.</p></div><div class="htools"><button class="btn" data-act="dataShared" data-tip="A game someone made with the GD Editor (.tfgame), played with your own ROM">Add a shared game…</button><button class="btn gold" data-act="dataAdd">+ Add game data</button></div></div>
     <div class="panel">${table}</div></section>`;
 }
 
@@ -651,15 +652,15 @@ function onbCard() {
   const o = S.onb || { phase: 'pick' };
   const logo = `<img class="onb-logo" src="${LOGO}" alt="Triforge">`;
   if (o.phase === 'pick')
-    return `<div class="onb-card">${logo}<h1>${firstRun() ? 'Welcome' : 'Add game data'}</h1><p class="muted">${firstRun() ? 'To play, choose your copy of <b>A Link to the Past</b>.' : 'Choose another copy of <b>A Link to the Past</b>.'}</p>
-      <div class="onb-drop"><div class="big">${romAsk()}</div><div class="muted" style="font-size:12.5px">.sfc or .smc · ${esc(versionsText())}${hacksText()}</div>
+    return `<div class="onb-card">${logo}<h1>${firstRun() ? 'Welcome' : 'Add game data'}</h1><p class="muted">${firstRun() ? `To play, choose your copy of ${GAMES}.` : `Choose another copy of ${GAMES}.`}</p>
+      <div class="onb-drop"><div class="big">${romAsk()}</div><div class="muted" style="font-size:12.5px">.sfc, .smc or .nes · ${esc(versionsText())}${hacksText()}</div>
         <button class="btn gold" data-act="onbPick">Choose the file…</button></div>
       <div class="romerr ${o.error ? 'on' : ''}" role="alert">${esc(o.error || '')}</div>
       ${firstRun() ? '' : '<div class="btns"><button class="btn" data-act="onbCancel">Cancel</button></div>'}</div>`;
   const i = ONB_STEPS.findIndex(s => s[0] === o.step);
   const steps = ONB_STEPS.map(([k, t], n) => `<div class="${n < i ? 'done' : n === i ? 'now' : ''}" data-s="${k}"><span class="dot">${n < i ? '✓' : ''}</span>${t}</div>`).join('');
   return `<div class="onb-card">
-      <div class="onb-found">${flag(o.language)}<div><div style="font-weight:700">${(S.data?.hacks || []).includes(o.label) ? '' : 'A Link to the Past · '}${esc(o.label || '…')}</div><div class="muted" style="font-size:12px">Recognised</div></div></div>
+      <div class="onb-found">${flag(o.language)}<div><div style="font-weight:700">${(S.data?.hacks || []).includes(o.label) ? '' : esc(o.game || 'A Link to the Past') + ' · '}${esc(o.label || '…')}</div><div class="muted" style="font-size:12px">Recognised</div></div></div>
       <div class="onb-name"><label for="onbname">Name</label><input type="text" id="onbname" maxlength="60" value="${esc(o.name || '')}"></div>
       <div class="onb-steps">${steps}</div><span class="bar onb-bar" role="progressbar" aria-label="Making the game data" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((o.f || 0) * 100)}"><i style="width:${Math.round((o.f || 0) * 100)}%"></i></span></div>`;
 }
@@ -690,7 +691,7 @@ async function onbStart(args, profile = bareProfile()) {
   render();
   try {
     const r = await Bridge.call('rom.recognise', args);
-    Object.assign(S.onb, { label: r.label, language: r.language, name: r.name });
+    Object.assign(S.onb, { label: r.label, language: r.language, name: r.name, game: r.game });
     render();
   } catch (e) { S.onb = { phase: 'pick', error: e.message }; render(); return; }
   let r;   // (the name stays the one typed while the data is made)
@@ -1050,7 +1051,8 @@ function dataSelect(p) {
   const list = S.dataMenu ? `<div class="menu pf-menu">${roms.map(r => `<button data-act="dataChoose" data-r="${esc(r.sha1)}" class="${cur && cur.sha1 === r.sha1 ? 'on' : ''}">${flag(r.language)}<span style="flex:1">${esc(r.name)}</span><span class="muted" style="font-size:12px">${esc(r.label)}</span></button>`).join('')}
       <hr><button data-act="dataAdd">+ Add game data…</button><button data-act="dataShared">Add a shared game…</button></div>` : '';
   return `<div class="pf-selwrap"><button class="pf-select" data-act="dataMenu" aria-haspopup="true" aria-expanded="${!!S.dataMenu}" title="The game this profile plays, made from your ROM" ${S.data.playing ? 'disabled' : ''}>${cur ? flag(cur.language) : `<span class="flag nof"></span>`}
-      <span class="t"><span class="k">Game data</span><span class="v">${cur ? esc(cur.name) : 'Choose…'}</span></span>${I.down}</button>${list}</div>`;
+      <span class="t"><span class="k">Game data</span><span class="v">${cur ? esc(cur.name) : 'Choose…'}</span></span>${I.down}</button>${list}</div>${p.canRemake ? `
+      <button class="btn" data-act="remake" title="The game itself with both quests, or its first quest remade on A Link to the Past's engine: each has its own game files" ${S.data.playing ? 'disabled' : ''}>${p.remake ? 'Remake' : 'Original'}</button>` : ''}`;
 }
 
 // the game files as cards: the one played last first
@@ -1675,7 +1677,7 @@ const ACTS = {
   },
   openCat(el) { enter('mod', null, { modId: el.dataset.id, modTab: 'overview', modFrom: 'browse' }); },
   async toolOpen(el) {
-    if (!S.data.roms.length) return ask({ title: 'No game data yet', text: 'Add your ROM of A Link to the Past first (Game data).' });
+    if (!S.data.roms.some(r => !r.nes)) return ask({ title: 'No game data yet', text: 'Add your ROM of A Link to the Past first (Game data).' });
     const tool = TOOLS.find(t => t[0] === el.dataset.tool);
     const id = await toolData(tool ? tool[1] : 'Tool');
     if (id) { const st = await run('editor.open', { sha1: id }, 'Opening the GD Editor…'); if (st) setState(st); }
@@ -1683,7 +1685,7 @@ const ACTS = {
   dataAdd() { S.dataMenu = false; S.onb = { phase: 'pick' }; S.onbOpen = true; render(); },
   async dataShared() {
     S.dataMenu = false;
-    if (!S.data.roms.some(r => !r.edited)) return ask({ title: 'Add your ROM first', text: 'A shared game holds only what its author made: it is played with your own ROM of A Link to the Past. Add it first (Game data).' });
+    if (!S.data.roms.some(r => !r.edited && !r.nes)) return ask({ title: 'Add your ROM first', text: 'A shared game holds only what its author made: it is played with your own ROM of A Link to the Past. Add it first (Game data).' });
     let file;
     try { file = await Bridge.call('data.pickShared'); } catch (e) { return ask({ title: 'Not added', text: e.message }); }
     if (!file) return render();
@@ -1708,6 +1710,12 @@ const ACTS = {
     const used = r.usedBy.length ? `\n${r.usedBy.join(', ')} will ask for game data before playing.` : '';
     if (await ask({ title: `Remove “${r.name}”?`, text: `It can be added again from its ROM.${used}`, buttons: ['Cancel', 'Remove'], main: 1, danger: true }) === 1)
       setState(await run('data.remove', { sha1: r.sha1 }));
+  },
+  async remake() {
+    const p = profileById(S.profile);
+    if (!p || S.data.playing) return;
+    const st = await run('profile.remake', { profile: p.id, on: !p.remake });
+    if (st) setState(st);
   },
   achSource(el) { S.achSource = el.dataset.s || null; render(); },
   achShow(el) { S.achShow = el.dataset.f; render(); },
@@ -2125,7 +2133,7 @@ document.addEventListener('drop', async e => {
   if (romDlg) { romDlg.drop([...(e.dataTransfer?.files || [])]); return; }
   if (firstRun() || S.onbOpen) {
     const given = romFiles([...(e.dataTransfer?.files || [])]);
-    if (!given.length) { S.onb = { phase: 'pick', error: 'This file is not a ROM of A Link to the Past.' }; render(); return; }
+    if (!given.length) { S.onb = { phase: 'pick', error: 'This file is not a ROM of a game Triforge plays.' }; render(); return; }
     const profile = bareProfile();
     for (const f of given) {
       if (f !== given[0]) S.onbOpen = true;
