@@ -307,5 +307,17 @@ public sealed class ClassicPicture
             }
     }
 
+    /// <summary>A part of the picture in red alone, at that light (of 256).</summary>
+    public void Redden(int x, int y, int width, int height, int light)
+    {
+        for (int j = Math.Max(0, y); j < Math.Min(Height, y + height); j++)
+            for (int i = Math.Max(0, x + Side); i < Math.Min(Width, x + Side + width); i++)
+            {
+                uint c = Pixels[j * Width + i];
+                uint grey = ((c & 0xff) * 77 + (c >> 8 & 0xff) * 150 + (c >> 16 & 0xff) * 29 >> 8) * (uint)light >> 8;
+                Pixels[j * Width + i] = 0xff000000 | grey / 8 << 16 | grey / 5 << 8 | Math.Min(grey * 5 / 4, 255);
+            }
+    }
+
     private static uint Swapped(uint argb) => 0xff000000 | (argb & 0xff) << 16 | argb & 0xff00 | argb >> 16 & 0xff;
 }
