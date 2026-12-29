@@ -1,5 +1,7 @@
 # Supported game versions
 
+This page is about A Link to the Past first; [the two NES games](#the-legend-of-zelda-and-zelda-ii) have a part of their own.
+
 The launcher identifies a ROM by its SHA-1, a fingerprint computed from the file's contents. A 512-byte copier header
 at the start of the file is removed first, so a file with such a header has another SHA-1 than the one listed here
 when you compute it yourself.
@@ -48,6 +50,19 @@ it, its saves and its mods: [Parallel Worlds](Parallel-Worlds).
 | Version | Language | Shown as | SHA-1 of the ROM once patched |
 |---|---|---|---|
 | Parallel Worlds 1.23 | English | PW | `2937534D2095436274FAF2BBAE1812CB4FC9B76E` |
+
+## The Legend of Zelda and Zelda II
+
+The two NES games are played from a `.nes` file. The header at its start does not count: the launcher looks at the cartridge itself.
+
+| Game | Versions |
+|---|---|
+| The Legend of Zelda (1986) | USA; the Russian translation |
+| Zelda II: The Adventure of Link (1987) | USA; the Russian translation |
+
+Another version of one of them (a later revision, Europe's, another translation) is played when the launcher finds in it all that the game reads,
+and refused otherwise. Its name is then "another version"; you can give it your own on the [Game data](Game-Data) page. The Japanese disks (`.fds`) are
+not supported.
 
 ## Recognised, not playable
 

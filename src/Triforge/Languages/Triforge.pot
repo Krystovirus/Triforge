@@ -263,6 +263,22 @@ msgstr ""
 msgid "That did not work"
 msgstr ""
 
+#. the launcher; the achievements: the original game's set
+msgid "A Link to the Past"
+msgstr ""
+
+#. the launcher; the game
+msgid "The Legend of Zelda"
+msgstr ""
+
+#. the launcher
+msgid "or"
+msgstr ""
+
+#. the launcher
+msgid "Zelda II: The Adventure of Link"
+msgstr ""
+
 #. the launcher
 msgid "Or a patch of the USA version, .ips, .ups or .zip"
 msgstr ""
@@ -276,7 +292,7 @@ msgid "Drop your ROM here"
 msgstr ""
 
 #. the launcher
-msgid ".sfc or .smc"
+msgid ".sfc, .smc or .nes"
 msgstr ""
 
 #. the launcher
@@ -296,19 +312,11 @@ msgid "Add game data"
 msgstr ""
 
 #. the launcher
-msgid "Triforge plays"
-msgstr ""
-
-#. the launcher; the achievements: the original game's set
-msgid "A Link to the Past"
+msgid "Triforge plays {0} from your own copy of it. Choose the game data of “{1}”."
 msgstr ""
 
 #. the launcher
-msgid "from your own copy of it. Choose the game data of “{0}”."
-msgstr ""
-
-#. the launcher
-msgid "Triforge makes the game data from your own ROM of"
+msgid "Triforge makes the game data from your own ROM of {0}."
 msgstr ""
 
 #. the launcher
@@ -324,7 +332,7 @@ msgid "✓ Added: {0}"
 msgstr ""
 
 #. the launcher
-msgid "This file is not a ROM of A Link to the Past."
+msgid "This file is not a ROM of a game Triforge plays."
 msgstr ""
 
 #. the launcher
@@ -620,7 +628,7 @@ msgid "Game data"
 msgstr ""
 
 #. the launcher
-msgid "Game data is the game itself as Triforge plays it, made from your own ROM of A Link to the Past. Each profile plays one."
+msgid "Game data is the game itself as Triforge plays it, made from your own ROM. Each profile plays one."
 msgstr ""
 
 #. the launcher
@@ -652,11 +660,11 @@ msgid "Welcome"
 msgstr ""
 
 #. the launcher
-msgid "To play, choose your copy of"
+msgid "To play, choose your copy of {0}."
 msgstr ""
 
 #. the launcher
-msgid "Choose another copy of"
+msgid "Choose another copy of {0}."
 msgstr ""
 
 #. the launcher
@@ -1077,6 +1085,18 @@ msgstr ""
 
 #. the launcher
 msgid "Choose…"
+msgstr ""
+
+#. the launcher
+msgid "The game itself with both quests, or its first quest remade on A Link to the Past's engine: each has its own game files"
+msgstr ""
+
+#. the launcher
+msgid "Remake"
+msgstr ""
+
+#. the launcher; the color picker's buttons; the options, tab VIDEO, "Hair color"; the options, tab HD EFFECTS, "World map"
+msgid "Original"
 msgstr ""
 
 #. the launcher
@@ -2375,7 +2395,7 @@ msgstr ""
 msgid "Getting the pictures ready…"
 msgstr ""
 
-#. the launcher; the keys' help; the pause menu's question; a game file saved with other mods
+#. the launcher; the game; the keys' help; the pause menu's question; a game file saved with other mods
 msgid "Back"
 msgstr ""
 
@@ -2413,6 +2433,18 @@ msgstr ""
 
 #. the launcher
 msgid "Choose the game it plays"
+msgstr ""
+
+#. the launcher
+msgid "How it plays"
+msgstr ""
+
+#. the launcher
+msgid "Its first quest, on A Link to the Past's engine"
+msgstr ""
+
+#. the launcher
+msgid "The game itself, both quests"
 msgstr ""
 
 #. the launcher
@@ -2652,7 +2684,7 @@ msgid "Remove from this phone…"
 msgstr ""
 
 #. the launcher
-msgid "The game itself, made from your own ROM of A Link to the Past. Each profile plays one."
+msgid "The game itself, made from your own ROM. Each profile plays one."
 msgstr ""
 
 #. the launcher
@@ -2804,6 +2836,10 @@ msgid "This game data is no longer there."
 msgstr ""
 
 #. the launcher
+msgid "The GD Editor makes games from A Link to the Past."
+msgstr ""
+
+#. the launcher
 msgid "This game data could not be read."
 msgstr ""
 
@@ -2840,6 +2876,10 @@ msgid "This is A Link to the Past ({0}). Triforge cannot play this version yet: 
 msgstr ""
 
 #. the launcher
+msgid "This NES ROM is not one Triforge can play. It needs The Legend of Zelda or Zelda II: The Adventure of Link: the USA version, or another one that keeps the game's data."
+msgstr ""
+
+#. the launcher
 msgid "The game's data could not be made from this ROM:"
 msgstr ""
 
@@ -2853,6 +2893,10 @@ msgstr ""
 
 #. the launcher
 msgid "Choose this profile's ROM first."
+msgstr ""
+
+#. the launcher
+msgid "The remake needs your ROM of A Link to the Past too: add it first (Game data)."
 msgstr ""
 
 #. the launcher
@@ -3020,11 +3064,11 @@ msgid "The new version could not be put in place: another program may be using T
 msgstr ""
 
 #. the launcher
-msgid "Your A Link to the Past ROM"
+msgid "Your ROM"
 msgstr ""
 
 #. the launcher
-msgid "SNES ROM, or a patch"
+msgid "SNES or NES ROM, or a patch"
 msgstr ""
 
 #. the launcher
@@ -3728,6 +3772,878 @@ msgid "L3 or Tab: controls"
 msgstr ""
 
 #. the game
+msgid "A road under the land"
+msgstr ""
+
+#. the game
+msgid "Medicine shop"
+msgstr ""
+
+#. the game
+msgid "Money making game"
+msgstr ""
+
+#. the game
+msgid "A secret to everybody"
+msgstr ""
+
+#. the game
+msgid "A door that was not free"
+msgstr ""
+
+#. the game
+msgid "Someone who sells advice"
+msgstr ""
+
+#. the game
+msgid "Shop"
+msgstr ""
+
+#. the game
+msgid "Cave"
+msgstr ""
+
+#. the game
+msgid "Level {0}"
+msgstr ""
+
+#. the game
+msgid "The First Piece"
+msgstr ""
+
+#. the game
+msgid "Moonlit Halls"
+msgstr ""
+
+#. the game
+msgid "Third Time's the Charm"
+msgstr ""
+
+#. the game
+msgid "Snake Eyes"
+msgstr ""
+
+#. the game
+msgid "Leaping Lizard"
+msgstr ""
+
+#. the game
+msgid "Into the Dragon's Den"
+msgstr ""
+
+#. the game
+msgid "Under the Pond"
+msgstr ""
+
+#. the game
+msgid "In the Lion's Den"
+msgstr ""
+
+#. the game
+msgid "Never Go Alone"
+msgstr ""
+
+#. the game
+msgid "Take the wooden sword."
+msgstr ""
+
+#. the game
+msgid "A Sharper Edge"
+msgstr ""
+
+#. the game
+msgid "Earn the White Sword."
+msgstr ""
+
+#. the game
+msgid "Fit for a Hero"
+msgstr ""
+
+#. the game
+msgid "Earn the Magical Sword."
+msgstr ""
+
+#. the game
+msgid "Win the piece of the Triforce in Level {0}."
+msgstr ""
+
+#. the game
+msgid "Piece by Piece"
+msgstr ""
+
+#. the game
+msgid "Win six pieces of the Triforce."
+msgstr ""
+
+#. the game
+msgid "The Whole Picture"
+msgstr ""
+
+#. the game
+msgid "Win all eight pieces of the Triforce."
+msgstr ""
+
+#. the game
+msgid "Bringing Home the Bacon"
+msgstr ""
+
+#. the game
+msgid "Beat Ganon and take back his Triforce."
+msgstr ""
+
+#. the game
+msgid "Thanks, Link!"
+msgstr ""
+
+#. the game
+msgid "Find Princess Zelda and finish the quest."
+msgstr ""
+
+#. the game; an achievement
+msgid "It Comes Back"
+msgstr ""
+
+#. the game
+msgid "Find a boomerang."
+msgstr ""
+
+#. the game
+msgid "It Comes Back Faster"
+msgstr ""
+
+#. the game
+msgid "Find the Magical Boomerang."
+msgstr ""
+
+#. the game
+msgid "String Section"
+msgstr ""
+
+#. the game
+msgid "Find the bow."
+msgstr ""
+
+#. the game; an achievement of The Legend of Zelda
+msgid "Set Sail"
+msgstr ""
+
+#. the game; Zelda II: the achievement "Across the Sea"
+msgid "Find the raft."
+msgstr ""
+
+#. the game
+msgid "Mind the Gap"
+msgstr ""
+
+#. the game
+msgid "Find the stepladder."
+msgstr ""
+
+#. the game
+msgid "Whistle While You Walk"
+msgstr ""
+
+#. the game
+msgid "Find the recorder."
+msgstr ""
+
+#. the game
+msgid "Making Waves"
+msgstr ""
+
+#. the game
+msgid "Find the Magical Rod."
+msgstr ""
+
+#. the game
+msgid "Heavy Lifting"
+msgstr ""
+
+#. the game
+msgid "Find the Power Bracelet under a statue."
+msgstr ""
+
+#. the game
+msgid "Special Delivery"
+msgstr ""
+
+#. the game
+msgid "Get the letter that opens the medicine shops."
+msgstr ""
+
+#. the game
+msgid "Bright Idea"
+msgstr ""
+
+#. the game
+msgid "Buy a candle."
+msgstr ""
+
+#. the game; an achievement
+msgid "Playing with Fire"
+msgstr ""
+
+#. the game
+msgid "Find the Red Candle."
+msgstr ""
+
+#. the game
+msgid "Never Locked Out"
+msgstr ""
+
+#. the game
+msgid "Find the Magical Key."
+msgstr ""
+
+#. the game
+msgid "Fire Hazard"
+msgstr ""
+
+#. the game
+msgid "Find the Book of Magic."
+msgstr ""
+
+#. the game; an achievement
+msgid "Silver Lining"
+msgstr ""
+
+#. the game; The Legend of Zelda: the achievement "One Arrow Left"
+msgid "Find the silver arrows."
+msgstr ""
+
+#. the game; an achievement
+msgid "Seeing Red"
+msgstr ""
+
+#. the game
+msgid "Get the Red Ring."
+msgstr ""
+
+#. the game
+msgid "Feeling Blue"
+msgstr ""
+
+#. the game
+msgid "Buy the Blue Ring."
+msgstr ""
+
+#. the game
+msgid "Bigger Is Better"
+msgstr ""
+
+#. the game; The Legend of Zelda: the achievement "Behind the Big One"
+msgid "Get the Magical Shield."
+msgstr ""
+
+#. the game
+msgid "Room for More"
+msgstr ""
+
+#. the game
+msgid "Buy room for more bombs from an old man."
+msgstr ""
+
+#. the game
+msgid "Big Hearted"
+msgstr ""
+
+#. the game
+msgid "Have eight hearts."
+msgstr ""
+
+#. the game
+msgid "Purse Strings"
+msgstr ""
+
+#. the game
+msgid "Carry 255 rupees, all a purse could hold in 1986."
+msgstr ""
+
+#. the game
+msgid "Wanderer"
+msgstr ""
+
+#. the game
+msgid "Explore half of the overworld."
+msgstr ""
+
+#. the game
+msgid "Mapmaker"
+msgstr ""
+
+#. the game
+msgid "Explore every screen of the overworld."
+msgstr ""
+
+#. the game
+msgid "What's This Doing Here?"
+msgstr ""
+
+#. the game
+msgid "Uncover a hidden way."
+msgstr ""
+
+#. the game
+msgid "Leave No Bush Unburned"
+msgstr ""
+
+#. the game
+msgid "Uncover 25 hidden ways."
+msgstr ""
+
+#. the game
+msgid "Between You and Me"
+msgstr ""
+
+#. the game
+msgid "Find a Moblin who pays you to keep quiet."
+msgstr ""
+
+#. the game
+msgid "Beginner's Luck"
+msgstr ""
+
+#. the game
+msgid "Win at the money making game."
+msgstr ""
+
+#. the game
+msgid "Sorry About the Door"
+msgstr ""
+
+#. the game
+msgid "Pay for a door you broke."
+msgstr ""
+
+#. the game
+msgid "Every Last Corner"
+msgstr ""
+
+#. the game
+msgid "Visit every room of a dungeon."
+msgstr ""
+
+#. the game
+msgid "The Way to His Heart"
+msgstr ""
+
+#. the game
+msgid "Feed someone hungry."
+msgstr ""
+
+#. the game; an achievement; an achievement of Zelda II
+msgid "Let There Be Light"
+msgstr ""
+
+#. the game
+msgid "Light up a dark dungeon room."
+msgstr ""
+
+#. the game
+msgid "Untouched, Again: Aquamentus"
+msgstr ""
+
+#. the game
+msgid "Untouched: Four Heads"
+msgstr ""
+
+#. the game
+msgid "Untouched: The King of Evil"
+msgstr ""
+
+#. the game
+msgid "Untouched: {0}"
+msgstr ""
+
+#. the game
+msgid "Beat {0} in Level {1} without being hurt in the room."
+msgstr ""
+
+#. the game
+msgid "By a Thread"
+msgstr ""
+
+#. the game
+msgid "Beat a dungeon's boss with one heart or less."
+msgstr ""
+
+#. the game
+msgid "Who Needs a Sword?"
+msgstr ""
+
+#. the game
+msgid "Win the piece of the Triforce in Level 1 without a sword."
+msgstr ""
+
+#. the game
+msgid "The Whole Nine Yards"
+msgstr ""
+
+#. the game
+msgid "Free Zelda in the NES look, screen by screen."
+msgstr ""
+
+#. the game
+msgid "Like It's 1986"
+msgstr ""
+
+#. the game
+msgid "Win a piece of the Triforce in the NES look, screen by screen."
+msgstr ""
+
+#. the game
+msgid "Hints"
+msgstr ""
+
+#. the game
+msgid "Help with the hidden ways"
+msgstr ""
+
+#. the game
+msgid "A chime when a secret is near"
+msgstr ""
+
+#. the game
+msgid "A chime, and a sparkle around Link, on a screen or in a dungeon room that hides something you have not opened. It does not say where. Once for each visit."
+msgstr ""
+
+#. the game
+msgid "Secrets on the map"
+msgstr ""
+
+#. the game
+msgid "A sign on the spot itself: a bomb, a flame, arrows for what is pushed, a note for the recorder, a ! for a statue. Only where you have been, and gone once it is open. The plain grey map shows none."
+msgstr ""
+
+#. the game
+msgid "Only what you can open now"
+msgstr ""
+
+#. the game
+msgid "For both hints above. On: nothing for the candle, bombs, the bracelet or the recorder until you have found them. Off: everything, so you know where to come back to."
+msgstr ""
+
+#. the game
+msgid "The hints were @EliParker28's idea, on YouTube."
+msgstr ""
+
+#. the game
+msgid "A wall to bomb"
+msgstr ""
+
+#. the game
+msgid "A bush to burn"
+msgstr ""
+
+#. the game
+msgid "A rock to push"
+msgstr ""
+
+#. the game
+msgid "A grave to push"
+msgstr ""
+
+#. the game
+msgid "A statue to touch"
+msgstr ""
+
+#. the game
+msgid "A place for the recorder"
+msgstr ""
+
+#. the game
+msgid "Hyrule"
+msgstr ""
+
+#. the game
+msgid "You are here"
+msgstr ""
+
+#. the game
+msgid "Not explored yet"
+msgstr ""
+
+#. the game
+msgid "Look around"
+msgstr ""
+
+#. the game
+msgid "The whole land"
+msgstr ""
+
+#. the game
+msgid "Closer"
+msgstr ""
+
+#. the game
+msgid "Map and compass"
+msgstr ""
+
+#. the game; the lower screen: its page of the map; the buttons (options, Controls, Change buttons); the inspector
+msgid "Map"
+msgstr ""
+
+#. the game; the inspector
+msgid "Compass"
+msgstr ""
+
+#. the game
+msgid "No map yet: only the rooms you have been in"
+msgstr ""
+
+#. the game
+msgid "Zelda is saved"
+msgstr ""
+
+#. the game
+msgid "The Legend of Hyrule"
+msgstr ""
+
+#. the game
+msgid "Ganon is beaten. Peace has returned to Hyrule."
+msgstr ""
+
+#. the game
+msgid "To save Zelda, gather the eight pieces of the Triforce."
+msgstr ""
+
+#. the game
+msgid "Screens explored   {0} / 128"
+msgstr ""
+
+#. the game
+msgid "Look into the cave where your way begins. A sword waits for you there."
+msgstr ""
+
+#. the game
+msgid "Back to Hyrule"
+msgstr ""
+
+#. the game
+msgid "First quest"
+msgstr ""
+
+#. the game
+msgid "Scrolling"
+msgstr ""
+
+#. the game
+msgid "Smoothly"
+msgstr ""
+
+#. the game
+msgid "Screen by screen"
+msgstr ""
+
+#. the game
+msgid "Or press L and R together while playing. Smoothly follows Link. Screen by screen stays still until he walks off the edge, and plays in 4:3."
+msgstr ""
+
+#. the game
+msgid "Look"
+msgstr ""
+
+#. the game
+msgid "Zelda 3"
+msgstr ""
+
+#. the game
+msgid "Or hold L and R together for a second while playing. Zelda 3 draws the land, the dungeons and everyone in them with what Triforge's own game has. NES is the classic look: your ROM's own graphics for all of it, Link, the enemies and the opening too."
+msgstr ""
+
+#. the game
+msgid "A loaded game goes on"
+msgstr ""
+
+#. the game
+msgid "Where you saved"
+msgstr ""
+
+#. the game
+msgid "At the first screen, as in Zelda 1"
+msgstr ""
+
+#. the game
+msgid "Where you saved: on the land, in a cave or in the same room of a dungeon. Its enemies are back. A life lost still takes you to the dungeon's door or the first screen, as in Zelda 1."
+msgstr ""
+
+#. the game
+msgid "Sword beam"
+msgstr ""
+
+#. the game
+msgid "Zelda 1"
+msgstr ""
+
+#. the game
+msgid "Zelda 1: with all hearts full every sword throws its beam. Zelda 3: only the Master Sword does. The spin attack stays either way."
+msgstr ""
+
+#. the game
+msgid "Magic meter"
+msgstr ""
+
+#. the game
+msgid "Hidden"
+msgstr ""
+
+#. the game
+msgid "Shown"
+msgstr ""
+
+#. the game
+msgid "Zelda 1 has no magic, so nothing here uses it."
+msgstr ""
+
+#. the game
+msgid "Dark rooms"
+msgstr ""
+
+#. the game
+msgid "Until the candle burns"
+msgstr ""
+
+#. the game; the options, tab TOUCH, "Buttons on the screen"; the options, tab VIDEO, "Lower screen"
+msgid "Never"
+msgstr ""
+
+#. the game
+msgid "In Zelda 1 some dungeon rooms are dark until you light the candle there. Shows from the next room on."
+msgstr ""
+
+#. the game
+msgid "Light indoors"
+msgstr ""
+
+#. the game
+msgid "Lamp light"
+msgstr ""
+
+#. the game
+msgid "As dark as the night"
+msgstr ""
+
+#. the game
+msgid "Dark rooms only"
+msgstr ""
+
+#. the game
+msgid "Flat, as in Zelda 1"
+msgstr ""
+
+#. the game
+msgid "Lamp light: caves and dungeons are dim, and Link, his candle and the fires light them as they do outside at night. Rain, snow and fog stay outside in any case."
+msgstr ""
+
+#. the game
+msgid "Maps"
+msgstr ""
+
+#. the game
+msgid "X shows the land or the dungeon you are in as it really looks, filling in as you explore."
+msgstr ""
+
+#. the game
+msgid "A chime when a secret is near, and signs on the maps where one is. All off at first."
+msgstr ""
+
+#. the game
+msgid "What X shows"
+msgstr ""
+
+#. the game
+msgid "The land"
+msgstr ""
+
+#. the game
+msgid "Fills in as you explore"
+msgstr ""
+
+#. the game
+msgid "All of it"
+msgstr ""
+
+#. the game
+msgid "Squares, filling in"
+msgstr ""
+
+#. the game
+msgid "Plain grey, as in Zelda 1"
+msgstr ""
+
+#. the game
+msgid "Fills in as you explore: the real land, seen from far away, once you have been there. Squares: a square lights up for each screen you have been on. Plain grey: only Link's place, which is all Zelda 1 shows."
+msgstr ""
+
+#. the game
+msgid "Mark what you found"
+msgstr ""
+
+#. the game
+msgid "The numbers of the dungeons, the shops and the caves you have been in."
+msgstr ""
+
+#. the game
+msgid "Dungeons"
+msgstr ""
+
+#. the game
+msgid "The rooms themselves"
+msgstr ""
+
+#. the game
+msgid "Squares, as in Zelda 1"
+msgstr ""
+
+#. the game
+msgid "The rooms you have been in. The dungeon's map adds a square for each of the others."
+msgstr ""
+
+#. the game
+msgid "The compass"
+msgstr ""
+
+#. the game
+msgid "Shows the other rooms too"
+msgstr ""
+
+#. the game
+msgid "Only the Triforce"
+msgstr ""
+
+#. the game
+msgid "With the map and the compass, the rooms you have not been in show too, dark until you go there. The compass marks the Triforce either way."
+msgstr ""
+
+#. the game
+msgid "Your ROM is imported."
+msgstr ""
+
+#. the game
+msgid "Bow"
+msgstr ""
+
+#. the game
+msgid "Bow and arrows"
+msgstr ""
+
+#. the game
+msgid "Bow and silver arrows"
+msgstr ""
+
+#. the game
+msgid "Boomerang"
+msgstr ""
+
+#. the game
+msgid "Magical boomerang"
+msgstr ""
+
+#. the game
+msgid "Hookshot"
+msgstr ""
+
+#. the game; a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Bombs"
+msgstr ""
+
+#. the game
+msgid "Mushroom"
+msgstr ""
+
+#. the game
+msgid "Magic powder"
+msgstr ""
+
+#. the game
+msgid "Fire rod"
+msgstr ""
+
+#. the game
+msgid "Ice rod"
+msgstr ""
+
+#. the game
+msgid "Bombos"
+msgstr ""
+
+#. the game
+msgid "Ether"
+msgstr ""
+
+#. the game
+msgid "Quake"
+msgstr ""
+
+#. the game
+msgid "Lamp"
+msgstr ""
+
+#. the game
+msgid "Magic hammer"
+msgstr ""
+
+#. the game
+msgid "Shovel"
+msgstr ""
+
+#. the game
+msgid "Flute"
+msgstr ""
+
+#. the game
+msgid "Bug net"
+msgstr ""
+
+#. the game
+msgid "Book of Mudora"
+msgstr ""
+
+#. the game
+msgid "Cane of Somaria"
+msgstr ""
+
+#. the game
+msgid "Cane of Byrna"
+msgstr ""
+
+#. the game
+msgid "Magic cape"
+msgstr ""
+
+#. the game
+msgid "Magic mirror"
+msgstr ""
+
+#. the game
+msgid "Empty bottle"
+msgstr ""
+
+#. the game
+msgid "Red potion"
+msgstr ""
+
+#. the game
+msgid "Green potion"
+msgstr ""
+
+#. the game
+msgid "Blue potion"
+msgstr ""
+
+#. the game; a spell of Zelda II
+msgid "Fairy"
+msgstr ""
+
+#. the game
+msgid "Bee"
+msgstr ""
+
+#. the game
+msgid "Good bee"
+msgstr ""
+
+#. the game
 msgid "Zoom in"
 msgstr ""
 
@@ -3831,10 +4747,6 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#. the color picker's buttons; the options, tab VIDEO, "Hair color"; the options, tab HD EFFECTS, "World map"; the options, tab AUDIO, "Effects to the sides"
-msgid "Original"
-msgstr ""
-
 #. the hair color picker's title
 msgid "Link's hair"
 msgstr ""
@@ -3856,7 +4768,7 @@ msgid "Return to title screen"
 msgstr ""
 
 #. the pause menu
-msgid "Quit to desktop"
+msgid "Quit the game"
 msgstr ""
 
 #. the pause menu, once saved
@@ -3896,7 +4808,7 @@ msgid "Return to the title screen?"
 msgstr ""
 
 #. the pause menu's question
-msgid "Quit to desktop?"
+msgid "Quit the game?"
 msgstr ""
 
 #. the pause menu: its title
@@ -4720,23 +5632,127 @@ msgid "Every HD effect"
 msgstr ""
 
 #. the options, Video: the picture's presets
+msgid "In relief"
+msgstr ""
+
+#. the options, Video: the picture's presets
 msgid "Your own choices"
 msgstr ""
 
-#. the lower screen (or the part under the game on a phone held upright): its page of items
+#. the lower screen (or the part under the game on a phone held upright): its page of items; the lower screen: the game's item menu there
 msgid "Items"
-msgstr ""
-
-#. the lower screen: its page of the map; the buttons (options, Controls, Change buttons); the inspector
-msgid "Map"
 msgstr ""
 
 #. the lower screen: its page of the mods' menus, while none is chosen
 msgid "Menus"
 msgstr ""
 
-#. the lower screen: the list of the mods' menus
-msgid "Which menu to show here?"
+#. the lower screen: the page with the menu the game opens with Start
+msgid "Start menu"
+msgstr ""
+
+#. the lower screen: The Legend of Zelda's item menu there
+msgid "Triforce"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Do"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Pendants"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Crystals"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Bottles"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Equipment"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Dungeon"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Pieces of heart"
+msgstr ""
+
+#. the lower screen: Zelda II's Start menu there
+msgid "Spells"
+msgstr ""
+
+#. the lower screen: Zelda II's Start menu there (attack, magic, life)
+msgid "Levels"
+msgstr ""
+
+#. the lower screen: one of Link's levels in Zelda II, before its number
+msgid "Attack"
+msgstr ""
+
+#. the lower screen: one of Link's levels in Zelda II, before its number; a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Magic"
+msgstr ""
+
+#. the lower screen: one of Link's levels in Zelda II, before its number; a spell of Zelda II; a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Life"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Shield"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Jump"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Fire"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Reflect"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Spell"
+msgstr ""
+
+#. a spell of Zelda II
+msgid "Thunder"
+msgstr ""
+
+#. the lower screen: the game's item menu there
+msgid "Nothing"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Lift"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Read"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Talk"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Pull"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do; the inspector
+msgid "Run"
+msgstr ""
+
+#. the lower screen: the game's item menu there: what Link can do
+msgid "Swim"
 msgstr ""
 
 #. the HUD's pieces moved (options, Video); the options, tab VIDEO, "Move the HUD"
@@ -4768,10 +5784,6 @@ msgid "Put all back"
 msgstr ""
 
 #. a piece of the HUD, its name (options, Video, Move the HUD)
-msgid "Magic"
-msgstr ""
-
-#. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Item"
 msgstr ""
 
@@ -4780,19 +5792,11 @@ msgid "Rupees"
 msgstr ""
 
 #. a piece of the HUD, its name (options, Video, Move the HUD)
-msgid "Bombs"
-msgstr ""
-
-#. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Arrows"
 msgstr ""
 
 #. a piece of the HUD, its name (options, Video, Move the HUD)
 msgid "Keys"
-msgstr ""
-
-#. a piece of the HUD, its name (options, Video, Move the HUD)
-msgid "Life"
 msgstr ""
 
 #. a piece of the HUD, its name: a dungeon's floor, the big bomb's countdown (options, Video, Move the HUD)
@@ -4945,6 +5949,18 @@ msgstr ""
 
 #. the buttons (options, Controls, Change buttons)
 msgid "Screenshot"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Back in time"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "While held"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "The game goes back while it is held, over the last half minute at most. You play on from where you let go."
 msgstr ""
 
 #. the buttons (options, Controls, Change buttons)
@@ -5172,10 +6188,6 @@ msgid "Network"
 msgstr ""
 
 #. the inspector
-msgid "Run"
-msgstr ""
-
-#. the inspector
 msgid "Step"
 msgstr ""
 
@@ -5265,10 +6277,6 @@ msgstr ""
 
 #. the inspector
 msgid "Big key"
-msgstr ""
-
-#. the inspector
-msgid "Compass"
 msgstr ""
 
 #. the inspector
@@ -5891,6 +6899,10 @@ msgstr ""
 msgid "Fixes deeper bugs of the original game. Some well-known tricks and glitches that speedrunners use will no longer work."
 msgstr ""
 
+#. the options, tab VIDEO, "Picture quality"; the options, tab VIDEO, "Graphics style"
+msgid "UHD 3D"
+msgstr ""
+
 #. the options, tab VIDEO, "Picture quality"; the options, tab VIDEO, "Hair color"
 msgid "Custom"
 msgstr ""
@@ -5908,7 +6920,43 @@ msgid "Every HD effect, as sharp as your screen allows: the sky and the sun in t
 msgstr ""
 
 #. the options, tab VIDEO, "Picture quality"
+msgid "Every HD effect, and the picture in relief: smoothed, lit from the side, a glow around the lights, its top and bottom out of focus as a small model's. For a very good graphics card."
+msgstr ""
+
+#. the options, tab VIDEO, "Picture quality"
 msgid "Your own choices, made in this tab and in HD effects. They are kept when you try another one: come back here to find them again."
+msgstr ""
+
+#. the options, tab VIDEO, "Graphics style"
+msgid "Graphics style"
+msgstr ""
+
+#. the options, tab VIDEO, "Graphics style"
+msgid "Classic"
+msgstr ""
+
+#. the options, tab VIDEO, "Graphics style"
+msgid "Modern"
+msgstr ""
+
+#. the options, tab VIDEO, "Graphics style"
+msgid "Modern HD"
+msgstr ""
+
+#. the options, tab VIDEO, "Graphics style"
+msgid "The pictures each game had: 1986 and 1987 for the two NES games, 1991 for A Link to the Past. No HD effect."
+msgstr ""
+
+#. the options, tab VIDEO, "Graphics style"
+msgid "The Legend of Zelda and Zelda II drawn anew, in the manner of A Link to the Past; the finer world maps. No HD effect: as fast as the first."
+msgstr ""
+
+#. the options, tab VIDEO, "Graphics style"
+msgid "The same with every HD effect: water, reflections, torches, clouds, shadows."
+msgstr ""
+
+#. the options, tab VIDEO, "Graphics style"
+msgid "All of that, smoothed, in relief, with a glow around the lights and the depth of a small model. For a good graphics card."
 msgstr ""
 
 #. the options, tab VIDEO, "Resolution"
@@ -5928,7 +6976,7 @@ msgid "Render resolution"
 msgstr ""
 
 #. the options, tab VIDEO, "Render resolution"
-msgid "How finely the filters, the HD effects and the drawn world maps are made before the picture is enlarged to your screen. Full is the sharpest. Lower is faster. Without them it changes nothing. The menus stay sharp."
+msgid "How finely the filters, the HD effects and the drawn world maps are made before the picture is brought to your screen's size. Full is your screen's own. Lower is faster. Above your screen, all is drawn larger, then brought down: smoother edges, and much more work for the graphics card. Without them it changes nothing. The menus stay sharp."
 msgstr ""
 
 #. the options, tab VIDEO, "Render resolution"
@@ -6523,6 +7571,62 @@ msgstr ""
 msgid "Enhancement. With HD water, faint moving patterns of light play on the bottom of shallow water."
 msgstr ""
 
+#. the options, tab HD EFFECTS, "Original pictures"
+msgid "Original pictures"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Original pictures"
+msgid "The Legend of Zelda and Zelda II are drawn anew, with cliffs, grass and shaded characters like those of A Link to the Past. On, they have the pictures they had in 1986 and 1987."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "3D relief"
+msgid "3D relief"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "3D relief"
+msgid "Enhancement. Stones, trees, walls and characters stand out, lit from the side or by the torches near them, with shade in the hollows and a shadow under what is above the ground. Best with the xBRZ filter. It asks a lot of the graphics card."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "3D relief"
+msgid "Subtle"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "3D relief"
+msgid "Medium"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "3D relief"
+msgid "Deep"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Glow and miniature"
+msgid "Glow and miniature"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Glow and miniature"
+msgid "Enhancement. Glow: flames, magic and what shines spread a soft light around them. Miniature: the top and the bottom of the picture are out of focus, as if the land were a small model seen from near. The middle and the HUD stay sharp."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Glow and miniature"
+msgid "Glow"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Glow and miniature"
+msgid "Miniature"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Glow and miniature"
+msgid "Both"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Clouds on the map"
+msgid "Clouds on the map"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Clouds on the map"
+msgid "The Legend of Zelda and Zelda II: on the lower screen's map, clouds hide the land until Link has been near it."
+msgstr ""
+
 #. the options, tab HD EFFECTS, "Torches and lamps light"
 msgid "Enhancement. Torches, flames and fire glow softly. In dark rooms, the lantern casts a smooth flickering light around Link, toward where he looks, instead of the hard cone."
 msgstr ""
@@ -6784,7 +7888,7 @@ msgid "Quit to the launcher"
 msgstr ""
 
 #. the pause menu
-msgid "Quit the game"
+msgid "Quit to desktop"
 msgstr ""
 
 #. the pause menu's question
@@ -6792,7 +7896,7 @@ msgid "Quit to the launcher?"
 msgstr ""
 
 #. the pause menu's question
-msgid "Quit the game?"
+msgid "Quit to desktop?"
 msgstr ""
 
 #. the options: the header of a group
@@ -7127,19 +8231,11 @@ msgstr ""
 msgid "Get the bow."
 msgstr ""
 
-#. an achievement
-msgid "Silver Lining"
-msgstr ""
-
 #. the achievement "Silver Lining"
 msgid "Get the silver arrows."
 msgstr ""
 
-#. an achievement
-msgid "It Comes Back"
-msgstr ""
-
-#. the achievement "It Comes Back"
+#. the achievement "It Comes Back"; The Legend of Zelda: the achievement "There and Back"
 msgid "Get the boomerang."
 msgstr ""
 
@@ -7147,7 +8243,7 @@ msgstr ""
 msgid "Faster Than Before"
 msgstr ""
 
-#. the achievement "Faster Than Before"
+#. the achievement "Faster Than Before"; The Legend of Zelda: the achievement "Further and Back"
 msgid "Get the magical boomerang."
 msgstr ""
 
@@ -7173,10 +8269,6 @@ msgstr ""
 
 #. the achievement "A Pinch of Magic"
 msgid "Get the magic powder."
-msgstr ""
-
-#. an achievement
-msgid "Playing with Fire"
 msgstr ""
 
 #. the achievement "Playing with Fire"
@@ -7213,10 +8305,6 @@ msgstr ""
 
 #. the achievement "Earth Shaker"
 msgid "Get the Quake medallion."
-msgstr ""
-
-#. an achievement
-msgid "Let There Be Light"
 msgstr ""
 
 #. the achievement "Let There Be Light"
@@ -7365,10 +8453,6 @@ msgstr ""
 
 #. the achievement "Dressed in Blue"
 msgid "Get the blue mail."
-msgstr ""
-
-#. an achievement
-msgid "Seeing Red"
 msgstr ""
 
 #. the achievement "Seeing Red"
@@ -7647,6 +8731,562 @@ msgstr ""
 msgid "Have the locksmith open the purple chest."
 msgstr ""
 
+#. an achievement of The Legend of Zelda
+msgid "Never Alone"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Never Alone"
+msgid "Take the old man's sword."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Down the Stairs"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Down the Stairs"
+msgid "Enter a dungeon."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Triforce of Wisdom"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Triforce of Wisdom"
+msgid "Gather the eight pieces of the Triforce."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Skull's Mouth"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Skull's Mouth"
+msgid "Enter the ninth dungeon."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "One Arrow Left"
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Peace Returns"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Peace Returns"
+msgid "Defeat Ganon and free Zelda."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Once More"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Once More"
+msgid "Begin the second quest."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Eagle"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Eagle"
+msgid "Win the piece of the Triforce of dungeon 1."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Moon"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Moon"
+msgid "Win the piece of the Triforce of dungeon 2."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Manji"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Manji"
+msgid "Win the piece of the Triforce of dungeon 3."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Snake"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Snake"
+msgid "Win the piece of the Triforce of dungeon 4."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Lizard"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Lizard"
+msgid "Win the piece of the Triforce of dungeon 5."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Dragon"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Dragon"
+msgid "Win the piece of the Triforce of dungeon 6."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Demon"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Demon"
+msgid "Win the piece of the Triforce of dungeon 7."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Lion"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Lion"
+msgid "Win the piece of the Triforce of dungeon 8."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "A Better Edge"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "A Better Edge"
+msgid "Get the White Sword."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Best Edge"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Best Edge"
+msgid "Get the Magical Sword."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Behind the Big One"
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "There and Back"
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Further and Back"
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "A Rupee an Arrow"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "A Rupee an Arrow"
+msgid "Have the bow and the arrows."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "A Light to Burn Trees"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "A Light to Burn Trees"
+msgid "Get the blue candle."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "As Often as You Like"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "As Often as You Like"
+msgid "Get the red candle."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Whirlwind's Song"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Whirlwind's Song"
+msgid "Get the recorder."
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Set Sail"
+msgid "Get the raft."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "One Step Across"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "One Step Across"
+msgid "Get the stepladder."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Wizzrobes' Own"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Wizzrobes' Own"
+msgid "Get the magical rod."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Words of Fire"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Words of Fire"
+msgid "Get the Book of Magic."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Rocks Aside"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Rocks Aside"
+msgid "Get the power bracelet."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Dearly Bought"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Dearly Bought"
+msgid "Get the blue ring."
+msgstr ""
+
+#. an achievement of The Legend of Zelda; an achievement of Zelda II
+msgid "Red Tunic"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Red Tunic"
+msgid "Get the red ring."
+msgstr ""
+
+#. an achievement of The Legend of Zelda; an achievement of Zelda II
+msgid "Every Door"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Every Door"
+msgid "Get the magical key."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Show This to the Old Woman"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Show This to the Old Woman"
+msgid "Get the letter."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Second Wind"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Second Wind"
+msgid "Carry a red potion."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Big Heart"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Big Heart"
+msgid "Reach eight heart containers."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Whole Row Twice"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Whole Row Twice"
+msgid "Reach sixteen heart containers."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Sixteen in the Bag"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Sixteen in the Bag"
+msgid "Be able to carry sixteen bombs."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "The Bag Is Full"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "The Bag Is Full"
+msgid "Hold 255 rupees."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "All of Hyrule"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "All of Hyrule"
+msgid "Set foot in every place of the overworld."
+msgstr ""
+
+#. an achievement of The Legend of Zelda
+msgid "Five Hundred Fewer"
+msgstr ""
+
+#. The Legend of Zelda: the achievement "Five Hundred Fewer"
+msgid "Defeat five hundred enemies."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Sleeping Princess"
+msgstr ""
+
+#. Zelda II: the achievement "The Sleeping Princess"
+msgid "Leave the palace where Zelda sleeps."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Good Day, Stranger"
+msgstr ""
+
+#. Zelda II: the achievement "Good Day, Stranger"
+msgid "Visit a town."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The First Stone"
+msgstr ""
+
+#. Zelda II: the achievement "The First Stone"
+msgid "Enter one of the palaces."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Six Statues"
+msgstr ""
+
+#. Zelda II: the achievement "Six Statues"
+msgid "Set the six crystals in the statues of the palaces."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Valley of Death"
+msgstr ""
+
+#. Zelda II: the achievement "The Valley of Death"
+msgid "Enter the Great Palace."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Princess Wakes"
+msgstr ""
+
+#. Zelda II: the achievement "The Princess Wakes"
+msgid "Win the third Triforce and wake Zelda."
+msgstr ""
+
+#. Zelda II: the achievement "Red Tunic"
+msgid "Learn the Shield spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Over the Wall"
+msgstr ""
+
+#. Zelda II: the achievement "Over the Wall"
+msgid "Learn the Jump spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "A Second Breath"
+msgstr ""
+
+#. Zelda II: the achievement "A Second Breath"
+msgid "Learn the Life spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Through the Keyhole"
+msgstr ""
+
+#. Zelda II: the achievement "Through the Keyhole"
+msgid "Learn the Fairy spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Burning Blade"
+msgstr ""
+
+#. Zelda II: the achievement "Burning Blade"
+msgid "Learn the Fire spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Return to Sender"
+msgstr ""
+
+#. Zelda II: the achievement "Return to Sender"
+msgid "Learn the Reflect spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Say the Word"
+msgstr ""
+
+#. Zelda II: the achievement "Say the Word"
+msgid "Learn the Spell spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Sky Answers"
+msgstr ""
+
+#. Zelda II: the achievement "The Sky Answers"
+msgid "Learn the Thunder spell."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Magician of Hyrule"
+msgstr ""
+
+#. Zelda II: the achievement "Magician of Hyrule"
+msgid "Learn all eight spells."
+msgstr ""
+
+#. Zelda II: the achievement "Let There Be Light"
+msgid "Find the candle."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Stone Breaker"
+msgstr ""
+
+#. Zelda II: the achievement "Stone Breaker"
+msgid "Find the handy glove."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Across the Sea"
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Walking on Water"
+msgstr ""
+
+#. Zelda II: the achievement "Walking on Water"
+msgid "Find the boots."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Wake the Spider"
+msgstr ""
+
+#. Zelda II: the achievement "Wake the Spider"
+msgid "Find the flute."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Seeing the Unseen"
+msgstr ""
+
+#. Zelda II: the achievement "Seeing the Unseen"
+msgid "Find the cross."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Moving Mountains"
+msgstr ""
+
+#. Zelda II: the achievement "Moving Mountains"
+msgid "Find the hammer."
+msgstr ""
+
+#. Zelda II: the achievement "Every Door"
+msgid "Find the magical key."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Full Bag"
+msgstr ""
+
+#. Zelda II: the achievement "The Full Bag"
+msgid "Find all eight items."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "From Above"
+msgstr ""
+
+#. Zelda II: the achievement "From Above"
+msgid "Learn the downward thrust."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "From Below"
+msgstr ""
+
+#. Zelda II: the achievement "From Below"
+msgid "Learn the upward thrust."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Master of the Sword"
+msgstr ""
+
+#. Zelda II: the achievement "Master of the Sword"
+msgid "Reach attack level 8."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Master of Magic"
+msgstr ""
+
+#. Zelda II: the achievement "Master of Magic"
+msgid "Reach magic level 8."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Master of Life"
+msgstr ""
+
+#. Zelda II: the achievement "Master of Life"
+msgid "Reach life level 8."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "A Great Heart"
+msgstr ""
+
+#. Zelda II: the achievement "A Great Heart"
+msgid "Have eight heart containers."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Deep Wells"
+msgstr ""
+
+#. Zelda II: the achievement "Deep Wells"
+msgid "Have eight magic containers."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "The Other Shore"
+msgstr ""
+
+#. Zelda II: the achievement "The Other Shore"
+msgid "Reach eastern Hyrule."
+msgstr ""
+
+#. an achievement of Zelda II; a place's name
+msgid "Death Mountain"
+msgstr ""
+
+#. Zelda II: the achievement "Death Mountain"
+msgid "Reach Death Mountain."
+msgstr ""
+
+#. an achievement of Zelda II
+msgid "Spare Lives"
+msgstr ""
+
+#. Zelda II: the achievement "Spare Lives"
+msgid "Have five Link dolls."
+msgstr ""
+
 #. a place's name
 msgid "Hyrule Castle"
 msgstr ""
@@ -7701,10 +9341,6 @@ msgstr ""
 
 #. a place's name
 msgid "Lost Woods"
-msgstr ""
-
-#. a place's name
-msgid "Death Mountain"
 msgstr ""
 
 #. a place's name
@@ -7823,10 +9459,6 @@ msgstr ""
 msgid "The Super Nintendo's buttons drawn over the game. Auto hides them while a controller is connected. With Never, the system's Back opens the pause menu."
 msgstr ""
 
-#. the options, tab TOUCH, "Buttons on the screen"; the options, tab VIDEO, "Lower screen"
-msgid "Never"
-msgstr ""
-
 #. the options, tab TOUCH, "Opacity"
 msgid "Opacity"
 msgstr ""
@@ -7920,7 +9552,7 @@ msgid "Upper screen"
 msgstr ""
 
 #. the options, tab VIDEO, "Render resolution"
-msgid "How finely the filters, the HD effects and the drawn world maps are made before the picture is enlarged to your screen. Full is the sharpest. Lower is faster and saves the battery. Without them it changes nothing. The menus stay sharp."
+msgid "How finely the filters, the HD effects and the drawn world maps are made before the picture is brought to your screen's size. Full is your screen's own. Lower is faster and saves the battery. Above your screen, all is drawn larger, then brought down: smoother edges, and much more work for the graphics card. Without them it changes nothing. The menus stay sharp."
 msgstr ""
 
 #. the options, tab VIDEO, "Fill screen"
